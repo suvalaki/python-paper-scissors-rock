@@ -22,10 +22,12 @@ class FailureKind(Enum):
     INITIALIZATION = auto()
     INVALID_ACTION = auto()
     PARTICIPANT = auto()
+    ENVIRONMENT = auto()
     HISTORY = auto()
     FEEDBACK = auto()
     RENDERING = auto()
     COMMUNICATION = auto()
+    CLEANUP = auto()
 
 
 @dataclass(frozen=True, slots=True)
