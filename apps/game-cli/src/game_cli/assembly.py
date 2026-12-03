@@ -15,7 +15,30 @@ from game_engine.history.memory import InMemoryHistory
 from game_engine.participants.ai import AiParticipant
 from game_engine.rules.zero_sum_matrix import ZeroSumMatrixRules
 from game_engine.runtime.results import RunReport
-from game_engine.runtime.runner import MatchRuntime
+from game_engine.runtime.session import SessionPlan
+
+
+def build_game(
+    settings: PlayCommand,
+    opponent: OpponentConfiguration[Gesture],
+    source: TextInput,
+    output: TextOutput,
+) -> SessionPlan[MatrixState[Gesture], Observation, Gesture]:
+    renderer = PlainRenderer(output)
+    environment = MatrixEnvironment(ZeroSumMatrixRules(STANDARD_GAME))
+    human = HumanConsoleParticipant(source, renderer)
+    ai = AiParticipant[Observation, Gesture](
+        opponent.build(STANDARD_GAME.catalogue, settings.seed)
+    )
+    return SessionPlan[MatrixState[Gesture], Observation, Gesture](
+        SessionContext(SessionId(uuid4()), settings.seed),
+        settings.rounds,
+        environment,
+        PlayerPair(human, ai),
+        InMemoryHistory[Record],
+        renderer,
+        PlayerPair((), ()),
+    )
 
 
 def play_game(
@@ -24,18 +47,4 @@ def play_game(
     source: TextInput,
     output: TextOutput,
 ) -> RunReport[Record]:
-    renderer = PlainRenderer(output)
-    environment = MatrixEnvironment(ZeroSumMatrixRules(STANDARD_GAME))
-    human = HumanConsoleParticipant(source, renderer)
-    ai = AiParticipant[Observation, Gesture](
-        opponent.build(STANDARD_GAME.catalogue, settings.seed)
-    )
-    runtime = MatchRuntime[MatrixState[Gesture], Observation, Gesture](
-        environment,
-        PlayerPair(human, ai),
-        InMemoryHistory[Record],
-        renderer,
-    )
-    return runtime.run(
-        SessionContext(SessionId(uuid4()), settings.seed), settings.rounds
-    )
+    return build_game(settings, opponent, source, output).run()

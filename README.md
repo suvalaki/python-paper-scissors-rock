@@ -26,6 +26,11 @@ packages/game-engine/
   tests/             # Domain, dependency-isolation, and typing checks
   examples/
     type_contracts/  # Positive and intentionally invalid static fixtures
+packages/random-policy/  # Independent random strategy
+packages/fixed-policy/   # Independent fixed strategy
+apps/game-cli/           # Playable terminal application
+apps/game-benchmarks/    # Optional typed profiling and benchmark commands
+benchmarks/              # Workload documentation and versioned evidence
 ```
 
 The repository root supplies workspace development tools and shared configuration.
@@ -94,6 +99,21 @@ without a separate parser. For example, `MATRIX_GAME_PLAY__ROUNDS=5` supplies th
 round budget; an explicit `--rounds` overrides it. Random and fixed opponents have
 separate settings models that build their respective strategies.
 
+## Measure
+
+```console
+uv run --locked matrix-benchmark --rounds 10000 --choices 3 --repeats 5 --output benchmarks/reports/phase1-three-choices.json
+uv run --locked matrix-profile-play --rounds 3 --output benchmarks/reports/interactive.json
+```
+
+The [benchmark guide](benchmarks/README.md) describes reproducible workloads,
+metadata, profiles, memory accounting, and timing limitations. The optional
+benchmark application uses the same session assembly and typed timing decorators;
+it does not add dependencies to the game application or engine. Human waiting,
+policy execution, transitions, history, feedback, presentation, and output have
+separate operation identities. Samples stay bounded per operation. Baseline reports
+have no numerical acceptance budgets, and correctness tests do not assert speed.
+
 ## Tests and quality checks
 
 Run the complete configured quality gate:
@@ -112,9 +132,9 @@ uv run --locked ruff format --check .
 uv run --locked ruff check .
 uv run --locked ty check
 uv run --locked pytest
-uv run --locked bandit -c pyproject.toml -r packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src
-uv run --locked radon cc packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src -s -a
-uv run --locked xenon --max-absolute B --max-modules B --max-average A packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src
+uv run --locked bandit -c pyproject.toml -r packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
+uv run --locked radon cc packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src -s -a
+uv run --locked xenon --max-absolute B --max-modules B --max-average A packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
 ```
 
 Ruff enforces annotations alongside formatting and lint rules. The type checker
