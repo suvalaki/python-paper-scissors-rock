@@ -1,0 +1,1 @@
+"""Typed history capabilities."""

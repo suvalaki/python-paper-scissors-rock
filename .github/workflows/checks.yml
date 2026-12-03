@@ -14,5 +14,16 @@ jobs:
         with:
           version: '0.13.12'
       - run: uv sync --locked
-      - run: uv run --locked pre-commit run --all-files
-      - run: uv build
+      - name: Quality checks and branch coverage
+        run: uv run --locked pre-commit run --all-files
+      - name: Retain branch coverage reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: branch-coverage-${{ runner.os }}
+          path: |
+            coverage.xml
+            coverage.json
+          if-no-files-found: error
+          retention-days: 30
+      - run: uv build --all-packages
