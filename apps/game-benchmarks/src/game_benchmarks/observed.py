@@ -7,11 +7,14 @@ from game_benchmarks.headless import build_headless
 from game_benchmarks.settings import WorkloadSettings
 from game_benchmarks.telemetry import BenchmarkTelemetry, session_counts
 from game_benchmarks.validation import Workload, require_completed
-from game_engine.callbacks.events import RuntimeStage, SessionScope
-from game_engine.callbacks.middleware import CallbackMiddleware
+from game_engine.contracts.middleware.models import (
+    RuntimeStage,
+    SessionScope,
+)
 from game_engine.measurement.aggregates import BoundedTimings
 from game_engine.measurement.labels import RuntimeStageLabeler
 from game_engine.measurement.samples import Operation
+from game_engine.middleware.callbacks import CallbackMiddleware
 
 
 def observed_timings(workload: WorkloadSettings) -> BoundedTimings:

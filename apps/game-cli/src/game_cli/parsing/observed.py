@@ -7,7 +7,7 @@ from game_cli.callbacks.scopes import player_scope
 from game_cli.game import Gesture, Observation
 from game_cli.parsing.base import InputParser
 from game_cli.parsing.results import ParsedInput
-from game_engine.contracts.callbacks.middleware import OperationMiddleware
+from game_engine.contracts.middleware.base import OperationMiddleware
 
 
 class ObservedParser(InputParser[Observation, Gesture]):

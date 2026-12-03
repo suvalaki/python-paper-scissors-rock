@@ -6,9 +6,9 @@ from game_cli.game import Gesture, Observation, Record
 from game_engine.callbacks.events import (
     OperationEvent,
     RoundCommitted,
-    RuntimeStage,
     SessionEnded,
 )
+from game_engine.contracts.middleware.models import RuntimeStage
 
 
 class ConsoleStage(StrEnum):

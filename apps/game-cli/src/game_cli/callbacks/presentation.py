@@ -6,7 +6,7 @@ from game_cli.callbacks.events import ConsoleStage
 from game_cli.callbacks.scopes import player_scope
 from game_cli.contracts.base import HumanPresentation
 from game_cli.game import Observation
-from game_engine.contracts.callbacks.middleware import OperationMiddleware
+from game_engine.contracts.middleware.base import OperationMiddleware
 
 
 class ObservedPresentation(HumanPresentation[Observation]):

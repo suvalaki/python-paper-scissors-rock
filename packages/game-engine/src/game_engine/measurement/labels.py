@@ -2,7 +2,11 @@
 
 from typing import override
 
-from game_engine.callbacks.events import Invocation, PlayerScope, RuntimeStage
+from game_engine.contracts.middleware.models import (
+    Invocation,
+    PlayerScope,
+    RuntimeStage,
+)
 from game_engine.domain.players import PlayerPair
 from game_engine.measurement.base import StageLabeler
 from game_engine.measurement.samples import Operation

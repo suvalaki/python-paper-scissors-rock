@@ -1,7 +1,7 @@
 """Derive console metadata from the public pre-decision observation."""
 
 from game_cli.game import Observation
-from game_engine.callbacks.events import PlayerScope
+from game_engine.contracts.middleware.models import PlayerScope
 from game_engine.domain.identities import DecisionId
 
 
