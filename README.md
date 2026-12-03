@@ -114,6 +114,11 @@ policy execution, transitions, history, feedback, presentation, and output have
 separate operation identities. Samples stay bounded per operation. Baseline reports
 have no numerical acceptance budgets, and correctness tests do not assert speed.
 
+Phase 1 implementation is complete in the stacked review branches. The
+[optimization decision](benchmarks/optimization.md) retains the scalar baseline
+using the recorded measurements. Phase 2 covers learning integration and the
+next-move predictor after review and integration of the running application.
+
 ## Tests and quality checks
 
 Run the complete configured quality gate:
