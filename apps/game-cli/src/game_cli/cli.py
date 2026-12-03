@@ -7,9 +7,7 @@ from pydantic_settings import CliApp, SettingsError, get_subcommand
 
 from game_cli.assembly import play_game
 from game_cli.game import Record
-from game_cli.opponents.fixed import FixedOpponentSettings
-from game_cli.opponents.random import RandomOpponentSettings
-from game_cli.settings import GameSettings, PlayCommand
+from game_cli.settings import GameSettings, PlayArguments
 from game_engine.domain.decisions import CancellationReason
 from game_engine.domain.outcomes import CancelledSession, FailedSession
 from game_engine.runtime.results import RunReport
@@ -18,12 +16,9 @@ from game_engine.runtime.results import RunReport
 def _execute(args: list[str] | None) -> RunReport[Record]:
     settings = CliApp.run(GameSettings, cli_args=args, cli_exit_on_error=False)
     command = get_subcommand(settings, cli_exit_on_error=False)
-    if not isinstance(command, PlayCommand):
+    if not isinstance(command, PlayArguments):
         raise SettingsError("the play command is required")
-    opponent = get_subcommand(command, cli_exit_on_error=False)
-    if not isinstance(opponent, RandomOpponentSettings | FixedOpponentSettings):
-        raise SettingsError("select a random or fixed opponent")
-    return play_game(command, opponent, sys.stdin, sys.stdout)
+    return play_game(command.to_command(), sys.stdin, sys.stdout)
 
 
 def _exit_code(report: RunReport[Record]) -> int:

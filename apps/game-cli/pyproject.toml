@@ -7,7 +7,7 @@ name = "game-cli"
 version = "0.1.0"
 description = "A terminal application assembled from matrix engine components."
 requires-python = ">=3.13"
-dependencies = ["game-engine>=0.1,<0.2", "random-policy>=0.1,<0.2", "fixed-policy>=0.1,<0.2", "pydantic-settings>=2.12,<3"]
+dependencies = ["game-engine>=0.1,<0.2", "random-policy[settings]>=0.1,<0.2", "fixed-policy[settings]>=0.1,<0.2", "pydantic-settings>=2.12,<3"]
 
 [project.scripts]
 matrix-game = "game_cli.cli:main"

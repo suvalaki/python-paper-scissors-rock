@@ -46,3 +46,8 @@ aggregation, bounded retention, and serialization; CI does not assert speed.
 
 The [optimization decision](optimization.md) records the evidence and rationale
 for retaining the scalar baseline at the end of Phase 1.
+
+The retained Phase 1 reports predate the policy-configuration ownership refactor.
+Their recorded fingerprints identify that historical source. New benchmark runs
+produce a current fingerprint and should use a new output name when retaining
+comparison evidence.

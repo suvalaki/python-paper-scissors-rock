@@ -9,10 +9,10 @@ from game_benchmarks.reporting import operation_reports
 from game_benchmarks.schemas import OperationReport
 from game_benchmarks.settings import InteractiveSettings
 from game_cli.assembly import build_game
-from game_cli.opponents.random import RandomOpponentSettings
+from game_cli.commands.play import PlayCommand
+from game_cli.game import Gesture
 from game_cli.participants.timed_input import TimedInput
 from game_cli.rendering.timed_output import TimedOutput
-from game_cli.settings import PlayCommand
 from game_engine.domain.decisions import CancellationReason
 from game_engine.domain.outcomes import CancelledSession, FailedSession
 from game_engine.domain.players import PlayerPair
@@ -21,6 +21,7 @@ from game_engine.measurement.clock import SystemClock
 from game_engine.measurement.samples import Operation
 from game_engine.measurement.session import MeasuredSession
 from game_engine.measurement.timing import OperationTimer
+from random_policy.settings import RandomPolicySettings
 
 
 class InteractiveReport(BaseModel):
@@ -37,15 +38,13 @@ def _run(args: list[str] | None) -> int:
         lambda: PlayCommand(
             rounds=settings.rounds,
             seed=settings.seed,
-            random=RandomOpponentSettings(),
-            fixed=None,
+            opponent=RandomPolicySettings[Gesture](seed=settings.seed),
         ),
     )
     plan = timer.measure(
         Operation.ASSEMBLY,
         lambda: build_game(
             play,
-            RandomOpponentSettings(),
             TimedInput(sys.stdin, timer),
             TimedOutput(sys.stdout, timer),
         ),

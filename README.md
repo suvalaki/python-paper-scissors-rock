@@ -35,7 +35,9 @@ benchmarks/              # Workload documentation and versioned evidence
 
 The repository root supplies workspace development tools and shared configuration.
 The engine has no runtime dependencies outside the standard library. Random and
-fixed policies depend only on the engine. Python 3.13 is selected by
+fixed policy inference and builders depend only on the engine. Their optional
+`settings` extras provide Pydantic Settings configuration; the CLI requests those
+extras explicitly. Python 3.13 is selected by
 `.python-version`; the library requires Python 3.13 or newer.
 
 ## Setup
@@ -80,6 +82,13 @@ and its ordered catalogue and rejects incompatible observations. Both consume
 `AiParticipant[ObservationT, ActionT]` wraps either policy while preserving the
 observation/action relationship; lifecycle feedback is registered separately.
 
+Policy packages also own `RandomPolicyBuilder`, `FixedPolicyBuilder`, and their
+generic `RandomPolicySettings[ActionT]` / `FixedPolicySettings[ActionT]` models.
+The models delegate to those builders and conform to the engine's
+`PolicyBuilder[ActionT]` contract. They contain no imports from the console app.
+`PlayCommand.opponent` carries exactly one supported policy-settings instance.
+The terminal parsing adapter selects that instance and preserves its action type.
+
 ## Play
 
 ```console
@@ -93,11 +102,14 @@ gracefully, preserving completed rounds. Ctrl+C exits with status 130. Completed
 and gracefully cancelled sessions exit 0; configuration errors exit 2; runtime or
 terminal failures exit 1. The displayed score is the cumulative matrix reward.
 
-Pydantic Settings belongs only to application configuration. Its typed models,
-subcommands, validation, and environment precedence provide the command interface
-without a separate parser. For example, `MATRIX_GAME_PLAY__ROUNDS=5` supplies the
-round budget; an explicit `--rounds` overrides it. Random and fixed opponents have
-separate settings models that build their respective strategies.
+Pydantic Settings powers the policy-owned configuration models and the CLI's
+composition and parsing layer. Its validation, subcommands, and environment
+precedence provide the command interface without a separate parser. For example,
+`MATRIX_GAME_PLAY__ROUNDS=5` supplies the round budget; an explicit `--rounds`
+overrides it. `RANDOM_POLICY_SEED` configures the policy default; an explicit
+`random --seed 7` takes precedence. A policy seed, including zero, overrides the
+session seed supplied before the opponent subcommand. Configuration dependencies
+are loaded only when their optional settings modules are imported.
 
 ## Measure
 

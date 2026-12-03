@@ -10,7 +10,6 @@ def main() -> None:
     from pydantic_settings import CliApp
 
     from game_cli.assembly import build_game
-    from game_cli.opponents.fixed import FixedOpponentSettings
     from game_cli.settings import GameSettings
 
     imports_end = perf_counter_ns()
@@ -18,11 +17,9 @@ def main() -> None:
         GameSettings, cli_args=["play", "--rounds", "1", "fixed", "--choice", "rock"]
     )
     configuration_end = perf_counter_ns()
-    if settings.play is None or not isinstance(
-        settings.play.fixed, FixedOpponentSettings
-    ):
+    if settings.play is None or settings.play.fixed is None:
         raise RuntimeError("startup probe configuration did not select fixed play")
-    build_game(settings.play, settings.play.fixed, io.StringIO("q\n"), io.StringIO())
+    build_game(settings.play.to_command(), io.StringIO("q\n"), io.StringIO())
     assembly_end = perf_counter_ns()
     print(
         json.dumps(

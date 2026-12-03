@@ -12,7 +12,9 @@ def run_cli(args: tuple[str, ...], text: str = "") -> subprocess.CompletedProces
     environment = {
         key: value
         for key, value in os.environ.items()
-        if not key.upper().startswith("MATRIX_GAME_")
+        if not key.upper().startswith(
+            ("MATRIX_GAME_", "RANDOM_POLICY_", "FIXED_POLICY_")
+        )
     }
     return subprocess.run(
         [sys.executable, "-m", "game_cli", *args],
