@@ -9,20 +9,33 @@ from typing import NoReturn
 import pytest
 from pydantic import ValidationError
 
-from game_benchmarks import cli, interactive
+from game_benchmarks import cli, diagnostics, interactive
 from game_benchmarks.errors import BenchmarkError
-from game_benchmarks.settings import BenchmarkSettings, InteractiveSettings
+from game_benchmarks.settings import (
+    BenchmarkSettings,
+    DiagnosticSettings,
+    InteractiveSettings,
+    WorkloadSettings,
+)
 
 
-@pytest.mark.parametrize("settings", [BenchmarkSettings(), InteractiveSettings()])
+@pytest.mark.parametrize(
+    "settings",
+    [
+        WorkloadSettings(),
+        BenchmarkSettings(),
+        DiagnosticSettings(),
+        InteractiveSettings(),
+    ],
+)
 def test_validated_benchmark_settings_are_frozen(
-    settings: BenchmarkSettings | InteractiveSettings,
+    settings: WorkloadSettings | InteractiveSettings,
 ) -> None:
     with pytest.raises(ValidationError, match="frozen"):
         settings.__setattr__("rounds", 0)
 
 
-@pytest.mark.parametrize("entry_point", [cli.main, interactive.main])
+@pytest.mark.parametrize("entry_point", [cli.main, diagnostics.main, interactive.main])
 def test_configuration_error_survives_closed_stderr(
     entry_point: Callable[[list[str] | None], int],
     monkeypatch: pytest.MonkeyPatch,
@@ -42,7 +55,7 @@ def test_benchmark_error_survives_closed_stderr(
     def fail(settings: BenchmarkSettings, root: Path) -> NoReturn:
         raise BenchmarkError("telemetry failed")
 
-    monkeypatch.setattr(cli, "run_suite", fail)
+    monkeypatch.setattr(cli, "run_benchmarks", fail)
     monkeypatch.setattr(sys, "stderr", stream)
     assert cli.main([]) == 1
 
@@ -53,6 +66,12 @@ def test_successful_benchmark_with_closed_stdout_is_operational_failure(
 ) -> None:
     stream = io.StringIO()
     stream.close()
+
+    def run(settings: BenchmarkSettings, root: Path) -> None:
+        settings.output.write_text("native pyperf result", encoding="utf-8")
+
+    output = tmp_path / "report.json"
+    monkeypatch.setattr(cli, "run_benchmarks", run)
     monkeypatch.setattr(sys, "stdout", stream)
     assert (
         cli.main(
@@ -61,14 +80,13 @@ def test_successful_benchmark_with_closed_stdout_is_operational_failure(
                 "1",
                 "--choices",
                 "1",
-                "--repeats",
-                "1",
                 "--output",
-                str(tmp_path / "report.json"),
+                str(output),
             ]
         )
         == 1
     )
+    assert output.read_text(encoding="utf-8") == "native pyperf result"
 
 
 def test_runtime_benchmark_settings_failure_is_operational(
@@ -80,7 +98,7 @@ def test_runtime_benchmark_settings_failure_is_operational(
     def fail(settings: BenchmarkSettings, root: Path) -> NoReturn:
         raise SettingsError("delegated benchmark configuration failed")
 
-    monkeypatch.setattr(cli, "run_suite", fail)
+    monkeypatch.setattr(cli, "run_benchmarks", fail)
     assert cli.main([]) == 1
     assert capsys.readouterr().err.startswith("Benchmark error:")
 

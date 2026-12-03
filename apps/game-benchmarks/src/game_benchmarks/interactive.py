@@ -1,8 +1,6 @@
 """Profile terminal gameplay through the application's callback lifecycle."""
 
 import sys
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from pydantic import BaseModel, ValidationError
 from pydantic_settings import CliApp, SettingsError
@@ -10,6 +8,7 @@ from pydantic_settings import CliApp, SettingsError
 from game_benchmarks.application import configure_game
 from game_benchmarks.console_labels import ConsoleStageLabeler
 from game_benchmarks.errors import BenchmarkError
+from game_benchmarks.json_output import write_snapshot
 from game_benchmarks.reporting import operation_reports
 from game_benchmarks.schemas import NonnegativeInt, OperationReport
 from game_benchmarks.settings import InteractiveSettings
@@ -28,14 +27,6 @@ from game_engine.measurement.samples import Operation
 class InteractiveReport(BaseModel):
     completed_rounds: NonnegativeInt
     operations: list[OperationReport]
-
-
-def _write_report(output: Path, report: InteractiveReport) -> None:
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output.parent, ignore_cleanup_errors=True) as directory:
-        staged = Path(directory) / "profile.json"
-        staged.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
-        staged.replace(output)
 
 
 def _profile(settings: InteractiveSettings) -> int:
@@ -71,7 +62,7 @@ def _profile(settings: InteractiveSettings) -> int:
             Operation.OUTPUT: rounds + 1,
         }
     )
-    _write_report(
+    write_snapshot(
         settings.output,
         InteractiveReport(
             completed_rounds=rounds,

@@ -10,7 +10,7 @@ from typing import NoReturn
 
 import pytest
 
-from game_benchmarks import history_growth, interactive, suite
+from game_benchmarks import history_growth, interactive, observed, profiling
 from game_benchmarks.errors import BenchmarkError
 from game_benchmarks.headless import (
     HeadlessSession,
@@ -18,9 +18,8 @@ from game_benchmarks.headless import (
     ScriptedParticipant,
     build_headless,
 )
-from game_benchmarks.scalar_rounds import session_sample
 from game_benchmarks.schemas import MemoryPoint
-from game_benchmarks.settings import BenchmarkSettings
+from game_benchmarks.settings import WorkloadSettings
 from game_benchmarks.telemetry import BenchmarkTelemetry
 from game_cli.application import GameApplication
 from game_cli.callbacks.events import ConsoleStage
@@ -32,17 +31,20 @@ from game_engine.runtime.results import RunReport
 from game_engine.runtime.session import SessionPlan
 
 
-def memory_workload() -> list[MemoryPoint]:
+def memory_workload(output: Path) -> list[MemoryPoint]:
     return history_growth.history_memory(2, 1, 0)
 
 
-def profile_workload() -> str:
-    return suite.profile_workload(BenchmarkSettings(rounds=2, choices=1, repeats=1))
+def profile_workload(output: Path) -> None:
+    profiling.profile_workload(
+        WorkloadSettings(rounds=2, choices=1), output / "run.prof"
+    )
 
 
 @pytest.mark.parametrize("workload", [memory_workload, profile_workload])
 def test_workload_rejects_failed_play(
-    workload: Callable[[], object],
+    workload: Callable[[Path], object],
+    tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def fail(*args: object) -> NoReturn:
@@ -50,14 +52,39 @@ def test_workload_rejects_failed_play(
 
     monkeypatch.setattr(ScriptedParticipant, "choose", fail)
     with pytest.raises(BenchmarkError, match="did not complete"):
-        workload()
+        workload(tmp_path)
     assert not tracemalloc.is_tracing()
+    assert not (tmp_path / "run.prof").exists()
 
 
-def test_scalar_sample_rejects_wrong_requested_round_count() -> None:
-    session = build_headless(1, 1, 0)
+@pytest.mark.parametrize("workload", [memory_workload, profile_workload])
+def test_workload_preserves_programming_exceptions_and_releases_instrumentation(
+    workload: Callable[[Path], object],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    failure = ValueError("invalid internal state")
+
+    def fail(plan: object) -> NoReturn:
+        raise failure
+
+    monkeypatch.setattr(SessionPlan, "run", fail)
+    with pytest.raises(ValueError, match="invalid internal state") as caught:
+        workload(tmp_path)
+    assert caught.value is failure
+    assert not tracemalloc.is_tracing()
+    assert not (tmp_path / "run.prof").exists()
+
+
+def test_observed_rejects_wrong_requested_round_count(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def short(rounds: int, choices: int, seed: int) -> HeadlessSession:
+        return build_headless(1, choices, seed)
+
+    monkeypatch.setattr(observed, "build_headless", short)
     with pytest.raises(BenchmarkError, match=r"expected 2 rounds.*completed 1"):
-        session_sample(session.plan, 2)
+        observed.observed_timings(WorkloadSettings(rounds=2, choices=1))
 
 
 def test_completed_interactive_profile_rejects_wrong_round_count(
@@ -84,17 +111,19 @@ def test_completed_interactive_profile_rejects_wrong_round_count(
 
 @pytest.mark.parametrize("workload", [memory_workload, profile_workload])
 def test_workload_rejects_wrong_round_count(
-    workload: Callable[[], object],
+    workload: Callable[[Path], object],
+    tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def short(rounds: int, choices: int, seed: int) -> HeadlessSession:
         return build_headless(1, choices, seed)
 
     monkeypatch.setattr(history_growth, "build_headless", short)
-    monkeypatch.setattr(suite, "build_headless", short)
+    monkeypatch.setattr(profiling, "build_headless", short)
     with pytest.raises(BenchmarkError, match=r"expected 2 rounds.*completed 1"):
-        workload()
+        workload(tmp_path)
     assert not tracemalloc.is_tracing()
+    assert not (tmp_path / "run.prof").exists()
 
 
 def with_component_diagnostic(report: RunReport[Record]) -> RunReport[Record]:
@@ -117,8 +146,9 @@ def with_callback_diagnostic(report: RunReport[Record]) -> RunReport[Record]:
     "corrupt", [with_component_diagnostic, with_callback_diagnostic]
 )
 def test_workload_rejects_diagnostic_reports(
-    workload: Callable[[], object],
+    workload: Callable[[Path], object],
     corrupt: Callable[[RunReport[Record]], RunReport[Record]],
+    tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     report = corrupt(build_headless(2, 1, 0).plan.run())
@@ -128,5 +158,6 @@ def test_workload_rejects_diagnostic_reports(
 
     monkeypatch.setattr(SessionPlan, "run", damaged)
     with pytest.raises(BenchmarkError, match="diagnostic"):
-        workload()
+        workload(tmp_path)
     assert not tracemalloc.is_tracing()
+    assert not (tmp_path / "run.prof").exists()

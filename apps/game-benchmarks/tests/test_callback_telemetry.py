@@ -7,10 +7,11 @@ from pathlib import Path
 import pytest
 
 from game_benchmarks.application import application_timings
+from game_benchmarks.diagnostics import main as diagnose
 from game_benchmarks.errors import BenchmarkError
 from game_benchmarks.interactive import main as profile_play
-from game_benchmarks.scalar_rounds import scalar_samples
-from game_benchmarks.settings import BenchmarkSettings
+from game_benchmarks.observed import observed_timings
+from game_benchmarks.settings import WorkloadSettings
 from game_engine.measurement.aggregates import BoundedTimings
 from game_engine.measurement.samples import Operation, Timing
 
@@ -31,10 +32,20 @@ def test_application_rejects_incomplete_telemetry(missing_reset: None) -> None:
         application_timings(2, 42, 2)
 
 
-def test_scalar_rejects_incomplete_telemetry(missing_reset: None) -> None:
-    settings = BenchmarkSettings(rounds=2, choices=2, repeats=1)
+def test_observed_rejects_incomplete_telemetry(missing_reset: None) -> None:
+    settings = WorkloadSettings(rounds=2, choices=2)
     with pytest.raises(BenchmarkError, match=r"telemetry.*reset"):
-        scalar_samples(settings)
+        observed_timings(settings)
+
+
+def test_diagnostic_preserves_previous_report_on_incomplete_telemetry(
+    missing_reset: None,
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "diagnostics.json"
+    output.write_text("previous evidence", encoding="utf-8")
+    assert diagnose(["--rounds", "2", "--output", str(output)]) == 1
+    assert output.read_text(encoding="utf-8") == "previous evidence"
 
 
 def test_interactive_preserves_previous_report_on_incomplete_telemetry(
@@ -67,9 +78,19 @@ def test_application_rejects_faulted_telemetry(faulted_reset: None) -> None:
         application_timings(2, 42, 2)
 
 
-def test_scalar_rejects_faulted_telemetry(faulted_reset: None) -> None:
+def test_observed_rejects_faulted_telemetry(faulted_reset: None) -> None:
     with pytest.raises(BenchmarkError):
-        scalar_samples(BenchmarkSettings(rounds=2, choices=2, repeats=1))
+        observed_timings(WorkloadSettings(rounds=2, choices=2))
+
+
+def test_diagnostic_preserves_previous_report_on_faulted_telemetry(
+    faulted_reset: None,
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "diagnostics.json"
+    output.write_text("previous evidence", encoding="utf-8")
+    assert diagnose(["--rounds", "2", "--output", str(output)]) == 1
+    assert output.read_text(encoding="utf-8") == "previous evidence"
 
 
 def test_interactive_preserves_previous_report_on_faulted_telemetry(
