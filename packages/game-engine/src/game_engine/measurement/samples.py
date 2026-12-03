@@ -9,6 +9,7 @@ from game_engine.domain.validation import require_count
 class Operation(StrEnum):
     CONFIGURATION = "configuration"
     ASSEMBLY = "assembly"
+    HISTORY_CREATE = "history_create"
     RESET = "reset"
     POLICY_DECISION = "policy_decision"
     HUMAN_WAIT = "human_wait"
@@ -19,14 +20,21 @@ class Operation(StrEnum):
     FEEDBACK = "feedback"
     RENDER = "render"
     OUTPUT = "output"
+    PROMPT = "prompt"
+    INPUT_VALIDATION = "input_validation"
     ROUND = "round"
     SESSION = "session"
+    CLEANUP = "cleanup"
 
 
 @dataclass(frozen=True, slots=True)
 class Tick:
     wall_ns: int
     cpu_ns: int
+
+    def __post_init__(self) -> None:
+        require_count(self.wall_ns, minimum=0, name="wall clock tick")
+        require_count(self.cpu_ns, minimum=0, name="CPU clock tick")
 
 
 @dataclass(frozen=True, slots=True)

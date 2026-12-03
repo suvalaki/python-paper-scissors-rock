@@ -1,7 +1,27 @@
-"""Coordinate simultaneous-information decisions and ordered result delivery."""
+"""Coordinate hidden choices, trusted commitment, and observable lifecycle stages."""
 
 from collections.abc import Callable
+from dataclasses import replace
+from typing import override
 
+from game_engine.callbacks.events import (
+    Completion,
+    PlayerScope,
+    RoundCommitted,
+    RoundScope,
+    RuntimeCallbackEvent,
+    RuntimeStage,
+    SessionEnded,
+    SessionScope,
+)
+from game_engine.callbacks.middleware import CallbackMiddleware
+from game_engine.callbacks.null import NoCallbacks
+from game_engine.callbacks.null_middleware import NoopMiddleware
+from game_engine.contracts.callbacks.base import Callbacks
+from game_engine.contracts.callbacks.middleware import (
+    OperationMiddleware,
+    ResultClassifier,
+)
 from game_engine.contracts.environments.base import Environment
 from game_engine.contracts.feedback.base import FeedbackReceiver
 from game_engine.contracts.history.base import HistoryStore
@@ -9,13 +29,7 @@ from game_engine.contracts.lifecycle.base import SessionResource
 from game_engine.contracts.participants.base import Participant
 from game_engine.contracts.rendering.base import Renderer
 from game_engine.domain.decisions import CancelledDecision, JointAction, SelectedAction
-from game_engine.domain.feedback import (
-    PolicyFeedback,
-    RoundCompleted,
-    SessionEndReason,
-    SessionFinished,
-    SessionStarted,
-)
+from game_engine.domain.feedback import PolicyFeedback, RoundCompleted, SessionStarted
 from game_engine.domain.identities import DecisionId, PlayerId, SessionContext
 from game_engine.domain.outcomes import (
     CancelledSession,
@@ -25,19 +39,35 @@ from game_engine.domain.outcomes import (
     Failure,
     FailureKind,
     NoProgress,
-    Progress,
     RecordedProgress,
     SessionOutcome,
 )
 from game_engine.domain.players import PlayerPair
 from game_engine.domain.transitions import Terminated, Transition
 from game_engine.domain.validation import require_count
+from game_engine.runtime.finalization import SessionFinalizer
 from game_engine.runtime.operations import ComponentError, call_component
+from game_engine.runtime.ownership import ResourceOwnership
 from game_engine.runtime.results import RunReport, RuntimeEvent
+from game_engine.runtime.state import ExecutionState
+
+
+class RoundCompletion[ObservationT, ActionT](
+    ResultClassifier[Transition[ObservationT, ActionT] | CancelledDecision]
+):
+    @override
+    def classify(
+        self, result: Transition[ObservationT, ActionT] | CancelledDecision, /
+    ) -> Completion:
+        return (
+            Completion.SKIPPED
+            if isinstance(result, CancelledDecision)
+            else Completion.SUCCESS
+        )
 
 
 class MatchRuntime[StateT, ObservationT, ActionT]:
-    """One driver advances the environment; registered receivers are required."""
+    """One driver owns environment mutation; optional observers cannot veto results."""
 
     def __init__(
         self,
@@ -50,60 +80,155 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
         ]
         | None = None,
         resources: tuple[SessionResource, ...] = (),
+        callbacks: Callbacks[RuntimeCallbackEvent[ObservationT, ActionT]] | None = None,
+        ownership: ResourceOwnership | None = None,
     ) -> None:
-        self._environment = environment
-        self._participants = participants
-        self._history_factory = history_factory
-        self._renderer = renderer
-        self._feedback = PlayerPair((), ()) if feedback is None else feedback
-        self._resources = resources
+        self._environment, self._participants = environment, participants
+        self._history_factory, self._renderer = history_factory, renderer
+        self._feedback: PlayerPair[
+            tuple[FeedbackReceiver[PolicyFeedback[ObservationT, ActionT]], ...]
+        ] = PlayerPair((), ()) if feedback is None else feedback
+        self._ownership = (
+            ResourceOwnership(resources) if ownership is None else ownership
+        )
+        self._callbacks: Callbacks[RuntimeCallbackEvent[ObservationT, ActionT]] = (
+            NoCallbacks() if callbacks is None else callbacks
+        )
+        self._middleware: OperationMiddleware[RuntimeStage] = (
+            NoopMiddleware() if callbacks is None else CallbackMiddleware(callbacks)
+        )
+        self._finalizer = SessionFinalizer(
+            self._middleware, self._callbacks, renderer, self._feedback
+        )
 
     def run(
         self, context: SessionContext, rounds: int
     ) -> RunReport[Transition[ObservationT, ActionT]]:
-        require_count(rounds, minimum=1, name="round budget")
+        resources = self._ownership.claim()
         try:
-            history = call_component(FailureKind.INITIALIZATION, self._fresh_history)
+            return self._run_owned(context, rounds, resources)
+        finally:
+            self._ownership.release()
+
+    def _run_owned(
+        self,
+        context: SessionContext,
+        rounds: int,
+        resources: tuple[SessionResource, ...],
+    ) -> RunReport[Transition[ObservationT, ActionT]]:
+        state = ExecutionState[Transition[ObservationT, ActionT]]()
+        try:
+            self._middleware.call(
+                RuntimeStage.SESSION,
+                SessionScope(context.session),
+                lambda: self._drive(context, rounds, state, resources),
+            )
+        except BaseException as error:
+            state.capture(error)
+        finally:
+            if state.report is None:
+                self._finalizer.finish(state.aborted(context.session), state, resources)
+        assert state.report is not None  # nosec B101
+        try:
+            self._callbacks.publish(SessionEnded(state.report))
+        except BaseException as error:
+            state.capture(error)
+        report = replace(
+            state.report, callback_diagnostics=self._callbacks.diagnostics()
+        )
+        if state.primary is not None:
+            raise state.primary
+        return report
+
+    def _drive(
+        self,
+        context: SessionContext,
+        rounds: int,
+        state: ExecutionState[Transition[ObservationT, ActionT]],
+        resources: tuple[SessionResource, ...],
+    ) -> RunReport[Transition[ObservationT, ActionT]]:
+        try:
+            outcome = self._execute(context, rounds, state)
+        except BaseException as error:
+            state.capture(error)
+            outcome = state.aborted(context.session)
+        report = self._finalizer.finish(outcome, state, resources)
+        if state.primary is not None:
+            raise state.primary
+        return report
+
+    def _execute(
+        self,
+        context: SessionContext,
+        rounds: int,
+        state: ExecutionState[Transition[ObservationT, ActionT]],
+    ) -> SessionOutcome[Transition[ObservationT, ActionT]]:
+        require_count(rounds, minimum=1, name="round budget")
+        scope = SessionScope(context.session)
+        try:
+            history = call_component(
+                FailureKind.INITIALIZATION,
+                lambda: self._middleware.call(
+                    RuntimeStage.HISTORY_CREATE, scope, self._history_factory
+                ),
+            )
+            tail = call_component(
+                FailureKind.INITIALIZATION,
+                lambda: self._middleware.call(
+                    RuntimeStage.HISTORY_READ, scope, lambda: history.tail(1)
+                ),
+            )
+            if tail:
+                raise ComponentError(
+                    Failure(
+                        FailureKind.INITIALIZATION,
+                        "a session requires a fresh empty history store",
+                    )
+                )
             observations = call_component(
-                FailureKind.INITIALIZATION, lambda: self._environment.reset(context)
+                FailureKind.INITIALIZATION,
+                lambda: self._middleware.call(
+                    RuntimeStage.RESET, scope, lambda: self._environment.reset(context)
+                ),
             )
             call_component(
                 FailureKind.FEEDBACK, lambda: self._start(context, observations)
             )
-        except ComponentError as exc:
-            outcome: SessionOutcome[Transition[ObservationT, ActionT]] = FailedSession(
-                context.session, NoProgress(), exc.failure
-            )
-        else:
-            outcome = self._play(context, rounds, observations, history)
-        return self._finalize(outcome)
-
-    def _fresh_history(self) -> HistoryStore[Transition[ObservationT, ActionT]]:
-        history = self._history_factory()
-        if history.tail(1):
-            raise ValueError("a session requires a fresh empty history store")
-        return history
+        except ComponentError as error:
+            return FailedSession(context.session, state.progress, error.failure)
+        return self._play(context, rounds, observations, history, state)
 
     def _start(
         self, context: SessionContext, observations: PlayerPair[ObservationT]
     ) -> None:
         for player in PlayerId:
+            event = SessionStarted(
+                context.session, player, observations.for_player(player)
+            )
             for receiver in self._feedback.for_player(player):
-                receiver.receive(
-                    SessionStarted(
-                        context.session, player, observations.for_player(player)
-                    )
+                self._middleware.call(
+                    RuntimeStage.FEEDBACK,
+                    SessionScope(context.session),
+                    lambda receiver=receiver, event=event: receiver.receive(event),
                 )
 
     def _collect(
-        self, observations: PlayerPair[ObservationT]
+        self, decision: DecisionId, observations: PlayerPair[ObservationT]
     ) -> PlayerPair[ActionT] | CancelledDecision:
-        first = self._participants.first.choose(observations.first)
+        first = self._middleware.call(
+            RuntimeStage.DECISION,
+            PlayerScope(decision, PlayerId.FIRST),
+            lambda: self._participants.first.choose(observations.first),
+        )
         if isinstance(first, CancelledDecision):
             return first
         if not isinstance(first, SelectedAction):
             raise ValueError("first participant returned an invalid decision")
-        second = self._participants.second.choose(observations.second)
+        second = self._middleware.call(
+            RuntimeStage.DECISION,
+            PlayerScope(decision, PlayerId.SECOND),
+            lambda: self._participants.second.choose(observations.second),
+        )
         if isinstance(second, CancelledDecision):
             return second
         if not isinstance(second, SelectedAction):
@@ -116,46 +241,91 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
         rounds: int,
         observations: PlayerPair[ObservationT],
         history: HistoryStore[Transition[ObservationT, ActionT]],
+        state: ExecutionState[Transition[ObservationT, ActionT]],
     ) -> SessionOutcome[Transition[ObservationT, ActionT]]:
-        progress: Progress[Transition[ObservationT, ActionT]] = NoProgress()
         for number in range(1, rounds + 1):
+            decision = DecisionId(context.session, number)
             try:
-                choices = call_component(
-                    FailureKind.PARTICIPANT,
-                    lambda observations=observations: self._collect(observations),
+                record = self._middleware.call(
+                    RuntimeStage.ROUND,
+                    RoundScope(decision),
+                    lambda decision=decision, observations=observations: self._round(
+                        decision, observations, history, state
+                    ),
+                    RoundCompletion[ObservationT, ActionT](),
                 )
-                if isinstance(choices, CancelledDecision):
-                    return CancelledSession(context.session, progress, choices.reason)
-                actions = JointAction(DecisionId(context.session, number), choices)
-                record = call_component(
-                    FailureKind.ENVIRONMENT,
-                    lambda actions=actions: self._environment.step(actions),
-                )
-                progress = RecordedProgress(number, record)
-                self._deliver(record, history)
-            except ComponentError as exc:
-                return FailedSession(context.session, progress, exc.failure)
+            except ComponentError as error:
+                return FailedSession(context.session, state.progress, error.failure)
+            if isinstance(record, CancelledDecision):
+                return CancelledSession(context.session, state.progress, record.reason)
             if isinstance(record.ending, Terminated):
                 return CompletedSession(
-                    context.session, progress, CompletionReason.ENVIRONMENT_TERMINATED
+                    context.session,
+                    self._recorded(state),
+                    CompletionReason.ENVIRONMENT_TERMINATED,
                 )
             observations = PlayerPair(
                 record.players.first.after, record.players.second.after
             )
-        # The positive round budget guarantees non-empty progress here.
-        assert isinstance(progress, RecordedProgress)  # nosec B101
         return CompletedSession(
-            context.session, progress, CompletionReason.ROUND_BUDGET_REACHED
+            context.session,
+            self._recorded(state),
+            CompletionReason.ROUND_BUDGET_REACHED,
         )
+
+    @staticmethod
+    def _recorded(
+        state: ExecutionState[Transition[ObservationT, ActionT]],
+    ) -> RecordedProgress[Transition[ObservationT, ActionT]]:
+        progress = state.progress
+        assert not isinstance(progress, NoProgress)  # nosec B101
+        return progress
+
+    def _round(
+        self,
+        decision: DecisionId,
+        observations: PlayerPair[ObservationT],
+        history: HistoryStore[Transition[ObservationT, ActionT]],
+        state: ExecutionState[Transition[ObservationT, ActionT]],
+    ) -> Transition[ObservationT, ActionT] | CancelledDecision:
+        choices = call_component(
+            FailureKind.PARTICIPANT, lambda: self._collect(decision, observations)
+        )
+        if isinstance(choices, CancelledDecision):
+            return choices
+        actions = JointAction(decision, choices)
+        record = call_component(
+            FailureKind.ENVIRONMENT,
+            lambda: self._middleware.commit(
+                RuntimeStage.TRANSITION,
+                RoundScope(decision),
+                lambda: self._environment.step(actions),
+                state.commit,
+            ),
+        )
+        self._callbacks.publish(RoundCommitted(record))
+        self._deliver(record, history)
+        return record
 
     def _deliver(
         self,
         record: Transition[ObservationT, ActionT],
         history: HistoryStore[Transition[ObservationT, ActionT]],
     ) -> None:
-        call_component(FailureKind.HISTORY, lambda: history.append(record))
+        scope = RoundScope(record.decision)
+        call_component(
+            FailureKind.HISTORY,
+            lambda: self._middleware.call(
+                RuntimeStage.HISTORY_APPEND, scope, lambda: history.append(record)
+            ),
+        )
         call_component(FailureKind.FEEDBACK, lambda: self._round_feedback(record))
-        call_component(FailureKind.RENDERING, lambda: self._renderer.render(record))
+        call_component(
+            FailureKind.RENDERING,
+            lambda: self._middleware.call(
+                RuntimeStage.RENDER, scope, lambda: self._renderer.render(record)
+            ),
+        )
 
     def _round_feedback(self, record: Transition[ObservationT, ActionT]) -> None:
         for player in PlayerId:
@@ -163,47 +333,8 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
                 record.decision, player, record.players.for_player(player)
             )
             for receiver in self._feedback.for_player(player):
-                receiver.receive(event)
-
-    def _finalize(
-        self, outcome: SessionOutcome[Transition[ObservationT, ActionT]]
-    ) -> RunReport[Transition[ObservationT, ActionT]]:
-        diagnostics: list[Failure] = []
-        reason = self._end_reason(outcome)
-        for player in PlayerId:
-            event = SessionFinished(
-                outcome.session, player, outcome.progress.completed_rounds, reason
-            )
-            for receiver in self._feedback.for_player(player):
-                self._finish_operation(
-                    FailureKind.FEEDBACK,
+                self._middleware.call(
+                    RuntimeStage.FEEDBACK,
+                    PlayerScope(record.decision, player),
                     lambda receiver=receiver, event=event: receiver.receive(event),
-                    diagnostics,
                 )
-        self._finish_operation(
-            FailureKind.RENDERING, lambda: self._renderer.render(outcome), diagnostics
-        )
-        for resource in reversed(self._resources):
-            self._finish_operation(FailureKind.CLEANUP, resource.close, diagnostics)
-        return RunReport(outcome, tuple(diagnostics))
-
-    @staticmethod
-    def _finish_operation(
-        kind: FailureKind, operation: Callable[[], None], diagnostics: list[Failure]
-    ) -> None:
-        try:
-            call_component(kind, operation)
-        except ComponentError as exc:
-            diagnostics.append(exc.failure)
-
-    @staticmethod
-    def _end_reason(
-        outcome: SessionOutcome[Transition[ObservationT, ActionT]],
-    ) -> SessionEndReason:
-        if isinstance(outcome, CompletedSession):
-            if outcome.reason is CompletionReason.ENVIRONMENT_TERMINATED:
-                return SessionEndReason.ENVIRONMENT_TERMINATED
-            return SessionEndReason.ROUND_BUDGET_REACHED
-        if isinstance(outcome, CancelledSession):
-            return SessionEndReason.CANCELLED
-        return SessionEndReason.FAILED

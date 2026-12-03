@@ -31,6 +31,7 @@ class PlayArguments(MatchSettings):
 
 class GameSettings(BaseSettings):
     model_config = SettingsConfigDict(
+        frozen=True,
         env_prefix="MATRIX_GAME_",
         env_nested_delimiter="__",
         cli_kebab_case=True,

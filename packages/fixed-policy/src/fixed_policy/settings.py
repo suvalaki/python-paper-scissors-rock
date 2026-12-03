@@ -13,7 +13,9 @@ from game_engine.domain.choices import ChoiceCatalogue
 class FixedPolicySettings[ActionT: Hashable](BaseSettings):
     """Always select the configured catalogue identity."""
 
-    model_config = SettingsConfigDict(env_prefix="FIXED_POLICY_", extra="forbid")
+    model_config = SettingsConfigDict(
+        env_prefix="FIXED_POLICY_", extra="forbid", frozen=True
+    )
     choice: ActionT = Field(description="The fixed policy's choice")
 
     def build(

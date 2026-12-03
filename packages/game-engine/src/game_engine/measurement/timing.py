@@ -1,28 +1,37 @@
-"""Measure typed operations without changing their return values."""
+"""A callback-backed convenience for measuring standalone typed operations."""
 
 from collections.abc import Callable
+from enum import Enum
 
+from game_engine.callbacks.diagnostics import CallbackDiagnostics
+from game_engine.callbacks.dispatcher import CallbackDispatcher
+from game_engine.callbacks.events import ApplicationScope, OperationEvent
+from game_engine.callbacks.middleware import CallbackMiddleware
 from game_engine.contracts.measurement.base import Clock, MeasurementSink
-from game_engine.measurement.samples import Operation, Tick, Timing
+from game_engine.measurement.base import StageLabeler
+from game_engine.measurement.callback import TimingCallback
+from game_engine.measurement.operation_labeler import OperationLabeler
+from game_engine.measurement.samples import Operation, Timing
 
 
 class OperationTimer:
     def __init__(self, clock: Clock, sink: MeasurementSink[Timing]) -> None:
-        self._clock = clock
-        self._sink = sink
+        self._clock, self._sink = clock, sink
+        self._callbacks = CallbackDispatcher[OperationEvent[Operation]](
+            (self.callback(OperationLabeler()),)
+        )
+        self._middleware = CallbackMiddleware(self._callbacks)
 
-    def start(self) -> Tick:
-        return Tick(self._clock.wall_ns(), self._clock.cpu_ns())
+    def callback[StageT: Enum](
+        self, labeler: StageLabeler[StageT], pending_limit: int = 128
+    ) -> TimingCallback[StageT]:
+        """Create an observer for the same clock and measurement destination."""
+        return TimingCallback(self._clock, self._sink, labeler, pending_limit)
 
-    def finish(self, operation: Operation, start: Tick) -> None:
-        wall, cpu = self._clock.wall_ns(), self._clock.cpu_ns()
-        self._sink.record(Timing(operation, wall - start.wall_ns, cpu - start.cpu_ns))
+    def diagnostics(self) -> CallbackDiagnostics:
+        return self._callbacks.diagnostics()
 
     def measure[ResultT](
         self, operation: Operation, call: Callable[[], ResultT]
     ) -> ResultT:
-        start = self.start()
-        try:
-            return call()
-        finally:
-            self.finish(operation, start)
+        return self._middleware.call(operation, ApplicationScope(), call)

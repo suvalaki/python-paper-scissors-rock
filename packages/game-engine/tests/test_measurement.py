@@ -4,11 +4,24 @@ from typing import override
 
 import pytest
 
+from game_engine.callbacks.dispatcher import CallbackDispatcher
+from game_engine.callbacks.events import (
+    OperationEvent,
+    OperationStarted,
+    RuntimeNotification,
+    RuntimeStage,
+)
+from game_engine.contracts.callbacks.base import Callback
 from game_engine.contracts.measurement.base import Clock
 from game_engine.contracts.participants.base import Participant
 from game_engine.domain.choices import ChoiceId
-from game_engine.domain.decisions import SelectedAction
-from game_engine.domain.identities import PlayerId, SessionContext, SessionId
+from game_engine.domain.decisions import (
+    CancellationReason,
+    CancelledDecision,
+    SelectedAction,
+)
+from game_engine.domain.identities import SessionContext, SessionId
+from game_engine.domain.outcomes import CancelledSession, FailedSession
 from game_engine.domain.players import PlayerPair
 from game_engine.domain.specification import MatrixSpecification
 from game_engine.domain.state import MatrixObservation, MatrixState
@@ -16,8 +29,8 @@ from game_engine.domain.transitions import Transition
 from game_engine.environments.matrix import MatrixEnvironment
 from game_engine.history.memory import InMemoryHistory
 from game_engine.measurement.aggregates import BoundedTimings
-from game_engine.measurement.environment import TimedEnvironment
-from game_engine.measurement.history import TimedHistory
+from game_engine.measurement.callback import TimingCallback
+from game_engine.measurement.labels import RuntimeStageLabeler
 from game_engine.measurement.samples import Operation, Timing
 from game_engine.measurement.session import MeasuredSession
 from game_engine.measurement.timing import OperationTimer
@@ -143,9 +156,85 @@ def test_measured_and_direct_sessions_have_identical_records(
     assert by_operation[Operation.HISTORY_APPEND].count == 10
     assert by_operation[Operation.RENDER].count == 11
     assert all(len(item.recent_wall_ns) <= 2 for item in timings.snapshot())
-    wrapped = TimedEnvironment(environment, timer)
-    assert wrapped.state is environment.state
-    assert wrapped.observe(PlayerId.FIRST) == environment.observe(PlayerId.FIRST)
-    history = TimedHistory(stores[1], timer)
-    assert history.snapshot() == stores[1].snapshot()
-    assert history.tail(2) == stores[1].tail(2)
+
+
+class CancelParticipant(Participant[Observation, ChoiceId]):
+    @override
+    def choose(self, observation: Observation, /) -> CancelledDecision:
+        return CancelledDecision(CancellationReason.INPUT_CLOSED)
+
+
+class FailRoundRenderer:
+    def render(self, event: RuntimeEvent[Observation, ChoiceId], /) -> None:
+        if isinstance(event, Transition):
+            raise OSError("delivery failed")
+
+
+class StageLog(Callback[OperationEvent[RuntimeStage] | RuntimeNotification]):
+    def __init__(self) -> None:
+        self.stages: list[RuntimeStage] = []
+
+    @override
+    def on_event(
+        self, event: OperationEvent[RuntimeStage] | RuntimeNotification, /
+    ) -> None:
+        if isinstance(event, OperationStarted):
+            self.stages.append(event.invocation.stage)
+
+
+def test_cancelled_round_has_no_round_sample_or_pending_span(
+    matrix_specification: MatrixSpecification[ChoiceId],
+    session_id: SessionId,
+) -> None:
+    sink = BoundedTimings()
+    timing = TimingCallback(CountingClock(), sink, RuntimeStageLabeler())
+    callbacks = CallbackDispatcher((timing,))
+    participant = CancelParticipant()
+    plan = SessionPlan[MatrixState[ChoiceId], Observation, ChoiceId](
+        SessionContext(session_id),
+        1,
+        MatrixEnvironment(ZeroSumMatrixRules(matrix_specification)),
+        PlayerPair(participant, participant),
+        InMemoryHistory[Record],
+        NullRenderer[RuntimeEvent[Observation, ChoiceId]](),
+        PlayerPair((), ()),
+        callbacks=callbacks,
+    )
+    report = plan.run()
+    assert isinstance(report.outcome, CancelledSession)
+    assert report.outcome.progress.completed_rounds == 0
+    assert Operation.ROUND not in {sample.operation for sample in sink.snapshot()}
+    assert timing.pending_count == 0
+    assert callbacks.diagnostics().total_failures == 0
+
+
+def test_failed_delivery_is_not_a_completed_round_and_preserves_plan_observers(
+    matrix_specification: MatrixSpecification[ChoiceId],
+    session_id: SessionId,
+) -> None:
+    sink = BoundedTimings()
+    log = StageLog()
+    participant = FixedParticipant(ChoiceId(0))
+    plan = SessionPlan[MatrixState[ChoiceId], Observation, ChoiceId](
+        SessionContext(session_id),
+        1,
+        MatrixEnvironment(ZeroSumMatrixRules(matrix_specification)),
+        PlayerPair(participant, participant),
+        InMemoryHistory[Record],
+        FailRoundRenderer(),
+        PlayerPair((), ()),
+        callbacks=CallbackDispatcher((log,)),
+    )
+    report = MeasuredSession(
+        plan,
+        OperationTimer(CountingClock(), sink),
+        PlayerPair(Operation.POLICY_DECISION, Operation.POLICY_DECISION),
+    ).run()
+    assert isinstance(report.outcome, FailedSession)
+    assert report.outcome.progress.completed_rounds == 1
+    by_operation = {sample.operation: sample for sample in sink.snapshot()}
+    assert Operation.ROUND not in by_operation
+    assert by_operation[Operation.TRANSITION].count == 1
+    assert by_operation[Operation.RENDER].count == 2
+    assert RuntimeStage.ROUND in log.stages
+    assert report.callback_diagnostics.total_failures == 0

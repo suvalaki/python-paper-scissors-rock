@@ -13,7 +13,9 @@ from random_policy.policy import RandomPolicy
 class RandomPolicySettings[ActionT: Hashable](BaseSettings):
     """Select uniformly using an optional policy-specific seed."""
 
-    model_config = SettingsConfigDict(env_prefix="RANDOM_POLICY_", extra="forbid")
+    model_config = SettingsConfigDict(
+        env_prefix="RANDOM_POLICY_", extra="forbid", frozen=True
+    )
     seed: int | None = Field(
         default=None, ge=0, description="Policy seed; overrides the session seed"
     )

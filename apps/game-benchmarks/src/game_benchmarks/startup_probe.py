@@ -7,19 +7,15 @@ from time import perf_counter_ns, process_time_ns
 
 def main() -> None:
     cpu_start, start = process_time_ns(), perf_counter_ns()
-    from pydantic_settings import CliApp
-
-    from game_cli.assembly import build_game
-    from game_cli.settings import GameSettings
+    from game_cli.application import GameApplication
 
     imports_end = perf_counter_ns()
-    settings = CliApp.run(
-        GameSettings, cli_args=["play", "--rounds", "1", "fixed", "--choice", "rock"]
+    application = GameApplication()
+    command = application.configure(
+        ["play", "--rounds", "1", "fixed", "--choice", "rock"]
     )
     configuration_end = perf_counter_ns()
-    if settings.play is None or settings.play.fixed is None:
-        raise RuntimeError("startup probe configuration did not select fixed play")
-    build_game(settings.play.to_command(), io.StringIO("q\n"), io.StringIO())
+    application.build(command, io.StringIO("q\n"), io.StringIO())
     assembly_end = perf_counter_ns()
     print(
         json.dumps(

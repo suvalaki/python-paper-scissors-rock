@@ -40,6 +40,8 @@ flowchart TB
         end
         subgraph Engine["Game engine library"]
             Runner["Match runtime"]
+            Callbacks["Typed callbacks and operation middleware"]
+            Observers["Logging and timing observers"]
             Environment["Environment and public state"]
             Rules["Matrix reward rules"]
             History["History API and in-memory store"]
@@ -67,6 +69,10 @@ flowchart TB
     Runner --> Environment
     Environment --> Rules
     Runner --> History
+    Runner --> Callbacks
+    Assembly --> Callbacks
+    Terminal --> Callbacks
+    Callbacks --> Observers
     Runner <-->|"Decisions and permitted feedback"| PolicyAPI
     PolicyAPI --> Builtins
     PolicyAPI --> Predictor
@@ -93,6 +99,9 @@ match loop.
 | Environment | Canonical state, permitted observations, joint-action validation, transitions, and rewards | Domain types and rules contract |
 | Rules | Choice-pair reward evaluation | Validated game specification |
 | Match runtime | Participant coordination, hidden pending choices, round budget, lifecycle, and result delivery | Environment, participant, history, feedback, and renderer contracts |
+| Callback middleware | Correlated operation start, success, skipped, and failure events around typed calls; trusted commit hook before observers | Callback publisher contract |
+| Callback dispatcher | Ordered observer delivery, bounded diagnostics, and process-control propagation | Typed callback contract |
+| Logging and timing observers | Diagnostic formatting and bounded measurement aggregation | Lifecycle events; injected logger or clock and measurement sink |
 | Human participant | Terminal text conversion, input retries, and cancellation | Participant contract and injected terminal interfaces |
 | AI participant | Obtaining decisions from a policy | Participant and policy contracts |
 | Policy | Action selection, encoding, private context, and policy-owned online updates | Declared observation/action capabilities and optional feedback contract |
@@ -283,6 +292,80 @@ or required-component failure. A forfeit or fallback policy would be a separatel
 declared strategy. Cleanup preserves the original outcome and records additional
 cleanup errors separately.
 
+### 3.4 Runtime callbacks and middleware
+
+`Callback[EventT]` consumes events; `Callbacks[EventT]` publishes them and exposes
+bounded observer diagnostics. `CallbackDispatcher` synchronously fans out to a
+fixed tuple of observers in registration order. `OperationMiddleware[StageT]`
+preserves each operation's result type through `call`, `commit`, and `teardown`.
+`CallbackMiddleware` implements that port; `NoopMiddleware` provides the plain
+execution path. The domain environment has no instrumentation dependency.
+
+Engine stages cover session execution, history creation and reads, reset, each
+player decision, transition, history append, each feedback delivery, rendering,
+round delivery, and cleanup. Events carry a unique source/sequence invocation,
+stage, and application/session/round/player scope. Start events expose metadata,
+never pending choices. Successful and failed operations close their invocation.
+A cancelled decision closes its round as skipped; only successfully delivered
+rounds contribute round-latency samples.
+
+The runtime records committed progress immediately after `environment.step`
+returns, before any finish observer. `RoundCommitted` then exposes the completed
+transition before history append. Required history, policy feedback, and renderer
+failures remain session failures; observers do not replace those components.
+`SessionEnded` follows finalization and the session span. Its report is a snapshot;
+the returned report also includes errors from delivering that final notification.
+Diagnostics are snapshots of the publisher's lifetime, including application
+setup; assemble a fresh publisher when independent runs need separate counts.
+
+Ordinary observer exceptions become `callback_diagnostics`, separately from
+required-component diagnostics. The dispatcher retains at most 32 bounded
+messages by default and counts excess failures without retaining exceptions or
+tracebacks. One failing observer does not block later observers. Process-control
+exceptions (including `KeyboardInterrupt`, `SystemExit`, and cancellation) fan
+out, then propagate. Failure notification never replaces an existing operation
+exception. Every owned close is attempted in reverse acquisition order; a
+cleanup-start observer cannot prevent the actual close. The first process-control
+exception survives later cleanup failures.
+
+Resources are deduplicated by identity. A plan owning concrete resources can run
+once; resource-free plans can start fresh sessions. Exactly one driver may use an
+environment instance at a time. A plan rejects reentry through the final session
+notification, then releases its execution lease. Callback registration is fixed for a run, and
+callbacks must be passive, synchronous, and bounded: this interface is not a
+thread-safe event queue, sandbox, timeout mechanism, or durable audit log. Event
+envelopes are frozen; arbitrary generic payloads retain their owner's mutability
+contract. Observers must not mutate them or the environment.
+
+The game application extends the stage type with configuration, assembly, prompt,
+input waiting, input validation, and output. Its `GameApplication` shares one
+publisher with the engine while leaving terminal types out of the engine. The
+benchmark application registers `TimingCallback` on that same interface, with an
+explicit stage-to-operation labeler and injected clock/sink. It rejects incomplete
+or faulted telemetry instead of publishing a plausible partial result. Plain
+gameplay continues when optional logging or measurement fails.
+
+```mermaid
+sequenceDiagram
+    participant Runtime as Match runtime
+    participant Middleware as Operation middleware
+    participant Events as Callback dispatcher
+    participant Observer as Logging or timing observer
+    participant Env as Environment
+    Runtime->>Middleware: commit(transition, step, record progress)
+    Middleware->>Events: OperationStarted(metadata)
+    Events->>Observer: on_event(start)
+    Middleware->>Env: step(joint action)
+    Env-->>Middleware: Completed transition
+    Middleware->>Runtime: Record committed progress
+    Middleware->>Events: OperationFinished
+    Events->>Observer: on_event(finish)
+    Note over Events,Observer: Ordinary observer errors become bounded diagnostics
+    Middleware-->>Runtime: Same transition
+    Runtime->>Events: RoundCommitted(record)
+    Runtime->>Runtime: Append history, deliver feedback, render
+```
+
 ### 3.2 Interactive round sequence
 
 ```mermaid
@@ -369,6 +452,12 @@ package owns its generic settings model and builder. Shared builder contracts
 live in the engine and preserve the catalogue/action relationship. Policy-specific
 seeds override the session fallback; the CLI supplies match settings and consumes
 the selected model's factory capability.
+
+Validated settings and command values are frozen so mutation cannot bypass their
+invariants. Terminal diagnostics and flushing are best effort on broken or closed
+streams, preserving the intended error exit code. Real failed standard output
+descriptors are detached during shutdown to avoid a second interpreter flush error;
+healthy and injected streams remain untouched.
 
 Random and fixed configurations have distinct named types and factories. Closed
 identities can be selected through enums or literals; behaviour is provided by
@@ -664,7 +753,7 @@ Use standard-library timing and profiling tools first: `perf_counter_ns`,
 `process_time_ns`, `cProfile`/`pstats`, `timeit`, and `tracemalloc` as appropriate.
 Python allocation tracing is not a complete measure of native process memory;
 report that limitation and add process-memory tooling if the measured question
-requires it. Measurement wraps boundaries through typed decorators or observers;
+requires it. Measurement observes the shared typed lifecycle callback interface;
 it does not add instrumentation mode branches to the domain environment.
 
 Measure headless runs with deterministic scripted participants and a no-output
@@ -754,6 +843,8 @@ workspace/
 |   |   |   |   |-- history/base.py
 |   |   |   |   |-- rendering/base.py
 |   |   |   |   |-- measurement/base.py
+|   |   |   |   |-- callbacks/base.py
+|   |   |   |   |-- callbacks/middleware.py
 |   |   |   |   |-- communication/
 |   |   |   |   |   |-- clients/base.py
 |   |   |   |   |   |-- codecs/base.py
@@ -770,11 +861,22 @@ workspace/
 |   |   |   |   `-- zero_sum_matrix.py
 |   |   |   |-- environments/matrix.py
 |   |   |   |-- runtime/runner.py
+|   |   |   |-- runtime/finalization.py
+|   |   |   |-- runtime/ownership.py
+|   |   |   |-- runtime/state.py
+|   |   |   |-- callbacks/
+|   |   |   |   |-- events.py
+|   |   |   |   |-- middleware.py
+|   |   |   |   |-- dispatcher.py
+|   |   |   |   |-- diagnostics.py
+|   |   |   |   `-- logging.py
 |   |   |   |-- participants/ai.py
 |   |   |   |-- history/memory.py
 |   |   |   |-- rendering/null.py
 |   |   |   |-- measurement/
 |   |   |   |   |-- timing.py
+|   |   |   |   |-- callback.py
+|   |   |   |   |-- labels.py
 |   |   |   |   `-- aggregates.py
 |   |   |   `-- adapters/
 |   |   |       |-- policies/remote.py
