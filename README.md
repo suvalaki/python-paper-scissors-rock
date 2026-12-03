@@ -26,12 +26,17 @@ packages/game-engine/
   tests/             # Domain, dependency-isolation, and typing checks
   examples/
     type_contracts/  # Positive and intentionally invalid static fixtures
-packages/random-policy/  # Independent random strategy
-packages/fixed-policy/   # Independent fixed strategy
+packages/policies/
+  random-policy/         # Independent random strategy
+  fixed-policy/          # Independent fixed strategy
 apps/game-cli/           # Playable terminal application
 apps/game-benchmarks/    # Optional pyperf benchmarks and callback diagnostics
 benchmarks/              # Workload documentation and versioned evidence
 ```
+
+Each policy project under `packages/policies/` has its own package metadata,
+source, and tests. Distribution names (`random-policy`, `fixed-policy`) and Python
+import names (`random_policy`, `fixed_policy`) remain the public package identities.
 
 The repository root supplies workspace development tools and shared configuration.
 The engine has no runtime dependencies outside the standard library. Random and
@@ -174,9 +179,9 @@ uv run --locked ruff format --check .
 uv run --locked ruff check .
 uv run --locked ty check
 uv run --locked pytest
-uv run --locked bandit -c pyproject.toml -r packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
-uv run --locked radon cc packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src -s -a
-uv run --locked xenon --max-absolute B --max-modules B --max-average A packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
+uv run --locked bandit -c pyproject.toml -r packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
+uv run --locked radon cc packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src -s -a
+uv run --locked xenon --max-absolute B --max-modules B --max-average A packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
 ```
 
 Ruff enforces annotations alongside formatting and lint rules. The type checker
