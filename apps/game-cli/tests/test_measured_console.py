@@ -3,26 +3,24 @@
 import io
 
 from game_cli.assembly import build_game
-from game_cli.opponents.random import RandomOpponentSettings
+from game_cli.commands.play import PlayCommand
+from game_cli.game import Gesture
 from game_cli.participants.timed_input import TimedInput
 from game_cli.rendering.timed_output import TimedOutput
-from game_cli.settings import PlayCommand
 from game_engine.domain.players import PlayerPair
 from game_engine.measurement.aggregates import BoundedTimings
 from game_engine.measurement.clock import SystemClock
 from game_engine.measurement.samples import Operation
 from game_engine.measurement.session import MeasuredSession
 from game_engine.measurement.timing import OperationTimer
+from random_policy.settings import RandomPolicySettings
 
 
 def test_measured_console_matches_normal_output() -> None:
-    settings = PlayCommand(
-        rounds=3, seed=42, random=RandomOpponentSettings(), fixed=None
-    )
+    settings = PlayCommand(rounds=3, seed=42, opponent=RandomPolicySettings[Gesture]())
     direct_output, measured_output = io.StringIO(), io.StringIO()
     direct = build_game(
         settings,
-        RandomOpponentSettings(),
         io.StringIO("rock\npaper\nscissors\n"),
         direct_output,
     ).run()
@@ -30,7 +28,6 @@ def test_measured_console_matches_normal_output() -> None:
     timer = OperationTimer(SystemClock(), timings)
     measured = build_game(
         settings,
-        RandomOpponentSettings(),
         TimedInput(io.StringIO("rock\npaper\nscissors\n"), timer),
         TimedOutput(measured_output, timer),
     )

@@ -7,13 +7,14 @@ from uuid import UUID
 import pytest
 from pydantic_settings import CliApp
 
+from fixed_policy.settings import FixedPolicySettings
 from game_cli.assembly import play_game
 from game_cli.cli import main
+from game_cli.commands.play import PlayCommand
 from game_cli.game import STANDARD_GAME, Gesture
-from game_cli.opponents.fixed import FixedOpponentSettings
 from game_cli.participants.human_console import HumanConsoleParticipant
 from game_cli.rendering.plain import PlainRenderer
-from game_cli.settings import GameSettings, PlayCommand
+from game_cli.settings import GameSettings
 from game_engine.domain.decisions import CancellationReason, CancelledDecision
 from game_engine.domain.identities import PlayerId, SessionContext, SessionId
 from game_engine.domain.outcomes import FailedSession
@@ -45,10 +46,11 @@ def test_keyboard_interrupt_is_cancellation() -> None:
 
 
 def test_terminal_failure_returns_explicit_outcome() -> None:
-    settings = PlayCommand(rounds=1, random=None, fixed=None)
+    settings = PlayCommand(
+        rounds=1, opponent=FixedPolicySettings[Gesture](choice=Gesture.ROCK)
+    )
     report = play_game(
         settings,
-        FixedOpponentSettings(choice=Gesture.ROCK),
         io.StringIO("paper\n"),
         FailingOutput(),
     )
