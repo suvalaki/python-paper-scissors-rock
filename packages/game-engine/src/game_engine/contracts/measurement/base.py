@@ -9,3 +9,13 @@ class MeasurementSink[SampleT](Protocol):
 
     @abstractmethod
     def record(self, sample: SampleT, /) -> None: ...
+
+
+class Clock(Protocol):
+    """Separate monotonic wall time from process CPU consumption."""
+
+    @abstractmethod
+    def wall_ns(self) -> int: ...
+
+    @abstractmethod
+    def cpu_ns(self) -> int: ...

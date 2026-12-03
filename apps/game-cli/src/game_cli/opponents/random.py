@@ -15,4 +15,5 @@ class RandomOpponentSettings(BaseModel):
     def build(
         self, catalogue: ChoiceCatalogue[Gesture], seed: int | None
     ) -> RandomPolicy[Gesture]:
-        return RandomPolicy(Random(seed))  # nosec B311 - Reproducible gameplay generator.
+        # Reproducible gameplay requires a deterministic generator.
+        return RandomPolicy(Random(seed))  # nosec B311

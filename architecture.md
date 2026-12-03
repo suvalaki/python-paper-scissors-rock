@@ -2,7 +2,8 @@
 
 Status: public contracts, scalar matrix environment, match runtime, and in-memory
 history, random/fixed policy libraries, and console application are implemented.
-Instrumentation and integration components remain planned. The target layout below
+Typed timing decorators and benchmark drivers provide the performance baseline.
+Learning integrations remain planned. The target layout below
 is introduced incrementally.
 
 Implementation tracking: [roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11)
@@ -660,9 +661,9 @@ window, rendering/storage setup, and warm-up policy with each benchmark. Measure
 startup separately from steady state. Use repeated runs, report distributions
 such as median and tail latency, and distinguish wall time from CPU time.
 
-Define workload-specific acceptance budgets before evaluating the baseline.
-Numeric budgets are to be recorded with the first benchmark specification, rather
-than inventing a speed requirement without a workload. Keep timing comparisons
+Initial reports have no numerical acceptance budgets and make no performance SLO
+claim. An optimization decision records the workload, evidence, and any targets
+adopted subsequently. Keep timing comparisons
 out of ordinary correctness tests where scheduling noise would make them flaky.
 
 ### 7.3 Conditional optimization sequence
@@ -794,6 +795,14 @@ workspace/
 |           |-- commands/play.py
 |           |-- participants/human_console.py
 |           `-- rendering/plain.py
+|   `-- game-benchmarks/
+|       `-- src/game_benchmarks/
+|           |-- settings.py
+|           |-- schemas.py
+|           |-- scalar_rounds.py
+|           |-- history_growth.py
+|           |-- session_overhead.py
+|           `-- interactive.py
 |-- integrations/
 |   `-- game-pettingzoo/
 |       `-- src/game_pettingzoo/
@@ -811,9 +820,7 @@ workspace/
 |           `-- evaluation.py
 |-- benchmarks/
 |   |-- README.md
-|   |-- scalar_rounds.py
-|   |-- history_growth.py
-|   `-- session_overhead.py
+|   `-- reports/
 `-- tests/
     `-- integration/
 ```
@@ -855,7 +862,7 @@ The two built-in policies remain part of the initial playable baseline.
 | [1 - Engine](https://github.com/suvalaki/python-tic-tac-toe/issues/2) | Scalar matrix rules, environment, runtime, and fresh in-memory history; scripted test participants | Matrix validation and different catalogue sizes; rewards and score consistency; hidden-choice isolation; exact round budgets; cancellation before commitment; ordered records and fresh sessions |
 | [2 - Built-in policies](https://github.com/suvalaki/python-tic-tac-toe/issues/3) | Separate random and fixed libraries and AI participant composition | Catalogue compatibility; invalid fixed selection; valid random outputs; independent reproducible random streams; complete matches using declared contracts |
 | [3 - Playable console application](https://github.com/suvalaki/python-tic-tac-toe/issues/4) | Pydantic Settings commands, component assembly, human participant, and renderer | End-to-end terminal sessions; settings validation; invalid-input retry; EOF and interruption; round counts, presentation, results, and exit behaviour |
-| [4 - Instrument and measure](https://github.com/suvalaki/python-tic-tac-toe/issues/5) | Typed timing/measurement components, headless workloads, baseline reports, and acceptance budgets | Timing aggregation correctness; measurement preserves actions/results; bounded sample retention; enabled/disabled overhead comparison; repeatable CPU/wall-time and history-memory measurements |
+| [4 - Instrument and measure](https://github.com/suvalaki/python-tic-tac-toe/issues/5) | Typed timing/measurement components, headless workloads, baseline reports, and recorded budget status | Timing aggregation correctness; measurement preserves actions/results; bounded sample retention; direct/measured overhead comparison; repeatable CPU/wall-time and history-memory measurements |
 | [5 - Optimize if required](https://github.com/suvalaki/python-tic-tac-toe/issues/6) | Evidence-backed correction of a measured budget miss, or a recorded decision to retain the baseline | Full behavioural regression checks; differential comparison with scalar reference; same-workload before/after reports; account for dependency, startup, memory, and packaged-size cost |
 | [6 - PettingZoo bridge](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | Standard Parallel API around the same environment | API conformance test; direct/wrapped transition equivalence; per-player views and rewards; seeding; session resets; termination and truncation mapping |
 | [7 - Predictor and training](https://github.com/suvalaki/python-tic-tac-toe/issues/8) | Collected trajectories, shared model/encoder, supervised trainer, artifact loading, and expected-reward policy | Feature/label alignment; chronological separation; context reset; catalogue metadata validation; output probabilities; distribution-based reward selection; artifact reload; held-out evaluation and gameplay with the trained policy |
