@@ -43,3 +43,6 @@ No acceptance budgets are set for this baseline. Timing numbers are evidence for
 the optimization decision, not correctness-test thresholds or claims about other
 hardware. Standard quality checks exercise tiny workloads, result equivalence,
 aggregation, bounded retention, and serialization; CI does not assert speed.
+
+The [optimization decision](optimization.md) records the evidence and rationale
+for retaining the scalar baseline at the end of Phase 1.
