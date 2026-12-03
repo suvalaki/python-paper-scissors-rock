@@ -6,8 +6,9 @@ and a recorded decision to retain the scalar baseline. The
 [deterministic policy catalogue](packages/policies/README.md) adds ten strategies
 through the existing decision and feedback boundaries. Phase 2A now targets skrl
 tabular SARSA and Q-learning through PettingZoo Parallel; Phase 2B retains the
-later supervised neural predictor. These learning components are planned, not
-implemented. The [tabular implementation plan](docs/tabular-implementation-plan.md)
+later supervised neural predictor. T0's framework-free contracts and finite-history
+encoder are implemented; framework adapters, concrete learners and training remain
+planned. The [tabular implementation plan](docs/tabular-implementation-plan.md)
 defines issue dependencies, test gates, and independent validator reviews.
 
 Implementation tracking: [roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11)
@@ -229,8 +230,8 @@ behaviours.
 | Joint action | Exactly one valid committed choice for each player |
 | Completed transition | Decision identity, pre-decision public context, both revealed choices, rewards, and resulting public state |
 | Policy feedback | Player-visible session start, completed-transition, and session finish events |
-| Planned round boundary facts | Continuation, environment termination, or round-budget cutoff attached to the committed player transition before required delivery |
-| Planned learning sample | Typed state/action identities, reward, next-state identity, decision identity and classified boundary; prepared by policy/collector adapters |
+| Round boundary facts | Continuation, environment termination, or round-budget cutoff attached to the committed player transition before required delivery |
+| Learning sample | Typed state/action identities, reward, next-state identity, decision identity and classified boundary; prepared by policy/collector adapters |
 | Session outcome | Completed, cancelled, or failed result, retaining the last confirmed transition and failure context |
 | History query result | Immutable sequence or bounded window of typed completed records |
 | Model artifact metadata | Choice ordering, observation/encoder schema version, context specification, and model version |
@@ -654,9 +655,11 @@ remaining time in the observation/state.
 If a true environment ending coincides with a collection limit, termination
 dominates the bootstrap decision.
 
-The current `RoundCompleted` player transition lacks boundary facts. Stage T0
-adds the minimal engine-neutral factual metadata needed for the final update.
-Map these facts to typed learning boundaries in the adapter; the engine does not
+`RoundCompleted.boundary` carries `Continuing`, `Terminated` or `RoundLimitReached`.
+The runtime classifies this fact from the committed environment ending and its
+own round budget before required delivery. It leaves the stored environment
+ending unchanged: a collection cutoff does not terminate the environment.
+The policy/collector maps these facts to learning treatment; the engine does not
 select discounts or perform updates. Finalization must not cause an already
 delivered transition to be learned twice, and a reset observation must never
 replace the final observation. A valid committed transition that was never
@@ -669,9 +672,13 @@ documentation and release behavior can differ.
 
 #### 5.3.1 Learner and action contracts
 
-Declare generic `StateEncoder`, `LearnerBackend`, `PreparedDecision`, and table
-snapshot/restore contracts before concrete components. Preserve the relationships
-between domain action, catalogue index, encoded state and feedback throughout.
+The framework-free foundation in `policy_support.tabular` declares generic
+`StateEncoder`, `LearnerBackend`, `PreparedDecision`, and snapshot/restore
+contracts. `JointHistoryEncoder` implements pure encoding and rolling advance;
+`HistorySpace` bounds states, entries and numeric payload bytes before allocation,
+including an optional reserved terminal row. `TableMetadata` preserves exact
+compatibility identity. The contracts preserve relationships between domain
+action, catalogue index, encoded state and feedback throughout.
 The numeric boundary validates finite rewards, table values and conversion to the
 selected dtype; the scalar engine accepting a finite number does not imply that
 float32 can represent it. Reject unsupported magnitudes or use an explicitly
@@ -777,7 +784,7 @@ PyTorch 2.15.0. Both agents passed hand-calculated normal/terminal/cutoff update
 and a small two-agent stock-wrapper rollout. This is compatibility evidence,
 not completion of the forthcoming encoder, exploratory SARSA handoff, RNG,
 artifact, Linux, or application tests. Establish a locked CPU dependency set in
-the implementation stage; no learning dependency is added by this planning change.
+the integration stage; T0 adds no learning framework dependency.
 Pin published versions through uv and verify each supported platform rather than
 tracking an unbounded development branch.
 [skrl installation and release notes](https://skrl.readthedocs.io/en/latest/intro/installation.html).
@@ -1191,6 +1198,7 @@ workspace/
 |   |   |   |       |-- codecs/base.py
 |   |   |   |       `-- channels/base.py
 |   |   |   |-- domain/
+|   |   |   |   |-- boundaries.py
 |   |   |   |   |-- choices.py
 |   |   |   |   |-- decisions.py
 |   |   |   |   |-- errors.py
@@ -1254,13 +1262,21 @@ workspace/
 |   |   |   |-- builders/base.py
 |   |   |   |-- memory/                       # Abstract cumulative/windowed state
 |   |   |   |-- settings/                     # Optional configuration base
-|   |   |   |-- tabular/                      # Planned framework-free contracts/encoding
+|   |   |   |-- tabular/                      # Framework-free contracts/encoding
+|   |   |   |   |-- allocation/               # Explicit optional terminal row
 |   |   |   |   |-- contracts/base.py
 |   |   |   |   |-- encoding/base.py
 |   |   |   |   |-- encoding/joint_history.py
+|   |   |   |   |-- cardinality.py
+|   |   |   |   |-- history.py
 |   |   |   |   |-- identities.py
+|   |   |   |   |-- limits.py
 |   |   |   |   |-- metadata.py
-|   |   |   |   `-- artifacts.py
+|   |   |   |   |-- models.py
+|   |   |   |   |-- objective.py
+|   |   |   |   |-- precision.py
+|   |   |   |   |-- shape.py
+|   |   |   |   `-- space.py
 |   |   |   |-- response.py
 |   |   |   |-- sample.py
 |   |   |   `-- validation.py
@@ -1465,7 +1481,7 @@ architecture update.
 | [3 - Playable console application](https://github.com/suvalaki/python-tic-tac-toe/issues/4) | Pydantic Settings commands, component assembly, human participant, and renderer | End-to-end terminal sessions; settings validation; invalid-input retry; EOF and interruption; round counts, presentation, results, and exit behaviour |
 | [4 - Instrument and measure](https://github.com/suvalaki/python-tic-tac-toe/issues/5) | Typed timing/measurement components, headless workloads, baseline reports, and recorded budget status | Timing aggregation correctness; measurement preserves actions/results; bounded sample retention; native pyperf comparison of plain/callback assemblies; separate CPU/wall operation diagnostics and history-memory measurements |
 | [5 - Optimize if required](https://github.com/suvalaki/python-tic-tac-toe/issues/6) | Evidence-backed correction of a measured budget miss, or a recorded decision to retain the baseline | Full behavioural regression checks; differential comparison with scalar reference; same-workload before/after reports; account for dependency, startup, memory, and packaged-size cost |
-| [T0 - Finite-state contracts](https://github.com/suvalaki/python-tic-tac-toe/issues/33) | Framework-free state/history and learner contracts; factual final-round delivery | Encoder uniqueness/cardinality/startup; size bounds; typing; player perspectives; terminal, cutoff and failed-delivery behavior; clean contract validator |
+| [T0 - Finite-state contracts](https://github.com/suvalaki/python-tic-tac-toe/issues/33) | Implemented: framework-free state/history and learner contracts; factual final-round delivery | Encoder uniqueness/cardinality/startup; size bounds; typing; player perspectives; terminal, cutoff and failed-delivery behavior; clean contract validator |
 | [T1 - PettingZoo-to-skrl bridge](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | Standard Parallel API followed by the existing skrl wrapper | Conformance, direct/wrapped equivalence, stable spaces, final observations/flags, reset, seeds, tensor dtype/shape and platform isolation; clean integration validator |
 | [T2 - skrl learner adapters](https://github.com/suvalaki/python-tic-tac-toe/issues/34) | Shared backend adaptation, prepared-action protocol and owned RNG | Hand-calculated targets; exploratory SARSA action reuse; repeated requests; independent streams; state lifetime; failures and snapshots; clean algorithm validator |
 | [T3 - SARSA policy](https://github.com/suvalaki/python-tic-tac-toe/issues/35) | Independent sarsa-policy project and CLI composition | Settings/builders, both players, table/context retention, adaptive/frozen behavior, cancellation, invalid config and wheels; clean policy validator |

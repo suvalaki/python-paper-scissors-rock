@@ -1,6 +1,7 @@
 # skrl tabular learning implementation plan
 
-Status: approved framework and objective; implementation has not started.
+Status: T0's framework-free foundation is implemented and under review.
+The framework adapters, concrete learners and training stages remain planned.
 Tracking: [architecture decision #31](https://github.com/suvalaki/python-tic-tac-toe/issues/31)
 and [workspace roadmap #11](https://github.com/suvalaki/python-tic-tac-toe/issues/11).
 The [architecture](../architecture.md#52-pettingzoo-to-skrl-integration) defines
@@ -52,8 +53,9 @@ and does not assemble independent single-agent learners automatically.
 
 Dependency chain: **#33 -> #7 -> #34 -> #35 -> #36 -> #37 -> #8**.
 The later predictor remains planned Phase 2 work, after the tabular sequence.
-Do not create empty implementation projects or add runtime dependencies during
-this documentation step.
+The original documentation milestone created no implementation projects or
+learning dependencies. T0 now adds its foundation inside the existing engine and
+policy-support projects; future projects are created only in their scoped step.
 
 ## Boundaries and package ownership
 
@@ -182,4 +184,6 @@ PettingZoo 1.28.0 and CPU PyTorch 2.15.0. Both tabular agents passed numerical
 normal, terminal and cutoff updates, and a small two-agent rollout through the
 stock wrapper. That probe did not complete the production integration, exploratory
 SARSA handoff, per-learner RNG isolation, Linux verification or artifact gates.
-No dependency or production source changes are part of this planning PR.
+Those temporary probes did not alter workspace dependencies. T0 implements only
+the framework-free foundation and boundary delivery; it adds no learning dependency
+or concrete policy. Framework integration evidence remains a later-stage gate.

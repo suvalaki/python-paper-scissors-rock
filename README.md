@@ -189,8 +189,9 @@ Phase 2B.
 
 The [tabular implementation plan](docs/tabular-implementation-plan.md) links every
 stage to its issue, tests, quality/coverage/build checks and a fresh independent
-validator review. This is a design plan; no tabular policy or adapter is implemented
-yet.
+validator review. T0's framework-free contracts and history encoder are implemented
+in [policy support](packages/policy-support/README.md#finite-history-foundation).
+PettingZoo/skrl adapters and concrete tabular policies remain planned.
 
 ## Tests and quality checks
 

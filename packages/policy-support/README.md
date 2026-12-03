@@ -8,6 +8,9 @@ Shared implementation primitives for independently packaged matrix-game policies
 - `response.best_response`: exact expected-reward selection in catalogue order.
 - `sample` and `validation`: completed player-relative data and continuity checks.
 - `settings/`: optional generic settings contract and count validation.
+- `tabular/`: framework-free finite-history encoding, nominal state IDs, numeric
+  payload budgets, typed learner/prepared-decision/snapshot contracts, continuing
+  objective and compatibility metadata. Concrete learners are a later stage.
 
 This library depends only on the game engine and Python's standard library.
 Pydantic Settings is available through the optional `settings` extra and is not
@@ -15,3 +18,42 @@ imported by inference or builders. The library imports no concrete policy or app
 
 Every policy remains its own project under `packages/policies/`. See the
 [catalogue](../policies/README.md) for algorithms, configuration, and progression.
+
+## Finite-history foundation
+
+`JointHistoryEncoder` is pure and shareable. `encode`/`decode` map immutable,
+player-relative `JointHistory` values to contiguous `StateId` values; `advance`
+rolls a state forward without retaining the session log. Catalogue order determines
+indices independently of an action identity's numeric value.
+
+```python
+from game_engine.domain.choices import ChoiceCatalogue
+from policy_support.tabular.encoding.joint_history import JointHistoryEncoder
+from policy_support.tabular.history import JointMove
+from policy_support.tabular.limits import TableLimits
+from policy_support.tabular.space import HistorySpace
+
+catalogue = ChoiceCatalogue(("left", "right"))
+space = HistorySpace(2, 2, TableLimits(21, 42, 168))
+encoder = JointHistoryEncoder(catalogue, space)
+state = encoder.advance(encoder.initial, JointMove("left", "right"))
+history = encoder.decode(state)
+```
+
+The domain includes all prefix lengths from zero through H. H=0 is memoryless;
+it does not force discount zero. Construction checks state, entry and numeric
+payload byte limits before expensive powers or table allocation. An optional
+`ReservedTerminalRow` is included in those limits and is not a history context.
+Byte budgets exclude Python object, allocator, matrix and process overhead. A
+numeric backend additionally validates its index and representable-value ranges.
+
+`TableMetadata` compares exact specification values/tolerance, catalogue order,
+player convention, encoder schema, layout, precision and continuing objective.
+Allocation limits are construction guards rather than compatibility identity.
+This foundation introduces no value storage, serialization or learner algorithm.
+
+The generic contracts in `tabular.contracts.base` combine action preparation,
+committed-sample updates and typed snapshots without erasing state/action/snapshot
+relationships. `LearningSample` requires explicit boundary facts.
+`ContinuingDiscountedReward.bootstrap_discount` retains the configured discount
+on a round-limit cutoff and returns zero for true environment termination.
