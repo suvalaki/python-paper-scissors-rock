@@ -4,6 +4,7 @@ dev = [
     "bandit[toml]>=1.8,<2",
     "pre-commit>=4.4,<5",
     "pytest>=8.4,<10",
+    "pytest-cov>=7,<8",
     "radon>=6,<7",
     "ruff>=0.14,<1",
     "ty>=0.0.1,<1",
@@ -36,7 +37,25 @@ all = "error"
 
 [tool.pytest.ini_options]
 testpaths = ["packages/game-engine/tests"]
-addopts = "-ra --strict-config --strict-markers --import-mode=importlib"
+addopts = [
+    "-ra",
+    "--strict-config",
+    "--strict-markers",
+    "--import-mode=importlib",
+    "--cov",
+    "--cov-report=term-missing",
+    "--cov-report=xml:coverage.xml",
+    "--cov-report=json:coverage.json",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["game_engine"]
+relative_files = true
+
+[tool.coverage.report]
+show_missing = true
+precision = 2
 
 [tool.bandit]
 targets = ["packages/game-engine/src"]

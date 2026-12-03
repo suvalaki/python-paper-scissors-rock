@@ -41,11 +41,12 @@ repos:
         pass_filenames: false
         always_run: true
       - id: pytest
-        name: pytest
+        name: pytest and branch coverage
         entry: uv run --locked pytest
         language: unsupported
         pass_filenames: false
         always_run: true
+        verbose: true
       - id: hadolint
         name: Hadolint (Dockerfiles only)
         entry: hadolint

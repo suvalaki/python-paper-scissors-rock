@@ -878,6 +878,12 @@ Run project commands through the uv-managed environment.
 
 Track branch coverage to identify missing behaviours, especially cancellation,
 invalid actions, optional feedback, adapter conversions, and failed operations.
+Pytest collects it through the development-only pytest-cov plugin using the shared
+workspace configuration. Local checks and commit hooks print the report and write
+XML and JSON reports; CI retains them per operating system for 30 days. No minimum
+coverage percentage is currently imposed. Isolation and static-check subprocesses
+remain uninstrumented, so distinguish their import-only declarations from executed
+domain behaviour when interpreting coverage.
 Hadolint applies if Dockerfiles are introduced; the current design does not
 require them. Report the checks actually run, failures, and any unavailable checks
 with each implementation milestone.

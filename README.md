@@ -86,6 +86,20 @@ most grade B per block/module and grade A on average. Bandit scans production
 source. Tests include domain invariants, player-view boundaries, isolated
 standard-library-only imports, and positive/negative static typing fixtures.
 
+[pytest-cov](https://pytest-cov.readthedocs.io/en/latest/) is a development
+dependency that collects branch coverage during the same pytest invocation used
+by local checks, commit hooks, and CI. Coverage includes all `game_engine` source;
+the configuration sets no percentage threshold. Every test run prints missing
+lines and branches and writes ignored `coverage.xml` and `coverage.json` reports.
+The verbose pytest hook keeps the report visible in the quality-check output.
+CI retains separate Windows and Linux reports as workflow artifacts for 30 days.
+The JSON report includes covered and missing branch counts per file.
+
+The dependency-isolation subprocess deliberately runs with `-I -S`, without
+coverage instrumentation. Static typing fixtures also run in subprocesses.
+Declarations imported only in those checks can appear uncovered in the main
+process report; retain that distinction when interpreting the total.
+
 The invalid fixtures are excluded from the normal type-check scope. Pytest invokes
 the locked type checker on each fixture and verifies the intended diagnostic
 categories, so missing imports or unrelated failures cannot count as success.
