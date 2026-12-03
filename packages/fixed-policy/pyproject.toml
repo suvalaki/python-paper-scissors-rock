@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fixed-policy"
+version = "0.1.0"
+description = "A fixed in-process strategy with explicit catalogue compatibility."
+requires-python = ">=3.13"
+dependencies = ["game-engine>=0.1,<0.2"]
+
+[tool.uv.sources]
+game-engine = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fixed_policy"]
