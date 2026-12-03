@@ -6,7 +6,8 @@ policies, applications, and integrations.
 The current library contains generic public contracts, immutable domain records,
 scalar matrix rules/environment, match orchestration, and in-memory history.
 Separate random and fixed policy libraries supply in-process strategies through
-the engine's AI participant adapter. Console components are tracked in the
+the engine's AI participant adapter. A separate console application assembles
+these components. Implementation stages are tracked in the
 [implementation roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11).
 [Step 0](https://github.com/suvalaki/python-tic-tac-toe/issues/1) contains the public
 API foundation. The [architecture](architecture.md) describes the component
@@ -65,7 +66,7 @@ It retains committed progress when recording or delivery fails. Finalization
 diagnostics are returned separately in `RunReport` and never replay a round.
 
 The [console application](https://github.com/suvalaki/python-tic-tac-toe/issues/4)
-is a later workspace project with its own entry point.
+has its own `matrix-game` entry point and a `python -m game_cli` equivalent.
 
 `RandomPolicy[ActionT]` accepts an injected `random.Random` instance; give each
 participant its own generator. `FixedPolicy[ActionT]` accepts a selected action
@@ -73,6 +74,25 @@ and its ordered catalogue and rejects incompatible observations. Both consume
 `SupportsActions[ActionT]` and work with any compatible observation representation.
 `AiParticipant[ObservationT, ActionT]` wraps either policy while preserving the
 observation/action relationship; lifecycle feedback is registered separately.
+
+## Play
+
+```console
+uv run --locked matrix-game play --rounds 5 --seed 42 random
+uv run --locked matrix-game play --rounds 3 fixed --choice rock
+uv run --locked matrix-game play --help
+```
+
+Enter a listed name or number; invalid input is retried. `q` quits and EOF ends
+gracefully, preserving completed rounds. Ctrl+C exits with status 130. Completed
+and gracefully cancelled sessions exit 0; configuration errors exit 2; runtime or
+terminal failures exit 1. The displayed score is the cumulative matrix reward.
+
+Pydantic Settings belongs only to application configuration. Its typed models,
+subcommands, validation, and environment precedence provide the command interface
+without a separate parser. For example, `MATRIX_GAME_PLAY__ROUNDS=5` supplies the
+round budget; an explicit `--rounds` overrides it. Random and fixed opponents have
+separate settings models that build their respective strategies.
 
 ## Tests and quality checks
 
@@ -92,9 +112,9 @@ uv run --locked ruff format --check .
 uv run --locked ruff check .
 uv run --locked ty check
 uv run --locked pytest
-uv run --locked bandit -c pyproject.toml -r packages/game-engine/src packages/random-policy/src packages/fixed-policy/src
-uv run --locked radon cc packages/game-engine/src packages/random-policy/src packages/fixed-policy/src -s -a
-uv run --locked xenon --max-absolute B --max-modules B --max-average A packages/game-engine/src packages/random-policy/src packages/fixed-policy/src
+uv run --locked bandit -c pyproject.toml -r packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src
+uv run --locked radon cc packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src -s -a
+uv run --locked xenon --max-absolute B --max-modules B --max-average A packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src
 ```
 
 Ruff enforces annotations alongside formatting and lint rules. The type checker
@@ -105,7 +125,8 @@ standard-library-only imports, and positive/negative static typing fixtures.
 
 [pytest-cov](https://pytest-cov.readthedocs.io/en/latest/) is a development
 dependency that collects branch coverage during the same pytest invocation used
-by local checks, commit hooks, and CI. Coverage includes engine and policy source;
+by local checks, commit hooks, and CI. Coverage includes all workspace application
+and library source;
 the configuration sets no percentage threshold. Every test run prints missing
 lines and branches and writes ignored `coverage.xml` and `coverage.json` reports.
 The verbose pytest hook keeps the report visible in the quality-check output.
@@ -134,7 +155,7 @@ install Hadolint on PATH locally and in CI.
 ## Build
 
 ```console
-uv build --package game-engine
+uv build --all-packages
 ```
 
 Builds write a wheel and source distribution to ignored `dist/`. The engine wheel
