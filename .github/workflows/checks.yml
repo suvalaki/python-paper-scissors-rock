@@ -15,4 +15,4 @@ jobs:
           version: '0.13.12'
       - run: uv sync --locked
       - run: uv run --locked pre-commit run --all-files
-      - run: uv build
+      - run: uv build --all-packages

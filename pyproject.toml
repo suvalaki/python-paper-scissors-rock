@@ -1,23 +1,6 @@
-[build-system]
-requires = ["hatchling>=1.27,<2"]
-build-backend = "hatchling.build"
-
-[project]
-name = "python-starter"
-version = "0.1.0"
-description = "A small, typed Python application starter managed with uv."
-readme = "README.md"
-requires-python = ">=3.13"
-dependencies = [
-    "pydantic>=2.12,<3",
-    "pydantic-settings>=2.12,<3",
-]
-
-[project.scripts]
-python-starter = "python_starter.cli:main"
-
 [dependency-groups]
 dev = [
+    "game-engine",
     "bandit[toml]>=1.8,<2",
     "pre-commit>=4.4,<5",
     "pytest>=8.4,<10",
@@ -27,31 +10,34 @@ dev = [
     "xenon>=0.9,<1",
 ]
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/python_starter"]
+[tool.uv.workspace]
+members = ["packages/*"]
 
-[tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/examples", "/AGENTS.md", "/README.md", "/pyproject.toml", "/uv.lock", "/.python-version", "/.pre-commit-config.yaml", "/.github", "/.gitignore", "/.gitattributes"]
+[tool.uv.sources]
+game-engine = { workspace = true }
 
 [tool.ruff]
 target-version = "py313"
 line-length = 88
-src = ["src"]
+src = ["packages/game-engine/src"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "ANN", "RUF", "TC"]
 
 [tool.ty.src]
-# Intentional contract failures under examples/ are checked explicitly by pytest.
-include = ["src", "tests"]
+# Intentional failures under package examples are checked explicitly by pytest.
+include = ["packages/game-engine/src", "packages/game-engine/tests"]
+
+[tool.ty.environment]
+extra-paths = ["packages/game-engine/src"]
 
 [tool.ty.rules]
 all = "error"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-ra --strict-config --strict-markers"
+testpaths = ["packages/game-engine/tests"]
+addopts = "-ra --strict-config --strict-markers --import-mode=importlib"
 
 [tool.bandit]
-targets = ["src"]
+targets = ["packages/game-engine/src"]
 # Tests use pytest assertions; production source is scanned without exclusions.
