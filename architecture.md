@@ -968,28 +968,29 @@ workspace/
 |   |   |           |-- process.py
 |   |   |           `-- policy_host.py
 |   |   `-- tests/
-|   |-- random-policy/
-|   |   `-- src/random_policy/
-|   |       |-- policy.py
-|   |       |-- builder.py
-|   |       `-- settings.py
-|   |-- fixed-policy/
-|   |   `-- src/fixed_policy/
-|   |       |-- policy.py
-|   |       |-- builder.py
-|   |       `-- settings.py
-|   `-- next-move-policy/                      # Planned prediction stage
-|       `-- src/next_move_policy/
-|           |-- policy.py
-|           |-- model.py
-|           |-- encoding.py
-|           |-- artifacts.py
-|           |-- selection/
-|           |   |-- base.py
-|           |   `-- expected_reward.py
-|           `-- learning/
-|               |-- base.py
-|               `-- supervised.py
+|   `-- policies/
+|       |-- random-policy/
+|       |   `-- src/random_policy/
+|       |       |-- policy.py
+|       |       |-- builder.py
+|       |       `-- settings.py
+|       |-- fixed-policy/
+|       |   `-- src/fixed_policy/
+|       |       |-- policy.py
+|       |       |-- builder.py
+|       |       `-- settings.py
+|       `-- next-move-policy/                  # Planned prediction stage
+|           `-- src/next_move_policy/
+|               |-- policy.py
+|               |-- model.py
+|               |-- encoding.py
+|               |-- artifacts.py
+|               |-- selection/
+|               |   |-- base.py
+|               |   `-- expected_reward.py
+|               `-- learning/
+|                   |-- base.py
+|                   `-- supervised.py
 |-- apps/
 |   |-- game-cli/
 |   |   `-- src/game_cli/

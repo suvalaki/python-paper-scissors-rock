@@ -23,20 +23,20 @@ repos:
         always_run: true
       - id: bandit
         name: Bandit
-        entry: uv run --locked bandit -c pyproject.toml -r packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
+        entry: uv run --locked bandit -c pyproject.toml -r packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
         language: unsupported
         pass_filenames: false
         always_run: true
       - id: radon
         name: Radon report
-        entry: uv run --locked radon cc packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src -s -a
+        entry: uv run --locked radon cc packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src -s -a
         language: unsupported
         pass_filenames: false
         always_run: true
       - id: complexity
         name: Radon complexity gate (Xenon)
         # B means <=10 per block/module; A means <=5 on average.
-        entry: uv run --locked xenon --max-absolute B --max-modules B --max-average A packages/game-engine/src packages/random-policy/src packages/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
+        entry: uv run --locked xenon --max-absolute B --max-modules B --max-average A packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
         language: unsupported
         pass_filenames: false
         always_run: true

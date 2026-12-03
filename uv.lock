@@ -14,7 +14,7 @@ members = [
 [manifest.dependency-groups]
 dev = [
     { name = "bandit", extras = ["toml"], specifier = ">=1.8,<2" },
-    { name = "fixed-policy", editable = "packages/fixed-policy" },
+    { name = "fixed-policy", editable = "packages/policies/fixed-policy" },
     { name = "game-benchmarks", editable = "apps/game-benchmarks" },
     { name = "game-cli", editable = "apps/game-cli" },
     { name = "game-engine", editable = "packages/game-engine" },
@@ -22,7 +22,7 @@ dev = [
     { name = "pytest", specifier = ">=8.4,<10" },
     { name = "pytest-cov", specifier = ">=7,<8" },
     { name = "radon", specifier = ">=6,<7" },
-    { name = "random-policy", editable = "packages/random-policy" },
+    { name = "random-policy", editable = "packages/policies/random-policy" },
     { name = "ruff", specifier = ">=0.14,<1" },
     { name = "ty", specifier = ">=0.0.1,<1" },
     { name = "xenon", specifier = ">=0.9,<1" },
@@ -311,7 +311,7 @@ wheels = [
 [[package]]
 name = "fixed-policy"
 version = "0.1.0"
-source = { editable = "packages/fixed-policy" }
+source = { editable = "packages/policies/fixed-policy" }
 dependencies = [
     { name = "game-engine" },
 ]
@@ -346,7 +346,7 @@ requires-dist = [
     { name = "game-engine", editable = "packages/game-engine" },
     { name = "pydantic-settings", specifier = ">=2.12,<3" },
     { name = "pyperf", specifier = ">=2.11,<3" },
-    { name = "random-policy", extras = ["settings"], editable = "packages/random-policy" },
+    { name = "random-policy", extras = ["settings"], editable = "packages/policies/random-policy" },
 ]
 
 [[package]]
@@ -362,10 +362,10 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "fixed-policy", extras = ["settings"], editable = "packages/fixed-policy" },
+    { name = "fixed-policy", extras = ["settings"], editable = "packages/policies/fixed-policy" },
     { name = "game-engine", editable = "packages/game-engine" },
     { name = "pydantic-settings", specifier = ">=2.12,<3" },
-    { name = "random-policy", extras = ["settings"], editable = "packages/random-policy" },
+    { name = "random-policy", extras = ["settings"], editable = "packages/policies/random-policy" },
 ]
 
 [[package]]
@@ -775,7 +775,7 @@ wheels = [
 [[package]]
 name = "random-policy"
 version = "0.1.0"
-source = { editable = "packages/random-policy" }
+source = { editable = "packages/policies/random-policy" }
 dependencies = [
     { name = "game-engine" },
 ]

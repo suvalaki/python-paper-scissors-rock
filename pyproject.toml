@@ -16,7 +16,7 @@ dev = [
 ]
 
 [tool.uv.workspace]
-members = ["packages/*", "apps/*"]
+members = ["packages/game-engine", "packages/policies/*", "apps/*"]
 
 [tool.uv.sources]
 game-engine = { workspace = true }
@@ -28,23 +28,23 @@ game-benchmarks = { workspace = true }
 [tool.ruff]
 target-version = "py313"
 line-length = 88
-src = ["packages/game-engine/src", "packages/random-policy/src", "packages/fixed-policy/src", "apps/game-cli/src", "apps/game-benchmarks/src"]
+src = ["packages/game-engine/src", "packages/policies/random-policy/src", "packages/policies/fixed-policy/src", "apps/game-cli/src", "apps/game-benchmarks/src"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "ANN", "RUF", "TC"]
 
 [tool.ty.src]
 # Intentional failures under package examples are checked explicitly by pytest.
-include = ["packages/game-engine/src", "packages/game-engine/tests", "packages/random-policy/src", "packages/random-policy/tests", "packages/fixed-policy/src", "packages/fixed-policy/tests", "apps/game-cli/src", "apps/game-cli/tests", "apps/game-benchmarks/src", "apps/game-benchmarks/tests"]
+include = ["packages/game-engine/src", "packages/game-engine/tests", "packages/policies/random-policy/src", "packages/policies/random-policy/tests", "packages/policies/fixed-policy/src", "packages/policies/fixed-policy/tests", "apps/game-cli/src", "apps/game-cli/tests", "apps/game-benchmarks/src", "apps/game-benchmarks/tests"]
 
 [tool.ty.environment]
-extra-paths = ["typings", "packages/game-engine/src", "packages/random-policy/src", "packages/fixed-policy/src", "apps/game-cli/src", "apps/game-benchmarks/src"]
+extra-paths = ["typings", "packages/game-engine/src", "packages/policies/random-policy/src", "packages/policies/fixed-policy/src", "apps/game-cli/src", "apps/game-benchmarks/src"]
 
 [tool.ty.rules]
 all = "error"
 
 [tool.pytest.ini_options]
-testpaths = ["packages/game-engine/tests", "packages/random-policy/tests", "packages/fixed-policy/tests", "apps/game-cli/tests", "apps/game-benchmarks/tests"]
+testpaths = ["packages/game-engine/tests", "packages/policies/random-policy/tests", "packages/policies/fixed-policy/tests", "apps/game-cli/tests", "apps/game-benchmarks/tests"]
 addopts = [
     "-ra",
     "--strict-config",
@@ -66,5 +66,5 @@ show_missing = true
 precision = 2
 
 [tool.bandit]
-targets = ["packages/game-engine/src", "packages/random-policy/src", "packages/fixed-policy/src", "apps/game-cli/src", "apps/game-benchmarks/src"]
+targets = ["packages/game-engine/src", "packages/policies/random-policy/src", "packages/policies/fixed-policy/src", "apps/game-cli/src", "apps/game-benchmarks/src"]
 # Tests use pytest assertions; production source is scanned without exclusions.

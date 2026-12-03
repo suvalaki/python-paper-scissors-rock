@@ -48,7 +48,8 @@ def test_typed_settings_and_builder_validate_catalogue() -> None:
 
 
 def test_core_policy_and_builder_import_without_configuration_dependencies() -> None:
-    packages = Path(__file__).resolve().parents[2]
+    project = Path(__file__).resolve().parents[1]
+    packages = project.parents[1]
     script = (
         "import sys; sys.path[:0] = sys.argv[1:]; "
         "import fixed_policy.policy, fixed_policy.builder; "
@@ -63,7 +64,7 @@ def test_core_policy_and_builder_import_without_configuration_dependencies() -> 
             "-c",
             script,
             str(packages / "game-engine" / "src"),
-            str(packages / "fixed-policy" / "src"),
+            str(project / "src"),
         ],
         text=True,
         capture_output=True,
