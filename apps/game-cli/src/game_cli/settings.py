@@ -7,11 +7,21 @@ from pydantic_settings import (
     SettingsError,
 )
 
+from context_matching_policy.settings import ContextMatchingPolicySettings
+from counter_last_policy.settings import CounterLastPolicySettings
+from cumulative_frequency_policy.settings import CumulativeFrequencyPolicySettings
 from fixed_policy.settings import FixedPolicySettings
 from game_cli.commands.base import MatchSettings
 from game_cli.commands.play import PlayCommand
 from game_cli.game import Gesture
+from imitate_winner_policy.settings import ImitateWinnerPolicySettings
+from mirror_last_policy.settings import MirrorLastPolicySettings
+from outcome_conditioned_policy.settings import OutcomeConditionedPolicySettings
 from random_policy.settings import RandomPolicySettings
+from recency_weighted_policy.settings import RecencyWeightedPolicySettings
+from transition_response_policy.settings import TransitionResponsePolicySettings
+from win_stay_lose_counter_policy.settings import WinStayLoseCounterPolicySettings
+from windowed_frequency_policy.settings import WindowedFrequencyPolicySettings
 
 
 class PlayArguments(MatchSettings):
@@ -19,14 +29,39 @@ class PlayArguments(MatchSettings):
 
     random: CliSubCommand[RandomPolicySettings[Gesture]]
     fixed: CliSubCommand[FixedPolicySettings[Gesture]]
+    mirror_last: CliSubCommand[MirrorLastPolicySettings[Gesture]]
+    counter_last: CliSubCommand[CounterLastPolicySettings[Gesture]]
+    win_stay_lose_counter: CliSubCommand[WinStayLoseCounterPolicySettings[Gesture]]
+    imitate_winner: CliSubCommand[ImitateWinnerPolicySettings[Gesture]]
+    cumulative_frequency: CliSubCommand[CumulativeFrequencyPolicySettings[Gesture]]
+    windowed_frequency: CliSubCommand[WindowedFrequencyPolicySettings[Gesture]]
+    recency_weighted: CliSubCommand[RecencyWeightedPolicySettings[Gesture]]
+    outcome_conditioned: CliSubCommand[OutcomeConditionedPolicySettings[Gesture]]
+    transition_response: CliSubCommand[TransitionResponsePolicySettings[Gesture]]
+    context_matching: CliSubCommand[ContextMatchingPolicySettings[Gesture]]
 
     def to_command(self) -> PlayCommand:
-        if self.random is not None and self.fixed is not None:
+        opponents = tuple(
+            opponent
+            for opponent in (
+                self.random,
+                self.fixed,
+                self.mirror_last,
+                self.counter_last,
+                self.win_stay_lose_counter,
+                self.imitate_winner,
+                self.cumulative_frequency,
+                self.windowed_frequency,
+                self.recency_weighted,
+                self.outcome_conditioned,
+                self.transition_response,
+                self.context_matching,
+            )
+            if opponent is not None
+        )
+        if len(opponents) != 1:
             raise SettingsError("select exactly one opponent")
-        opponent = self.random if self.random is not None else self.fixed
-        if opponent is None:
-            raise SettingsError("select a random or fixed opponent")
-        return PlayCommand(rounds=self.rounds, seed=self.seed, opponent=opponent)
+        return PlayCommand(rounds=self.rounds, seed=self.seed, opponent=opponents[0])
 
 
 class GameSettings(BaseSettings):

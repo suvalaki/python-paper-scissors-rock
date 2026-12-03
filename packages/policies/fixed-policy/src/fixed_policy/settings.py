@@ -1,9 +1,10 @@
 """Generic validated configuration preserves the consuming game's action type."""
 
 from collections.abc import Hashable
+from typing import Literal
 
 from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, CliSuppress, SettingsConfigDict
 
 from fixed_policy.builder import FixedPolicyBuilder
 from fixed_policy.policy import FixedPolicy
@@ -17,6 +18,7 @@ class FixedPolicySettings[ActionT: Hashable](BaseSettings):
         env_prefix="FIXED_POLICY_", extra="forbid", frozen=True
     )
     choice: ActionT = Field(description="The fixed policy's choice")
+    kind: CliSuppress[Literal["fixed"]] = "fixed"
 
     def build(
         self, catalogue: ChoiceCatalogue[ActionT], seed: int | None = None

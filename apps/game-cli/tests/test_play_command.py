@@ -34,13 +34,17 @@ def test_cli_parsing_adapter_selects_one_policy_model() -> None:
     assert command.rounds == 2
     assert isinstance(command.opponent, FixedPolicySettings)
     assert command.opponent.choice is Gesture.PAPER
+    arguments: dict[str, object] = {
+        name: None
+        for name in PlayArguments.model_fields
+        if name not in ("rounds", "seed")
+    }
+    arguments["random"] = RandomPolicySettings[Gesture]()
+    arguments["fixed"] = FixedPolicySettings[Gesture](choice=Gesture.ROCK)
     with pytest.raises(SettingsError, match="exactly one"):
-        PlayArguments(
-            random=RandomPolicySettings[Gesture](),
-            fixed=FixedPolicySettings[Gesture](choice=Gesture.ROCK),
-        ).to_command()
+        PlayArguments.model_validate(arguments).to_command()
     with pytest.raises(SettingsError, match="select"):
-        PlayArguments(random=None, fixed=None).to_command()
+        PlayArguments.model_validate({name: None for name in arguments}).to_command()
 
 
 def test_policy_seed_overrides_session_seed_and_environment(

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "policy-support"
+version = "0.1.0"
+description = "Shared typed lifecycle, memory, and response primitives for matrix policies."
+requires-python = ">=3.13"
+dependencies = ["game-engine>=0.1,<0.2"]
+
+[project.optional-dependencies]
+settings = ["pydantic-settings>=2.12,<3"]
+
+[tool.uv.sources]
+game-engine = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/policy_support"]

@@ -5,7 +5,7 @@ policies, applications, and integrations.
 
 The current library contains generic public contracts, immutable domain records,
 scalar matrix rules/environment, match orchestration, and in-memory history.
-Separate random and fixed policy libraries supply in-process strategies through
+Independent random, fixed, and ten history-aware policy libraries supply strategies through
 the engine's AI participant adapter. A separate console application assembles
 these components. Implementation stages are tracked in the
 [implementation roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11).
@@ -29,18 +29,32 @@ packages/game-engine/
 packages/policies/
   random-policy/         # Independent random strategy
   fixed-policy/          # Independent fixed strategy
+  mirror-last-policy/    # Each additional policy has the same project layout
+  counter-last-policy/
+  win-stay-lose-counter-policy/
+  imitate-winner-policy/
+  cumulative-frequency-policy/
+  windowed-frequency-policy/
+  recency-weighted-policy/
+  outcome-conditioned-policy/
+  transition-response-policy/
+  context-matching-policy/
+  README.md              # Policy catalogue, progression, and usage
+packages/policy-support/  # Shared lifecycle, memory, and matrix-response primitives
 apps/game-cli/           # Playable terminal application
 apps/game-benchmarks/    # Optional pyperf benchmarks and callback diagnostics
 benchmarks/              # Workload documentation and versioned evidence
 ```
 
 Each policy project under `packages/policies/` has its own package metadata,
-source, and tests. Distribution names (`random-policy`, `fixed-policy`) and Python
-import names (`random_policy`, `fixed_policy`) remain the public package identities.
+source, and tests. The [policy catalogue](packages/policies/README.md) explains
+the progression, configuration, and usage of every strategy.
 
 The repository root supplies workspace development tools and shared configuration.
 The engine has no runtime dependencies outside the standard library. Random and
-fixed policy inference and builders depend only on the engine. Their optional
+fixed inference and builders depend only on the engine. History-aware policy
+projects additionally share the standard-library-only `policy-support` library.
+Their optional
 `settings` extras provide Pydantic Settings configuration; the CLI requests those
 extras explicitly. Python 3.13 is selected by
 `.python-version`; the library requires Python 3.13 or newer.

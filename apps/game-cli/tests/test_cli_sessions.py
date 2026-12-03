@@ -28,12 +28,20 @@ def run_cli(args: tuple[str, ...], text: str = "") -> subprocess.CompletedProces
 
 
 @pytest.mark.parametrize(
-    "args", [("--help",), ("play", "--help"), ("play", "fixed", "--help")]
+    "args",
+    [
+        ("--help",),
+        ("play", "--help"),
+        ("play", "fixed", "--help"),
+        ("play", "mirror-last", "--help"),
+        ("play", "context-matching", "--help"),
+    ],
 )
 def test_help(args: tuple[str, ...]) -> None:
     result = run_cli(args)
     assert result.returncode == 0
     assert "usage:" in result.stdout
+    assert "--kind" not in result.stdout
     assert not result.stderr
 
 
@@ -63,6 +71,10 @@ def test_complete_match_has_canonical_results() -> None:
         ("play", "--seed", "-1", "random"),
         ("play", "fixed", "--choice", "invalid"),
         ("play", "random", "--unknown", "value"),
+        ("play", "windowed-frequency", "--window", "0"),
+        ("play", "recency-weighted", "--window", "1.5"),
+        ("play", "context-matching", "--window", "3", "--depth", "3"),
+        ("play", "context-matching", "--minimum-support", "0"),
     ],
 )
 def test_configuration_errors(args: tuple[str, ...]) -> None:

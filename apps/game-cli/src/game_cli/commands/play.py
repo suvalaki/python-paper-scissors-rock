@@ -1,11 +1,39 @@
 """A play request has exactly one supported policy-settings value."""
 
+from typing import Annotated
+
+from pydantic import Field
+
+from context_matching_policy.settings import ContextMatchingPolicySettings
+from counter_last_policy.settings import CounterLastPolicySettings
+from cumulative_frequency_policy.settings import CumulativeFrequencyPolicySettings
 from fixed_policy.settings import FixedPolicySettings
 from game_cli.commands.base import MatchSettings
 from game_cli.game import Gesture
+from imitate_winner_policy.settings import ImitateWinnerPolicySettings
+from mirror_last_policy.settings import MirrorLastPolicySettings
+from outcome_conditioned_policy.settings import OutcomeConditionedPolicySettings
 from random_policy.settings import RandomPolicySettings
+from recency_weighted_policy.settings import RecencyWeightedPolicySettings
+from transition_response_policy.settings import TransitionResponsePolicySettings
+from win_stay_lose_counter_policy.settings import WinStayLoseCounterPolicySettings
+from windowed_frequency_policy.settings import WindowedFrequencyPolicySettings
 
-type OpponentSettings = RandomPolicySettings[Gesture] | FixedPolicySettings[Gesture]
+type OpponentSettings = Annotated[
+    RandomPolicySettings[Gesture]
+    | FixedPolicySettings[Gesture]
+    | MirrorLastPolicySettings[Gesture]
+    | CounterLastPolicySettings[Gesture]
+    | WinStayLoseCounterPolicySettings[Gesture]
+    | ImitateWinnerPolicySettings[Gesture]
+    | CumulativeFrequencyPolicySettings[Gesture]
+    | WindowedFrequencyPolicySettings[Gesture]
+    | RecencyWeightedPolicySettings[Gesture]
+    | OutcomeConditionedPolicySettings[Gesture]
+    | TransitionResponsePolicySettings[Gesture]
+    | ContextMatchingPolicySettings[Gesture],
+    Field(discriminator="kind"),
+]
 
 
 class PlayCommand(MatchSettings):

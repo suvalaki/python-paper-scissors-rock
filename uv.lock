@@ -4,27 +4,49 @@ requires-python = ">=3.13"
 
 [manifest]
 members = [
+    "context-matching-policy",
+    "counter-last-policy",
+    "cumulative-frequency-policy",
     "fixed-policy",
     "game-benchmarks",
     "game-cli",
     "game-engine",
+    "imitate-winner-policy",
+    "mirror-last-policy",
+    "outcome-conditioned-policy",
+    "policy-support",
     "random-policy",
+    "recency-weighted-policy",
+    "transition-response-policy",
+    "win-stay-lose-counter-policy",
+    "windowed-frequency-policy",
 ]
 
 [manifest.dependency-groups]
 dev = [
     { name = "bandit", extras = ["toml"], specifier = ">=1.8,<2" },
+    { name = "context-matching-policy", editable = "packages/policies/context-matching-policy" },
+    { name = "counter-last-policy", editable = "packages/policies/counter-last-policy" },
+    { name = "cumulative-frequency-policy", editable = "packages/policies/cumulative-frequency-policy" },
     { name = "fixed-policy", editable = "packages/policies/fixed-policy" },
     { name = "game-benchmarks", editable = "apps/game-benchmarks" },
     { name = "game-cli", editable = "apps/game-cli" },
     { name = "game-engine", editable = "packages/game-engine" },
+    { name = "imitate-winner-policy", editable = "packages/policies/imitate-winner-policy" },
+    { name = "mirror-last-policy", editable = "packages/policies/mirror-last-policy" },
+    { name = "outcome-conditioned-policy", editable = "packages/policies/outcome-conditioned-policy" },
+    { name = "policy-support", editable = "packages/policy-support" },
     { name = "pre-commit", specifier = ">=4.4,<5" },
     { name = "pytest", specifier = ">=8.4,<10" },
     { name = "pytest-cov", specifier = ">=7,<8" },
     { name = "radon", specifier = ">=6,<7" },
     { name = "random-policy", editable = "packages/policies/random-policy" },
+    { name = "recency-weighted-policy", editable = "packages/policies/recency-weighted-policy" },
     { name = "ruff", specifier = ">=0.14,<1" },
+    { name = "transition-response-policy", editable = "packages/policies/transition-response-policy" },
     { name = "ty", specifier = ">=0.0.1,<1" },
+    { name = "win-stay-lose-counter-policy", editable = "packages/policies/win-stay-lose-counter-policy" },
+    { name = "windowed-frequency-policy", editable = "packages/policies/windowed-frequency-policy" },
     { name = "xenon", specifier = ">=0.9,<1" },
 ]
 
@@ -195,6 +217,54 @@ wheels = [
 ]
 
 [[package]]
+name = "context-matching-policy"
+version = "0.1.0"
+source = { editable = "packages/policies/context-matching-policy" }
+dependencies = [
+    { name = "game-engine" },
+    { name = "policy-support" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "policy-support", extra = ["settings"] },
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "policy-support", editable = "packages/policy-support" },
+    { name = "policy-support", extras = ["settings"], marker = "extra == 'settings'", editable = "packages/policy-support" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
+
+[[package]]
+name = "counter-last-policy"
+version = "0.1.0"
+source = { editable = "packages/policies/counter-last-policy" }
+dependencies = [
+    { name = "game-engine" },
+    { name = "policy-support" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "policy-support", extra = ["settings"] },
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "policy-support", editable = "packages/policy-support" },
+    { name = "policy-support", extras = ["settings"], marker = "extra == 'settings'", editable = "packages/policy-support" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
+
+[[package]]
 name = "coverage"
 version = "7.18.0"
 source = { registry = "https://pypi.org/simple" }
@@ -291,6 +361,30 @@ wheels = [
 ]
 
 [[package]]
+name = "cumulative-frequency-policy"
+version = "0.1.0"
+source = { editable = "packages/policies/cumulative-frequency-policy" }
+dependencies = [
+    { name = "game-engine" },
+    { name = "policy-support" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "policy-support", extra = ["settings"] },
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "policy-support", editable = "packages/policy-support" },
+    { name = "policy-support", extras = ["settings"], marker = "extra == 'settings'", editable = "packages/policy-support" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
+
+[[package]]
 name = "distlib"
 version = "0.4.4"
 source = { registry = "https://pypi.org/simple" }
@@ -354,18 +448,40 @@ name = "game-cli"
 version = "0.1.0"
 source = { editable = "apps/game-cli" }
 dependencies = [
+    { name = "context-matching-policy", extra = ["settings"] },
+    { name = "counter-last-policy", extra = ["settings"] },
+    { name = "cumulative-frequency-policy", extra = ["settings"] },
     { name = "fixed-policy", extra = ["settings"] },
     { name = "game-engine" },
+    { name = "imitate-winner-policy", extra = ["settings"] },
+    { name = "mirror-last-policy", extra = ["settings"] },
+    { name = "outcome-conditioned-policy", extra = ["settings"] },
+    { name = "policy-support", extra = ["settings"] },
     { name = "pydantic-settings" },
     { name = "random-policy", extra = ["settings"] },
+    { name = "recency-weighted-policy", extra = ["settings"] },
+    { name = "transition-response-policy", extra = ["settings"] },
+    { name = "win-stay-lose-counter-policy", extra = ["settings"] },
+    { name = "windowed-frequency-policy", extra = ["settings"] },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "context-matching-policy", extras = ["settings"], editable = "packages/policies/context-matching-policy" },
+    { name = "counter-last-policy", extras = ["settings"], editable = "packages/policies/counter-last-policy" },
+    { name = "cumulative-frequency-policy", extras = ["settings"], editable = "packages/policies/cumulative-frequency-policy" },
     { name = "fixed-policy", extras = ["settings"], editable = "packages/policies/fixed-policy" },
     { name = "game-engine", editable = "packages/game-engine" },
+    { name = "imitate-winner-policy", extras = ["settings"], editable = "packages/policies/imitate-winner-policy" },
+    { name = "mirror-last-policy", extras = ["settings"], editable = "packages/policies/mirror-last-policy" },
+    { name = "outcome-conditioned-policy", extras = ["settings"], editable = "packages/policies/outcome-conditioned-policy" },
+    { name = "policy-support", extras = ["settings"], editable = "packages/policy-support" },
     { name = "pydantic-settings", specifier = ">=2.12,<3" },
     { name = "random-policy", extras = ["settings"], editable = "packages/policies/random-policy" },
+    { name = "recency-weighted-policy", extras = ["settings"], editable = "packages/policies/recency-weighted-policy" },
+    { name = "transition-response-policy", extras = ["settings"], editable = "packages/policies/transition-response-policy" },
+    { name = "win-stay-lose-counter-policy", extras = ["settings"], editable = "packages/policies/win-stay-lose-counter-policy" },
+    { name = "windowed-frequency-policy", extras = ["settings"], editable = "packages/policies/windowed-frequency-policy" },
 ]
 
 [[package]]
@@ -390,6 +506,30 @@ sdist = { url = "https://files.pythonhosted.org/packages/f5/08/8eea9d4b8302028f3
 wheels = [
     { url = "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl", hash = "sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c", size = 69583, upload-time = "2026-09-17T14:11:03.168Z" },
 ]
+
+[[package]]
+name = "imitate-winner-policy"
+version = "0.1.0"
+source = { editable = "packages/policies/imitate-winner-policy" }
+dependencies = [
+    { name = "game-engine" },
+    { name = "policy-support" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "policy-support", extra = ["settings"] },
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "policy-support", editable = "packages/policy-support" },
+    { name = "policy-support", extras = ["settings"], marker = "extra == 'settings'", editable = "packages/policy-support" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
 
 [[package]]
 name = "iniconfig"
@@ -434,6 +574,30 @@ wheels = [
 ]
 
 [[package]]
+name = "mirror-last-policy"
+version = "0.1.0"
+source = { editable = "packages/policies/mirror-last-policy" }
+dependencies = [
+    { name = "game-engine" },
+    { name = "policy-support" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "policy-support", extra = ["settings"] },
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "policy-support", editable = "packages/policy-support" },
+    { name = "policy-support", extras = ["settings"], marker = "extra == 'settings'", editable = "packages/policy-support" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
+
+[[package]]
 name = "nodeenv"
 version = "1.12.0"
 source = { registry = "https://pypi.org/simple" }
@@ -441,6 +605,30 @@ sdist = { url = "https://files.pythonhosted.org/packages/e6/99/d27cfc9518f49e4cb
 wheels = [
     { url = "https://files.pythonhosted.org/packages/2d/6a/8a9ac7d5e2f7cf53c459bfef90ebc17a2f8cd54b665af96799d4c534840e/nodeenv-1.12.0-py3-none-any.whl", hash = "sha256:80644d65c10cc2be12e3e4b54b3367ff288c7ad24ae75c2dcc65454fc7449d4d", size = 39442, upload-time = "2026-10-31T19:03:17.427Z" },
 ]
+
+[[package]]
+name = "outcome-conditioned-policy"
+version = "0.1.0"
+source = { editable = "packages/policies/outcome-conditioned-policy" }
+dependencies = [
+    { name = "game-engine" },
+    { name = "policy-support" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "policy-support", extra = ["settings"] },
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "policy-support", editable = "packages/policy-support" },
+    { name = "policy-support", extras = ["settings"], marker = "extra == 'settings'", editable = "packages/policy-support" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
 
 [[package]]
 name = "packaging"
@@ -468,6 +656,26 @@ sdist = { url = "https://files.pythonhosted.org/packages/bf/db/7fc19e6f2dc92a966
 wheels = [
     { url = "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl", hash = "sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec", size = 27082, upload-time = "2026-10-15T09:50:56.808Z" },
 ]
+
+[[package]]
+name = "policy-support"
+version = "0.1.0"
+source = { editable = "packages/policy-support" }
+dependencies = [
+    { name = "game-engine" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
 
 [[package]]
 name = "pre-commit"
@@ -793,6 +1001,30 @@ requires-dist = [
 provides-extras = ["settings"]
 
 [[package]]
+name = "recency-weighted-policy"
+version = "0.1.0"
+source = { editable = "packages/policies/recency-weighted-policy" }
+dependencies = [
+    { name = "game-engine" },
+    { name = "policy-support" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "policy-support", extra = ["settings"] },
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "policy-support", editable = "packages/policy-support" },
+    { name = "policy-support", extras = ["settings"], marker = "extra == 'settings'", editable = "packages/policy-support" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
+
+[[package]]
 name = "requests"
 version = "2.34.2"
 source = { registry = "https://pypi.org/simple" }
@@ -864,6 +1096,30 @@ wheels = [
 ]
 
 [[package]]
+name = "transition-response-policy"
+version = "0.1.0"
+source = { editable = "packages/policies/transition-response-policy" }
+dependencies = [
+    { name = "game-engine" },
+    { name = "policy-support" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "policy-support", extra = ["settings"] },
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "policy-support", editable = "packages/policy-support" },
+    { name = "policy-support", extras = ["settings"], marker = "extra == 'settings'", editable = "packages/policy-support" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
+
+[[package]]
 name = "ty"
 version = "0.0.115"
 source = { registry = "https://pypi.org/simple" }
@@ -933,6 +1189,54 @@ sdist = { url = "https://files.pythonhosted.org/packages/20/e2/3f823c1394acf9e22
 wheels = [
     { url = "https://files.pythonhosted.org/packages/7e/71/1c7c4f72f4df10ef3cfe443631cdc0bae881a8abcb6bc87f2f442113dbd8/virtualenv-21.15.14-py3-none-any.whl", hash = "sha256:816503d7826a2269abc03f7f0dd48ffd3b63db1958a7a3cbeea5a70dd7fe0ff1", size = 5751246, upload-time = "2026-11-27T23:02:25.785Z" },
 ]
+
+[[package]]
+name = "win-stay-lose-counter-policy"
+version = "0.1.0"
+source = { editable = "packages/policies/win-stay-lose-counter-policy" }
+dependencies = [
+    { name = "game-engine" },
+    { name = "policy-support" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "policy-support", extra = ["settings"] },
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "policy-support", editable = "packages/policy-support" },
+    { name = "policy-support", extras = ["settings"], marker = "extra == 'settings'", editable = "packages/policy-support" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
+
+[[package]]
+name = "windowed-frequency-policy"
+version = "0.1.0"
+source = { editable = "packages/policies/windowed-frequency-policy" }
+dependencies = [
+    { name = "game-engine" },
+    { name = "policy-support" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "policy-support", extra = ["settings"] },
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "policy-support", editable = "packages/policy-support" },
+    { name = "policy-support", extras = ["settings"], marker = "extra == 'settings'", editable = "packages/policy-support" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
 
 [[package]]
 name = "xenon"

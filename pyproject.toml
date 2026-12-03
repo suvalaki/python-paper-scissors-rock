@@ -3,6 +3,17 @@ dev = [
     "game-engine",
     "random-policy",
     "fixed-policy",
+    "policy-support",
+    "mirror-last-policy",
+    "counter-last-policy",
+    "win-stay-lose-counter-policy",
+    "imitate-winner-policy",
+    "cumulative-frequency-policy",
+    "windowed-frequency-policy",
+    "recency-weighted-policy",
+    "outcome-conditioned-policy",
+    "transition-response-policy",
+    "context-matching-policy",
     "game-cli",
     "game-benchmarks",
     "bandit[toml]>=1.8,<2",
@@ -16,35 +27,141 @@ dev = [
 ]
 
 [tool.uv.workspace]
-members = ["packages/game-engine", "packages/policies/*", "apps/*"]
+members = [
+    "packages/game-engine",
+    "packages/policy-support",
+    "packages/policies/*",
+    "apps/*",
+]
+exclude = ["packages/policies/*.md"]
 
 [tool.uv.sources]
 game-engine = { workspace = true }
 random-policy = { workspace = true }
 fixed-policy = { workspace = true }
+policy-support = { workspace = true }
+mirror-last-policy = { workspace = true }
+counter-last-policy = { workspace = true }
+win-stay-lose-counter-policy = { workspace = true }
+imitate-winner-policy = { workspace = true }
+cumulative-frequency-policy = { workspace = true }
+windowed-frequency-policy = { workspace = true }
+recency-weighted-policy = { workspace = true }
+outcome-conditioned-policy = { workspace = true }
+transition-response-policy = { workspace = true }
+context-matching-policy = { workspace = true }
 game-cli = { workspace = true }
 game-benchmarks = { workspace = true }
 
 [tool.ruff]
 target-version = "py313"
 line-length = 88
-src = ["packages/game-engine/src", "packages/policies/random-policy/src", "packages/policies/fixed-policy/src", "apps/game-cli/src", "apps/game-benchmarks/src"]
+src = [
+    "packages/game-engine/src",
+    "packages/policies/random-policy/src",
+    "packages/policies/fixed-policy/src",
+    "packages/policy-support/src",
+    "packages/policies/mirror-last-policy/src",
+    "packages/policies/counter-last-policy/src",
+    "packages/policies/win-stay-lose-counter-policy/src",
+    "packages/policies/imitate-winner-policy/src",
+    "packages/policies/cumulative-frequency-policy/src",
+    "packages/policies/windowed-frequency-policy/src",
+    "packages/policies/recency-weighted-policy/src",
+    "packages/policies/outcome-conditioned-policy/src",
+    "packages/policies/transition-response-policy/src",
+    "packages/policies/context-matching-policy/src",
+    "apps/game-cli/src",
+    "apps/game-benchmarks/src",
+]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "ANN", "RUF", "TC"]
 
 [tool.ty.src]
 # Intentional failures under package examples are checked explicitly by pytest.
-include = ["packages/game-engine/src", "packages/game-engine/tests", "packages/policies/random-policy/src", "packages/policies/random-policy/tests", "packages/policies/fixed-policy/src", "packages/policies/fixed-policy/tests", "apps/game-cli/src", "apps/game-cli/tests", "apps/game-benchmarks/src", "apps/game-benchmarks/tests"]
+include = [
+    "packages/game-engine/src",
+    "packages/game-engine/tests",
+    "packages/policies/random-policy/src",
+    "packages/policies/random-policy/tests",
+    "packages/policies/fixed-policy/src",
+    "packages/policies/fixed-policy/tests",
+    "packages/policy-support/src",
+    "packages/policies/mirror-last-policy/src",
+    "packages/policies/counter-last-policy/src",
+    "packages/policies/win-stay-lose-counter-policy/src",
+    "packages/policies/imitate-winner-policy/src",
+    "packages/policies/cumulative-frequency-policy/src",
+    "packages/policies/windowed-frequency-policy/src",
+    "packages/policies/recency-weighted-policy/src",
+    "packages/policies/outcome-conditioned-policy/src",
+    "packages/policies/transition-response-policy/src",
+    "packages/policies/context-matching-policy/src",
+    "tests",
+    "packages/policy-support/tests",
+    "packages/policies/mirror-last-policy/tests",
+    "packages/policies/counter-last-policy/tests",
+    "packages/policies/win-stay-lose-counter-policy/tests",
+    "packages/policies/imitate-winner-policy/tests",
+    "packages/policies/cumulative-frequency-policy/tests",
+    "packages/policies/windowed-frequency-policy/tests",
+    "packages/policies/recency-weighted-policy/tests",
+    "packages/policies/outcome-conditioned-policy/tests",
+    "packages/policies/transition-response-policy/tests",
+    "packages/policies/context-matching-policy/tests",
+    "apps/game-cli/src",
+    "apps/game-cli/tests",
+    "apps/game-benchmarks/src",
+    "apps/game-benchmarks/tests",
+]
 
 [tool.ty.environment]
-extra-paths = ["typings", "packages/game-engine/src", "packages/policies/random-policy/src", "packages/policies/fixed-policy/src", "apps/game-cli/src", "apps/game-benchmarks/src"]
+extra-paths = [
+    "typings",
+    "tests",
+    "packages/game-engine/src",
+    "packages/policies/random-policy/src",
+    "packages/policies/fixed-policy/src",
+    "packages/policy-support/src",
+    "packages/policies/mirror-last-policy/src",
+    "packages/policies/counter-last-policy/src",
+    "packages/policies/win-stay-lose-counter-policy/src",
+    "packages/policies/imitate-winner-policy/src",
+    "packages/policies/cumulative-frequency-policy/src",
+    "packages/policies/windowed-frequency-policy/src",
+    "packages/policies/recency-weighted-policy/src",
+    "packages/policies/outcome-conditioned-policy/src",
+    "packages/policies/transition-response-policy/src",
+    "packages/policies/context-matching-policy/src",
+    "apps/game-cli/src",
+    "apps/game-benchmarks/src",
+]
 
 [tool.ty.rules]
 all = "error"
 
 [tool.pytest.ini_options]
-testpaths = ["packages/game-engine/tests", "packages/policies/random-policy/tests", "packages/policies/fixed-policy/tests", "apps/game-cli/tests", "apps/game-benchmarks/tests"]
+pythonpath = ["tests"]
+testpaths = [
+    "packages/game-engine/tests",
+    "packages/policies/random-policy/tests",
+    "packages/policies/fixed-policy/tests",
+    "tests",
+    "packages/policy-support/tests",
+    "packages/policies/mirror-last-policy/tests",
+    "packages/policies/counter-last-policy/tests",
+    "packages/policies/win-stay-lose-counter-policy/tests",
+    "packages/policies/imitate-winner-policy/tests",
+    "packages/policies/cumulative-frequency-policy/tests",
+    "packages/policies/windowed-frequency-policy/tests",
+    "packages/policies/recency-weighted-policy/tests",
+    "packages/policies/outcome-conditioned-policy/tests",
+    "packages/policies/transition-response-policy/tests",
+    "packages/policies/context-matching-policy/tests",
+    "apps/game-cli/tests",
+    "apps/game-benchmarks/tests",
+]
 addopts = [
     "-ra",
     "--strict-config",
@@ -58,7 +175,24 @@ addopts = [
 
 [tool.coverage.run]
 branch = true
-source = ["game_engine", "random_policy", "fixed_policy", "game_cli", "game_benchmarks"]
+source = [
+    "game_engine",
+    "random_policy",
+    "fixed_policy",
+    "policy_support",
+    "mirror_last_policy",
+    "counter_last_policy",
+    "win_stay_lose_counter_policy",
+    "imitate_winner_policy",
+    "cumulative_frequency_policy",
+    "windowed_frequency_policy",
+    "recency_weighted_policy",
+    "outcome_conditioned_policy",
+    "transition_response_policy",
+    "context_matching_policy",
+    "game_cli",
+    "game_benchmarks",
+]
 relative_files = true
 
 [tool.coverage.report]
@@ -66,5 +200,22 @@ show_missing = true
 precision = 2
 
 [tool.bandit]
-targets = ["packages/game-engine/src", "packages/policies/random-policy/src", "packages/policies/fixed-policy/src", "apps/game-cli/src", "apps/game-benchmarks/src"]
+targets = [
+    "packages/game-engine/src",
+    "packages/policies/random-policy/src",
+    "packages/policies/fixed-policy/src",
+    "packages/policy-support/src",
+    "packages/policies/mirror-last-policy/src",
+    "packages/policies/counter-last-policy/src",
+    "packages/policies/win-stay-lose-counter-policy/src",
+    "packages/policies/imitate-winner-policy/src",
+    "packages/policies/cumulative-frequency-policy/src",
+    "packages/policies/windowed-frequency-policy/src",
+    "packages/policies/recency-weighted-policy/src",
+    "packages/policies/outcome-conditioned-policy/src",
+    "packages/policies/transition-response-policy/src",
+    "packages/policies/context-matching-policy/src",
+    "apps/game-cli/src",
+    "apps/game-benchmarks/src",
+]
 # Tests use pytest assertions; production source is scanned without exclusions.
