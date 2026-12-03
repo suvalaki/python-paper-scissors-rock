@@ -4,9 +4,11 @@ Status: Phase 1 is implemented: contracts, scalar environment/runtime/history,
 random/fixed policies, console application, instrumentation, performance evidence,
 and a recorded decision to retain the scalar baseline. The
 [deterministic policy catalogue](packages/policies/README.md) adds ten strategies
-through the existing decision and feedback boundaries. Phase 2 learning integration
-and prediction remain planned. The target layout below
-is introduced incrementally.
+through the existing decision and feedback boundaries. Phase 2A now targets skrl
+tabular SARSA and Q-learning through PettingZoo Parallel; Phase 2B retains the
+later supervised neural predictor. These learning components are planned, not
+implemented. The [tabular implementation plan](docs/tabular-implementation-plan.md)
+defines issue dependencies, test gates, and independent validator reviews.
 
 Implementation tracking: [roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11)
 and [step 0](https://github.com/suvalaki/python-tic-tac-toe/issues/1). The
@@ -57,6 +59,8 @@ flowchart TB
         end
         subgraph Local["In-process policy libraries"]
             Builtins["Random, fixed, and history-aware policies"]
+            Tabular["Independent SARSA and Q-learning policies - planned"]
+            Backend["Optional skrl policy backend - planned"]
             Predictor["Neural policy, model, encoder - later"]
         end
     end
@@ -64,10 +68,12 @@ flowchart TB
         Host["Policy host"]
         Hosted["Policy and private state"]
     end
-    subgraph Learning["Learning application - separate execution"]
-        Training["Collector, dataset, trainer"]
-        Bridge["PettingZoo bridge"]
-        Artifact["Model artifact and metadata"]
+    subgraph Learning["Learning applications - separate execution"]
+        Training["Tabular collector and experiment runner - planned"]
+        NeuralTraining["Later supervised neural trainer"]
+        Bridge["Core to PettingZoo Parallel - planned"]
+        SkrlBridge["Stock skrl PettingZoo wrapper and typed adapter - planned"]
+        Artifact["Value table or model artifact and metadata"]
     end
     Person <-->|"Terminal I/O"| Terminal
     Assembly -. injects components .-> Runner
@@ -83,16 +89,23 @@ flowchart TB
     Callbacks --> Observers
     Runner <-->|"Decisions and permitted feedback"| PolicyAPI
     PolicyAPI --> Builtins
+    PolicyAPI --> Tabular
+    Tabular --> Backend
     PolicyAPI --> Predictor
     PolicyAPI --> Remote
     Remote --> Channel
     Channel <-->|"Local IPC"| Host
     Host --> Hosted
-    Training --> Bridge
+    Training --> SkrlBridge
+    SkrlBridge --> Bridge
     Bridge --> Environment
-    Training -. shared model definitions .-> Predictor
+    Training --> Backend
+    NeuralTraining --> Bridge
+    NeuralTraining -. shared model definitions .-> Predictor
+    NeuralTraining --> Artifact
     Training --> Artifact
     Artifact -. loaded by .-> Predictor
+    Artifact -. loaded by .-> Tabular
 ```
 
 Gameplay and collection reuse the environment implementation, not the same live
@@ -120,7 +133,10 @@ match loop.
 | Renderer | Presentation of prompts, progress, and results | Presentation contract and public records |
 | Remote-policy adapter | Mapping policy operations to a typed remote client | Policy, feedback, and communication contracts |
 | PettingZoo bridge | Standard learning-facing representation of the environment | Core environment and PettingZoo |
-| Training application | Collection, datasets, optimization schedules, evaluation, and artifacts | Bridge and reusable model-policy components |
+| skrl environment adapter | Stock Parallel-wrapper construction, tensor validation and typed player bindings | PettingZoo bridge, skrl wrapper and optional PyTorch |
+| Tabular support | Finite state encoding, table metadata and generic learner/action contracts | Engine and standard library |
+| skrl policy support | Backend agent/model assembly, required updates, prepared-action handoff and owned RNG context | Tabular contracts, skrl and optional PyTorch; no environment driver |
+| Training application | Collection, experiment schedules, evaluation, and artifacts | skrl environment adapter and reusable policy backends |
 
 Reward calculation and canonical score updates belong to the environment. The
 runtime reports those results rather than independently maintaining another score.
@@ -141,8 +157,22 @@ flowchart LR
     Fixed --> Engine
     Bridge["PettingZoo bridge"] --> Engine
     Bridge --> PZ["PettingZoo dependency"]
-    Training["Training application"] --> Bridge
-    Training --> Neural["Next-move policy library"]
+    SkrlBridge["game-skrl integration"] --> Bridge
+    SkrlBridge --> Skrl["skrl and PyTorch"]
+    SkrlBridge --> Support
+    Backend["skrl-policy-support"] --> Support
+    Backend --> Skrl
+    Sarsa["sarsa-policy"] --> Backend
+    QLearning["q-learning-policy"] --> Backend
+    CLI -. optional learning assembly .-> Sarsa
+    CLI -. optional learning assembly .-> QLearning
+    Sarsa --> Support
+    QLearning --> Support
+    Training["Tabular training application"] --> SkrlBridge
+    Training --> Sarsa
+    Training --> QLearning
+    NeuralTraining["Later next-move trainer"] --> Bridge
+    NeuralTraining --> Neural["Next-move policy library"]
     Neural --> Engine
     Neural --> Torch["PyTorch dependency"]
 ```
@@ -151,6 +181,12 @@ The engine does not import concrete policy libraries or the console application.
 Application assembly chooses implementations. The engine core imports neither
 PettingZoo nor PyTorch nor NumPy. Optional dependencies are scoped to the package
 or extra that needs them, with no eager optional imports from the engine root.
+The existing rule policies keep their current dependencies. Framework-free
+tabular contracts/encoding extend `policy-support`; optional backend code lives
+in `packages/skrl-policy-support`. Selecting an adaptive tabular policy may load
+skrl/Torch, while the engine and baseline CLI remain independently installable.
+All concrete policy classes, settings and builders stay in their own policy
+projects; neither support library imports a concrete policy.
 
 ## 2. Contracts and structured data
 
@@ -193,6 +229,8 @@ behaviours.
 | Joint action | Exactly one valid committed choice for each player |
 | Completed transition | Decision identity, pre-decision public context, both revealed choices, rewards, and resulting public state |
 | Policy feedback | Player-visible session start, completed-transition, and session finish events |
+| Planned round boundary facts | Continuation, environment termination, or round-budget cutoff attached to the committed player transition before required delivery |
+| Planned learning sample | Typed state/action identities, reward, next-state identity, decision identity and classified boundary; prepared by policy/collector adapters |
 | Session outcome | Completed, cancelled, or failed result, retaining the last confirmed transition and failure context |
 | History query result | Immutable sequence or bounded window of typed completed records |
 | Model artifact metadata | Choice ordering, observation/encoder schema version, context specification, and model version |
@@ -239,6 +277,8 @@ Existing records are not mutated or replaced. Append order follows decision orde
 | Pending choices | One uncommitted round, private to the runtime |
 | Policy history window or recurrent state | Fresh per match for the initial implementations |
 | Model parameters | Policy instance lifetime, including policy-owned online updates |
+| Planned tabular values and learner counters | Retained across training segments until explicit reset or compatible checkpoint restore |
+| Planned history encoder and prepared action | Fresh per segment; close/discard on terminal, cutoff, cancellation or fault |
 | Durable restored history or checkpoints | Future explicit loading capability |
 
 A history store is not passed to a policy as a mutable dependency. Policies receive
@@ -501,13 +541,13 @@ environment. Training applications have their own settings and entry points.
 
 The [independent policy libraries](packages/policies/README.md) add reactive rules,
 empirical frequency responses, conditional responses, and bounded joint-context
-matching. Its generic matrix-specific builder preserves the combined decision
+matching. Their generic matrix-specific builder preserves the combined decision
 and feedback capability through shared primitives in `packages/policy-support`.
 Every policy has its own project, source, builder, settings, and tests directly
 under `packages/policies`. The CLI explicitly registers each receiver at assembly;
 no concrete policy dependency or learning code is added to the engine. A literal
 settings discriminator preserves opponent identity across command serialization.
-Policy inference remains standard-library-only, with optional Pydantic Settings
+These existing rule policies remain standard-library-only, with optional Pydantic Settings
 configuration. The catalogue specifies cold starts, tie-breaking, memory bounds,
 player-relative payoffs, and the later progression to finite-state value methods
 and approximators.
@@ -517,7 +557,8 @@ use direct typed calls. A fixed policy validates catalogue compatibility during
 assembly. A random policy consumes the declared choices and an injected random
 generator rather than assuming a particular catalogue size.
 
-Inference and builder modules require only the engine and standard library.
+Current rule-policy inference and builder modules require only the engine and
+standard library.
 Validated configuration is an optional `settings` extra in each policy package.
 Those models use Pydantic Settings with policy-specific environment prefixes and
 delegate construction to their own builders. The CLI specializes their action
@@ -533,30 +574,249 @@ Learning can occur during gameplay without moving learning code into the game
 runtime. An in-process adaptive policy or its external host can own a reusable
 learning component. A standalone trainer can reuse that component.
 
-### 5.2 PettingZoo bridge
+### 5.2 PettingZoo-to-skrl integration
 
-The integration package exposes the existing environment through the PettingZoo
-Parallel API. The API supports joint actions and per-player observations and
-rewards, making it a suitable standard boundary for simultaneous interactions.
-[PettingZoo Parallel API](https://pettingzoo.farama.org/api/parallel/).
+The selected learner is **skrl with its PyTorch backend**, using its tabular
+`SARSA` and `Q_LEARNING` agents. The environment path is:
 
-Training code targets that standard interface. TorchRL and RLlib supply bridges
-for PettingZoo environments, allowing the same environment integration to serve
-several learning frameworks. [TorchRL wrapper](https://docs.pytorch.org/rl/stable/reference/generated/torchrl.envs.PettingZooWrapper.html),
-[RLlib integration](https://docs.ray.io/en/latest/rllib/multi-agent-envs.html).
+```mermaid
+flowchart LR
+    Collector["One collection driver"] --> Binding["game-skrl typed bindings"]
+    Binding --> Stock["skrl PettingZooWrapper"]
+    Stock --> Parallel["game-pettingzoo Parallel environment"]
+    Parallel --> Core["Core matrix environment"]
+    Collector --> Agents["One learner backend per player"]
+    Agents --> Tables["Finite Q-tables"]
+```
 
-The adapter owns the conversion to framework-facing action/observation spaces,
-player mappings, reset behaviour, and episode flags. Its numerical dependencies
-remain outside the lightweight core. It does not select a learning algorithm or
-automatically construct model features.
+`integrations/game-pettingzoo` translates our environment into standard
+PettingZoo Parallel reset/step results. `integrations/game-skrl` constructs the
+existing `skrl.envs.wrappers.torch.wrap_env(..., wrapper="pettingzoo")` and binds
+its results to our typed per-player collection contracts. Reuse that stock
+wrapper; do not create another tensor-conversion implementation. These two
+adapters are separate from policy-owned value updates.
 
-For a single-agent framework, a separate wrapper can supply an opponent and expose
-one learner's view. The standard Gymnasium environment interface is single-agent.
-[Gymnasium environment API](https://gymnasium.farama.org/api/env/).
+The bridge exposes stable `observation_spaces` and `action_spaces` mappings as
+well as the corresponding methods, and supplies the state surface required by
+the stock wrapper. Each actor receives its own encoded observation. Any global
+`state()` contains only completed public data and is not substituted for the
+actor's observation. Validate state/action indices, single-environment batch
+shape, integer observation dtype, reward dtype, player mapping and final views
+at the library boundary; third-party `Any` does not escape into our contracts.
 
-### 5.3 Initial neural predictor
+One driver owns each environment instance. Collection submits both choices from
+the same completed snapshot, steps once, then delivers the resulting transition
+to each player's backend. Interactive gameplay uses the existing match runtime
+and required policy feedback instead; it does not run the collector concurrently.
+Using the environment wrapper does not automatically wire two independent
+single-agent SARSA/Q learners into a multi-agent trainer. The tabular training
+application explicitly composes those per-player backends.
 
-The first learning objective is supervised prediction of the opponent's next
+skrl is the current integration target. TorchRL, RLlib and MushroomRL are not
+implementation targets in this plan. PettingZoo remains a standard interface
+available for later integrations.
+
+[skrl Parallel wrapper](https://skrl.readthedocs.io/en/latest/api/envs/multi_agents_wrapping.html),
+[tabular SARSA](https://skrl.readthedocs.io/en/latest/api/agents/sarsa.html),
+[tabular Q-learning](https://skrl.readthedocs.io/en/latest/api/agents/q_learning.html).
+
+### 5.3 Finite-history value policies
+
+A policy's state is the last H **completed joint moves**, ordered as (own,
+opponent), with distinct encodings for startup histories shorter than H. The
+declared nonterminal context count is `S = sum(C ** (2*h), h=0..H)` for C choices.
+Three choices and H=2 give 91 context states and 273 state/action values. A backend
+that indexes a terminal observation additionally reserves and budgets a zero
+terminal row. H=0 is a valid one-state, memoryless representation.
+
+The encoder enumerates a finite declared domain. Compute state/table cardinality
+and storage bounds before allocation; reject unsupported sizes without attempting
+a huge allocation. Session UUIDs, absolute round numbers, unrestricted scores and
+opponent-private memory are not table keys. A full table covers the chosen
+representation, not every possible hidden opponent state. Validate against fixed
+and matched-memory opponents first; longer-memory or adaptive opponents require
+empirical evaluation rather than a generic convergence claim.
+
+The selected objective is **continuing discounted reward**, with `0 <= gamma < 1`.
+Round limits are collection cutoffs, not task terminals. H limits remembered
+history, not the future reward horizon. Remaining rounds are not an encoder
+feature. A finite N-round return objective would be a separate design, including
+remaining time in the observation/state.
+
+| Boundary | Learning treatment |
+|---|---|
+| Continuing completed round | One update from its real next observation |
+| True environment termination | Reward-only target; no future-value bootstrap |
+| Round-budget cutoff | Bootstrap from the actual final observation, then reset segment context |
+| Cancellation before another commitment | No synthetic transition or extra reward/update |
+| Failure or missing feedback | Retain confirmed progress; invalidate uncertain learner state and require explicit reset/restore before reuse |
+
+If a true environment ending coincides with a collection limit, termination
+dominates the bootstrap decision.
+
+The current `RoundCompleted` player transition lacks boundary facts. Stage T0
+adds the minimal engine-neutral factual metadata needed for the final update.
+Map these facts to typed learning boundaries in the adapter; the engine does not
+select discounts or perform updates. Finalization must not cause an already
+delivered transition to be learned twice, and a reset observation must never
+replace the final observation. A valid committed transition that was never
+delivered cannot be reconstructed from a session-finish count.
+
+skrl's current implementation bootstraps on truncation and suppresses that term
+on true termination. Check the pinned implementation with numerical tests, as
+documentation and release behavior can differ.
+[Termination and truncation](https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/).
+
+#### 5.3.1 Learner and action contracts
+
+Declare generic `StateEncoder`, `LearnerBackend`, `PreparedDecision`, and table
+snapshot/restore contracts before concrete components. Preserve the relationships
+between domain action, catalogue index, encoded state and feedback throughout.
+The numeric boundary validates finite rewards, table values and conversion to the
+selected dtype; the scalar engine accepting a finite number does not imply that
+float32 can represent it. Reject unsupported magnitudes or use an explicitly
+configured normalization strategy, while reporting original game rewards.
+
+`packages/skrl-policy-support` owns common backend adaptation, not concrete
+policies. Use public skrl model/agent calls to construct tables, record transitions
+and update. Do not copy update kernels or mutate private library fields.
+`sarsa-policy` and `q-learning-policy` each own their settings, builder, concrete
+policy and dedicated tests, with the same layout as the existing policy projects.
+
+The SARSA update samples a next action inside the library's policy call. Capture
+that prepared action and return **the same action** at the next decision. Calling
+the stock action method again can resample and break trajectory SARSA semantics.
+A model/action handoff adapter must establish this property without replacing
+the library's update formula. Q-learning uses the maximum next-state value and
+prepares its next behavior action after the update. Repeated choose requests
+return the prepared action without consuming RNG or applying another update.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Driver as Runtime or collector
+    participant Policy as Policy adapter
+    participant Encoder as History encoder
+    participant Backend as skrl backend
+    participant Library as skrl agent
+    participant Handoff as Table and action handoff
+    Driver->>Policy: Start segment
+    Policy->>Encoder: Reset bounded context
+    Policy->>Backend: Prepare initial decision
+    Backend-->>Policy: Cached action for decision identity
+    loop Each committed interaction
+        Driver->>Policy: Choose from completed observation
+        Policy-->>Driver: Return prepared action
+        Driver->>Driver: Collect opponent and commit joint transition
+        Driver->>Policy: Required completed feedback with boundary facts
+        Policy->>Encoder: Append revealed joint move and encode next state
+        Policy->>Backend: Learn one identified transition
+        Backend->>Library: Record transition and run public update lifecycle
+        alt SARSA continuing or cutoff
+            Library->>Handoff: Select next action while updating
+            Handoff-->>Library: Selected action and table access
+            Handoff-->>Backend: Preserve selected action for handoff
+        else Q-learning
+            Library->>Handoff: Maximum next-state value
+        end
+        Library->>Handoff: Apply supported tabular value update
+        Library-->>Backend: Update completed
+        Backend-->>Policy: Confirm update and next prepared decision where applicable
+    end
+    Driver->>Policy: Finish segment without replaying its last update
+```
+
+Adaptive and frozen evaluation behavior are distinct composed components rather
+than a training-mode boolean in our public API. Values, visitation/schedule
+counters and learner RNG persist across segments. Context, pending action and any
+transient trace reset. Do not inherit the current rule-policy base's forced cold
+start or reset learned tables on every session start. Frozen evaluation advances
+history while keeping values immutable and choosing greedily with catalogue-order
+ties. Training uses owned seeded exploration; rule policies retain their existing
+deterministic semantics.
+
+The stock tabular model uses the backend RNG. Give each learner reproducible
+owned RNG context and restore ambient state around library operations so
+interleaving two learners cannot change their independent streams. Start with
+one environment and one sample per learner update; vectorized duplicate-index
+updates require a separate correctness/performance design.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Unbound
+    Unbound --> Ready: Start context and prepare action
+    Ready --> Ready: Repeated choose returns same action
+    Ready --> Updating: Identified committed feedback
+    Updating --> Ready: Confirm update and prepare next action
+    Updating --> SegmentClosed: Terminal or cutoff update confirmed
+    Ready --> SegmentClosed: Cancel without new commitment
+    Updating --> Faulted: Delivery or update outcome uncertain
+    Faulted --> Unbound: Explicit reset or compatible restore
+    SegmentClosed --> Ready: New segment keeps values and resets context
+    SegmentClosed --> [*]: Export or release
+```
+
+Required learner updates use policy feedback or the collector's typed delivery
+path. Optional logging/measurement callbacks observe them and must not become
+the update trigger. On an uncertain backend exception, fail the session and
+quarantine that learner; automatic replay cannot promise exactly-once mutation.
+Initial checkpoint resume is supported only at a completed segment boundary.
+Inference exports and resumable checkpoints are different artifact types.
+
+#### 5.3.2 Supported progression and dependency evidence
+
+The first batch implements independently packaged SARSA and Q-learning, reusing
+skrl agents. Q-learning with gamma=0 supplies the immediate reward-value baseline.
+Expected SARSA, tabular Double Q-learning, SARSA(lambda), Dyna-Q and Minimax-Q
+remain support-gated proposals. skrl's neural DDQN is not tabular Double Q-learning.
+Adding one requires verified backend support or an explicit new design; do not
+silently introduce custom kernels or neural approximation to fill a gap.
+
+A temporary Windows/Python 3.13.14 probe used skrl 2.1.2, PettingZoo 1.28.0 and CPU
+PyTorch 2.15.0. Both agents passed hand-calculated normal/terminal/cutoff updates
+and a small two-agent stock-wrapper rollout. This is compatibility evidence,
+not completion of the forthcoming encoder, exploratory SARSA handoff, RNG,
+artifact, Linux, or application tests. Establish a locked CPU dependency set in
+the implementation stage; no learning dependency is added by this planning change.
+Pin published versions through uv and verify each supported platform rather than
+tracking an unbounded development branch.
+[skrl installation and release notes](https://skrl.readthedocs.io/en/latest/intro/installation.html).
+
+### 5.4 Training, export and evaluation
+
+The separate `training/tabular-training` application owns Pydantic Settings /
+`CliApp` commands, experiment assembly, one-driver collection, opponent schedules,
+evaluation and artifact destinations. Online adaptation stays policy-owned and
+uses the same reusable backend; the game runtime does not import the trainer.
+
+Keep the selected adaptive behavior active during training. Evaluate a distinct
+frozen component over held-out sessions/seeds, both player positions and different
+catalogues/payoff magnitudes. Start with fixed and matched-memory opponents, then
+use the existing deterministic catalogue; report adaptive self-play separately.
+An independent uniform random opponent is a negative control, not a guaranteed
+positive-reward test. Report multi-seed return distributions and contextual
+visitation without fragile short-run win-rate assertions.
+
+Artifact schemas record choice ordering, matrix identity and tolerance, player
+payoff convention, history/schema version, table shape/dtype, discount/objective,
+learner version and validated settings. Numeric payloads must be finite and
+shape-compatible. Portable table export uses validated data, not unrestricted
+pickle. A resumable segment-boundary checkpoint additionally records table update
+counts, RNG and exploration/schedule state, opponent configuration and next segment
+identity; context is empty at that boundary. Exact resume also requires every
+persistent adaptive opponent's learned state and RNG. Initially restrict exact
+resume to opponents reconstructed/reset from recorded configuration and seeds, or
+checkpoint all owned persistent participants. Reject exact-resume claims for an
+opaque, unrestored opponent. Mid-segment restore needs a later design covering
+live environment and transient opponent state.
+
+Use existing callback instrumentation and pyperf to attribute policy decision,
+encoding, learner update, collection, startup and memory costs. No numerical
+performance targets have been set; record evidence and optimize only when justified.
+
+### 5.5 Later neural predictor
+
+After the tabular milestones, the supervised learning objective is prediction of the opponent's next
 choice. A small fixed-window neural classifier is sufficient to establish the
 pipeline. Its model and encoder live in the policy library so training and
 inference share their definitions. A trajectory collector and training application
@@ -574,7 +834,7 @@ declares its history length, encoding, choice ordering, and schema compatibility
 Loading a model for a different catalogue requires compatible metadata or a
 different model.
 
-### 5.4 Collection, training, and deployment sequence
+### 5.6 Later supervised collection, training, and deployment sequence
 
 ```mermaid
 sequenceDiagram
@@ -625,8 +885,9 @@ opponent as a negative control. Report predictive quality and resulting rewards
 against simple baselines. Avoid flaky correctness tests based on a stochastic
 model achieving a narrow performance threshold in a short run.
 
-Plain PyTorch is the initial neural toolkit. A later RL objective can use TorchRL
-or another compatible training framework through the same integration boundary.
+Plain PyTorch remains the supervised neural toolkit. Future RL approximation
+uses the selected skrl integration where its algorithm support fits; a different
+backend requires its own reviewed decision and compatibility evidence.
 
 ## 6. Communication contracts and decisions
 
@@ -993,9 +1254,29 @@ workspace/
 |   |   |   |-- builders/base.py
 |   |   |   |-- memory/                       # Abstract cumulative/windowed state
 |   |   |   |-- settings/                     # Optional configuration base
+|   |   |   |-- tabular/                      # Planned framework-free contracts/encoding
+|   |   |   |   |-- contracts/base.py
+|   |   |   |   |-- encoding/base.py
+|   |   |   |   |-- encoding/joint_history.py
+|   |   |   |   |-- identities.py
+|   |   |   |   |-- metadata.py
+|   |   |   |   `-- artifacts.py
 |   |   |   |-- response.py
 |   |   |   |-- sample.py
 |   |   |   `-- validation.py
+|   |   `-- tests/
+|   |-- skrl-policy-support/                  # Planned optional learner backend
+|   |   |-- src/skrl_policy_support/
+|   |   |   |-- base.py
+|   |   |   |-- sarsa.py
+|   |   |   |-- q_learning.py
+|   |   |   |-- actions/
+|   |   |   |   |-- base.py
+|   |   |   |   |-- sarsa_handoff.py
+|   |   |   |   `-- q_after_update.py
+|   |   |   |-- rng.py
+|   |   |   |-- library_io.py
+|   |   |   `-- snapshots.py
 |   |   `-- tests/
 |   `-- policies/
 |       |-- random-policy/
@@ -1018,6 +1299,13 @@ workspace/
 |       |-- outcome-conditioned-policy/
 |       |-- transition-response-policy/
 |       |-- context-matching-policy/
+|       |-- sarsa-policy/                     # Planned; independent project and tests
+|       |   |-- src/sarsa_policy/
+|       |   |   |-- policy.py
+|       |   |   |-- builder.py
+|       |   |   `-- settings.py
+|       |   `-- tests/
+|       |-- q-learning-policy/                # Planned; same source/settings/test layout
 |       |-- README.md                          # Policy catalogue and progression
 |       `-- next-move-policy/                  # Planned prediction stage
 |           `-- src/next_move_policy/
@@ -1086,12 +1374,30 @@ workspace/
 |               |-- console.py
 |               |-- observed.py
 |               `-- plain.py
-|-- integrations/                             # Planned learning bridge
-|   `-- game-pettingzoo/
-|       `-- src/game_pettingzoo/
-|           |-- environment.py
-|           `-- settings.py
-|-- training/                                 # Planned prediction stage
+|-- integrations/                             # Planned skrl learning path
+|   |-- game-pettingzoo/
+|   |   |-- src/game_pettingzoo/
+|   |   |   |-- environment.py
+|   |   |   |-- spaces.py
+|   |   |   `-- settings.py
+|   |   `-- tests/
+|   `-- game-skrl/
+|       |-- src/game_skrl/
+|       |   |-- base.py
+|       |   |-- environment.py                # Assemble stock PettingZooWrapper
+|       |   |-- player_bindings.py
+|       |   `-- settings.py
+|       `-- tests/
+|-- training/
+|   |-- tabular-training/                     # Planned before neural prediction
+|   |   |-- src/tabular_training/
+|   |   |   |-- __main__.py
+|   |   |   |-- settings.py
+|   |   |   |-- assembly.py
+|   |   |   |-- collection.py
+|   |   |   |-- evaluation.py
+|   |   |   `-- artifacts.py
+|   |   `-- tests/
 |   `-- next-move-training/
 |       `-- src/next_move_training/
 |           |-- __main__.py
@@ -1105,6 +1411,7 @@ workspace/
 |   |-- README.md
 |   |-- optimization.md
 |   `-- reports/
+|-- docs/tabular-implementation-plan.md        # Accepted decisions and issue/test gates
 `-- tests/policy_tests/                       # Cross-policy contracts and trajectory fixtures
     `-- integration/
 ```
@@ -1129,9 +1436,12 @@ output locations.
 | Standard-library scalar core | Small mandatory dependency surface and simple reference semantics | Own Python loop overhead | Benchmarks demonstrate a material hotspot |
 | Instrument before optimization and expansion | Establish attribution and a reproducible baseline | Add measurement fixtures and reports | Continue using the same process for later regressions |
 | Native pyperf benchmark lifecycle | Delegate calibration, workers, statistics, JSON, and comparisons to one maintained framework | Optional benchmark-application dependency; keep callback/memory/profile diagnostics separate | A real workload cannot be represented through pyperf's native contracts |
-| PettingZoo learning bridge | Standard multi-agent environment interface across tools | Adapter conversion and conformance work; optional numerical dependencies | Another concrete API adds demonstrable value |
+| PettingZoo-to-skrl path | Standard simultaneous-action boundary plus a maintained stock tensor wrapper | Two thin adapter layers and explicit per-player learner composition | A selected backend cannot represent a concrete workload |
+| skrl tabular agents | Reuse SARSA and Q-learning updates, table models and exploration facilities | Optional Torch dependency, typed adaptation, action/RNG correctness gates | A required algorithm is absent or a version fails validated semantics |
+| Fixed-history state tables | Declared finite domain and explicit memory bound | Context count grows exponentially with history length and may hide older opponent state | The measured state space needs approximation |
+| Continuing discounted objective | Reuse learned values across bounded collection segments | Distinguish cutoff from true terminal and retain final observations | A finite-match or different return objective is explicitly selected |
 | Model encoder in policy library | Training and inference share feature definitions | Manage model/schema compatibility | Additional policy families require reusable encoding packages |
-| Supervised next-move predictor first | Direct labels and bounded first learning milestone | Own dataset and evaluation pipeline | The objective requires learning longer-term action effects |
+| Tabular learners before supervised neural prediction | Establish value updates, boundaries and artifact lifecycle on enumerable state spaces | Additional staged integration and validation | The user changes learning priorities |
 
 These are design choices under the current workload, not claims that one RPC stack
 or numerical library is universally fastest. Keep alternatives and the evidence
@@ -1139,9 +1449,13 @@ for changing a decision with the associated implementation milestone.
 
 ## 10. Implementation stages and verification gates
 
-The sequence below inserts instrumentation and conditional optimization after the
-playable application, before the learning bridge, training, or additional policies.
-The two built-in policies remain part of the initial playable baseline.
+Stages 0–5 describe the completed application/performance foundation. The
+deterministic policy progression is also implemented in the existing review
+history. The next sequence is Phase 2A's finite-state skrl integration, followed
+by the planned Phase 2B supervised predictor. The
+[implementation plan](docs/tabular-implementation-plan.md) is the detailed stage,
+dependency and review checklist. No tabular implementation is part of this
+architecture update.
 
 | Stage | Deliverable | Required tests and evidence |
 |---|---|---|
@@ -1151,20 +1465,29 @@ The two built-in policies remain part of the initial playable baseline.
 | [3 - Playable console application](https://github.com/suvalaki/python-tic-tac-toe/issues/4) | Pydantic Settings commands, component assembly, human participant, and renderer | End-to-end terminal sessions; settings validation; invalid-input retry; EOF and interruption; round counts, presentation, results, and exit behaviour |
 | [4 - Instrument and measure](https://github.com/suvalaki/python-tic-tac-toe/issues/5) | Typed timing/measurement components, headless workloads, baseline reports, and recorded budget status | Timing aggregation correctness; measurement preserves actions/results; bounded sample retention; native pyperf comparison of plain/callback assemblies; separate CPU/wall operation diagnostics and history-memory measurements |
 | [5 - Optimize if required](https://github.com/suvalaki/python-tic-tac-toe/issues/6) | Evidence-backed correction of a measured budget miss, or a recorded decision to retain the baseline | Full behavioural regression checks; differential comparison with scalar reference; same-workload before/after reports; account for dependency, startup, memory, and packaged-size cost |
-| [6 - PettingZoo bridge](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | Standard Parallel API around the same environment | API conformance test; direct/wrapped transition equivalence; per-player views and rewards; seeding; session resets; termination and truncation mapping |
-| [7 - Predictor and training](https://github.com/suvalaki/python-tic-tac-toe/issues/8) | Collected trajectories, shared model/encoder, supervised trainer, artifact loading, and expected-reward policy | Feature/label alignment; chronological separation; context reset; catalogue metadata validation; output probabilities; distribution-based reward selection; artifact reload; held-out evaluation and gameplay with the trained policy |
+| [T0 - Finite-state contracts](https://github.com/suvalaki/python-tic-tac-toe/issues/33) | Framework-free state/history and learner contracts; factual final-round delivery | Encoder uniqueness/cardinality/startup; size bounds; typing; player perspectives; terminal, cutoff and failed-delivery behavior; clean contract validator |
+| [T1 - PettingZoo-to-skrl bridge](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | Standard Parallel API followed by the existing skrl wrapper | Conformance, direct/wrapped equivalence, stable spaces, final observations/flags, reset, seeds, tensor dtype/shape and platform isolation; clean integration validator |
+| [T2 - skrl learner adapters](https://github.com/suvalaki/python-tic-tac-toe/issues/34) | Shared backend adaptation, prepared-action protocol and owned RNG | Hand-calculated targets; exploratory SARSA action reuse; repeated requests; independent streams; state lifetime; failures and snapshots; clean algorithm validator |
+| [T3 - SARSA policy](https://github.com/suvalaki/python-tic-tac-toe/issues/35) | Independent sarsa-policy project and CLI composition | Settings/builders, both players, table/context retention, adaptive/frozen behavior, cancellation, invalid config and wheels; clean policy validator |
+| [T4 - Q-learning policy](https://github.com/suvalaki/python-tic-tac-toe/issues/36) | Independent q-learning-policy project and CLI composition | Maximum versus sampled target, gamma=0 baseline, terminal/cutoff semantics, reset/retention, complete CLI sessions and isolation; clean policy validator |
+| [T5 - Training and artifacts](https://github.com/suvalaki/python-tic-tac-toe/issues/37) | Separate experiment application, portable tables, safe resume and evaluation | Train/export/reload/play; incompatible/non-finite artifacts; complete owned-state resume; frozen evaluation; seed reproducibility; measurements; clean end-to-end validator |
+| [Phase 2B - Predictor](https://github.com/suvalaki/python-tic-tac-toe/issues/8) | Later separate supervised predictor/training projects | Feature/label alignment, chronological split, schema compatibility, player-relative reward selection, artifact reload, held-out evaluation and gameplay; clean validator |
 
 Stage 5 is conditional. Review the baseline and any defined workload budgets;
 record a no-change decision when no material miss is established. The initial
 baseline has no numerical targets and makes no budget-compliance claim.
-At stage 7, repeat the stage-4 workload to attribute new inference and collection
-costs separately from the engine baseline.
+At T5 and the later neural stage, repeat the stage-4 workload to attribute
+inference, encoding, update and collection costs separately from the engine baseline.
 
 ### 10.1 Common completion gate
 
 Each stage passes its focused pytest tests and applicable configured checks before
 the next implementation stage. Tests live in dedicated `tests/` directories and
 exercise invariants and public behaviour rather than duplicating implementation.
+Each step also receives a fresh read-only validator subagent review against its
+issue and architecture, with findings fixed and affected checks/review repeated
+before the next step. Use issue-linked `codex/` branches and reviewable stacked
+PRs; update acceptance evidence and coverage reports without automatically merging.
 
 The workspace configures Ruff formatting/linting, ty, Bandit,
 pytest, Radon reporting, and a Xenon complexity gate. Preserve and adapt those

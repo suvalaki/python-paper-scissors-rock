@@ -58,9 +58,37 @@ condition that distribution on one part of the prior round. Strategy 10 uses
 sequences of joint moves, accounting for both players' behavior.
 
 These counters adapt to observations without learning future-return value
-functions or training model parameters. The next progression is finite-state V/Q
-methods, followed by approximate methods for larger state spaces, including
-neural networks. Those methods are separate future work.
+functions or training model parameters. The next planned progression is
+finite-history tabular SARSA and Q-learning using skrl, with a separate project
+for each policy. Larger-state approximate methods follow later.
+
+## Planned tabular policies
+
+These projects are not implemented or selectable CLI opponents yet. See the
+[architecture and implementation plan](../../docs/tabular-implementation-plan.md).
+
+| Planned project | Value update | Issue |
+|---|---|---|
+| `packages/policies/sarsa-policy/` | skrl tabular SARSA, using the next action actually prepared for play | [#35](https://github.com/suvalaki/python-tic-tac-toe/issues/35) |
+| `packages/policies/q-learning-policy/` | skrl tabular Q-learning, using the maximum next-state value | [#36](https://github.com/suvalaki/python-tic-tac-toe/issues/36) |
+
+Each will own its `policy.py`, `builder.py`, `settings.py`, metadata, typing marker
+and tests. Framework-free encoding/contracts extend `policy-support`; optional
+skrl adaptation lives separately in `skrl-policy-support`. The training path uses
+PettingZoo Parallel and skrl's existing wrapper. Required value updates remain
+policy-owned.
+
+The selected objective is continuing discounted reward. A round limit truncates
+collection and bootstraps from the actual final observation. A new segment resets
+bounded history and prepared actions while retaining learned values; this differs
+from the current rule policies' fresh private state.
+
+The first backend-supported implementations are SARSA and Q-learning, with
+gamma=0 available as the immediate-reward baseline. Expected SARSA, tabular
+Double Q-learning, traces, Dyna-Q and Minimax-Q require a later support/design gate;
+neural DDQN is not a substitute for tabular Double Q-learning. Every implementation
+step requires dedicated tests, configured quality/coverage/build checks and a fresh
+independent validator review before proceeding.
 
 ## Behavior and boundaries
 

@@ -5,8 +5,8 @@ policies, applications, and integrations.
 
 The current library contains generic public contracts, immutable domain records,
 scalar matrix rules/environment, match orchestration, and in-memory history.
-Independent random, fixed, and ten history-aware policy libraries supply strategies through
-the engine's AI participant adapter. A separate console application assembles
+Independent random, fixed, and ten history-aware policy libraries supply strategies
+through the engine's AI participant adapter. A separate console application assembles
 these components. Implementation stages are tracked in the
 [implementation roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11).
 [Step 0](https://github.com/suvalaki/python-tic-tac-toe/issues/1) contains the public
@@ -54,8 +54,7 @@ The repository root supplies workspace development tools and shared configuratio
 The engine has no runtime dependencies outside the standard library. Random and
 fixed inference and builders depend only on the engine. History-aware policy
 projects additionally share the standard-library-only `policy-support` library.
-Their optional
-`settings` extras provide Pydantic Settings configuration; the CLI requests those
+Their optional `settings` extras provide Pydantic Settings configuration; the CLI requests those
 extras explicitly. Python 3.13 is selected by
 `.python-version`; the library requires Python 3.13 or newer.
 
@@ -172,8 +171,26 @@ using historical measurements for their recorded source fingerprint. The
 [pyperf migration](https://github.com/suvalaki/python-tic-tac-toe/issues/23)
 follows the [callback work](https://github.com/suvalaki/python-tic-tac-toe/issues/21)
 in the review stack; retain the old reports as historical evidence and collect a
-new native baseline for current comparisons. Phase 2 covers learning integration
-and the next-move predictor after review and integration of the running application.
+new native baseline for current comparisons.
+
+## Planned learning implementation
+
+Phase 2A will use **skrl's PyTorch-backed tabular SARSA and Q-learning**. The
+integration path is our core environment -> PettingZoo Parallel -> skrl's stock
+PettingZoo wrapper, with typed per-player bindings. Each concrete learner policy
+gets its own project under `packages/policies/`; common optional backend adaptation
+stays outside those projects and outside the engine.
+
+The task is continuing discounted reward over a fixed-length completed history.
+Round limits are collection cutoffs, retaining the actual final observation for
+bootstrapping. Learned tables persist across training segments; bounded history
+and prepared actions reset. The later supervised neural predictor remains planned
+Phase 2B.
+
+The [tabular implementation plan](docs/tabular-implementation-plan.md) links every
+stage to its issue, tests, quality/coverage/build checks and a fresh independent
+validator review. This is a design plan; no tabular policy or adapter is implemented
+yet.
 
 ## Tests and quality checks
 
@@ -193,9 +210,9 @@ uv run --locked ruff format --check .
 uv run --locked ruff check .
 uv run --locked ty check
 uv run --locked pytest
-uv run --locked bandit -c pyproject.toml -r packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
-uv run --locked radon cc packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src -s -a
-uv run --locked xenon --max-absolute B --max-modules B --max-average A packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
+uv run --locked pre-commit run bandit --all-files
+uv run --locked pre-commit run radon --all-files
+uv run --locked pre-commit run complexity --all-files
 ```
 
 Ruff enforces annotations alongside formatting and lint rules. The type checker
