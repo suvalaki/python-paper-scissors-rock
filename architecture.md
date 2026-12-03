@@ -1,9 +1,9 @@
 # Game engine architecture
 
-Status: public contracts, scalar matrix environment, match runtime, and in-memory
-history, random/fixed policy libraries, and console application are implemented.
-Typed timing decorators and benchmark drivers provide the performance baseline.
-Learning integrations remain planned. The target layout below
+Status: Phase 1 is implemented: contracts, scalar environment/runtime/history,
+random/fixed policies, console application, instrumentation, performance evidence,
+and a recorded decision to retain the scalar baseline. Phase 2 learning integration
+and prediction remain planned. The target layout below
 is introduced incrementally.
 
 Implementation tracking: [roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11)
@@ -676,7 +676,10 @@ out of ordinary correctness tests where scheduling noise would make them flaky.
    dependency, startup, packaging, and maintenance cost.
 6. Keep or reject the change based on measured improvement and preserved semantics.
 
-If budgets are met, the optimization stage exits without a numerical dependency.
+If no material budget miss is established, record the decision to retain the
+baseline without a numerical dependency. Claim budget compliance only against
+explicitly defined targets. The [Phase 1 decision](benchmarks/optimization.md)
+records the initial no-target baseline review.
 Baseline results should be retained so later policies and integrations can be
 compared against the same engine workload.
 
@@ -867,8 +870,9 @@ The two built-in policies remain part of the initial playable baseline.
 | [6 - PettingZoo bridge](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | Standard Parallel API around the same environment | API conformance test; direct/wrapped transition equivalence; per-player views and rewards; seeding; session resets; termination and truncation mapping |
 | [7 - Predictor and training](https://github.com/suvalaki/python-tic-tac-toe/issues/8) | Collected trajectories, shared model/encoder, supervised trainer, artifact loading, and expected-reward policy | Feature/label alignment; chronological separation; context reset; catalogue metadata validation; output probabilities; distribution-based reward selection; artifact reload; held-out evaluation and gameplay with the trained policy |
 
-Stage 5 is conditional. If the instrumented application satisfies its workload
-budgets, record that result and proceed without adding numerical dependencies.
+Stage 5 is conditional. Review the baseline and any defined workload budgets;
+record a no-change decision when no material miss is established. The initial
+baseline has no numerical targets and makes no budget-compliance claim.
 At stage 7, repeat the stage-4 workload to attribute new inference and collection
 costs separately from the engine baseline.
 
