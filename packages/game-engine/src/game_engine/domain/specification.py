@@ -2,7 +2,6 @@
 
 from collections.abc import Hashable
 from dataclasses import dataclass
-from math import isclose
 
 from game_engine.domain.choices import ChoiceCatalogue
 from game_engine.domain.validation import require_finite
@@ -32,13 +31,8 @@ class MatrixSpecification[ActionT: Hashable]:
 
     def _validate_symmetry(self) -> None:
         for i, row in enumerate(self.rewards):
-            if not isclose(row[i], 0.0, rel_tol=0.0, abs_tol=self.tolerance):
+            if abs(row[i]) > self.tolerance:
                 raise ValueError("matrix diagonal must be zero")
             for j in range(i):
-                if not isclose(
-                    row[j],
-                    -self.rewards[j][i],
-                    rel_tol=0.0,
-                    abs_tol=self.tolerance,
-                ):
+                if abs(row[j] + self.rewards[j][i]) > self.tolerance:
                     raise ValueError("swapping actions must reverse the reward")

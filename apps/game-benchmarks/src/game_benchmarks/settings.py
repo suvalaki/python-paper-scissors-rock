@@ -8,6 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class BenchmarkSettings(BaseSettings):
     model_config = SettingsConfigDict(
+        frozen=True,
         cli_kebab_case=True,
         cli_enforce_required=True,
         cli_exit_on_error=False,
@@ -25,7 +26,9 @@ class BenchmarkSettings(BaseSettings):
 
 
 class InteractiveSettings(BaseSettings):
-    model_config = SettingsConfigDict(cli_kebab_case=True, cli_exit_on_error=False)
+    model_config = SettingsConfigDict(
+        frozen=True, cli_kebab_case=True, cli_exit_on_error=False
+    )
     rounds: int = Field(default=3, gt=0)
     seed: int = Field(default=42, ge=0)
     output: Path = Field(

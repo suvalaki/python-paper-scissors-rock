@@ -1,1 +1,1 @@
-"""Optional standard-library instrumentation through typed decorators."""
+"""Optional instrumentation through the engine's typed callback stream."""

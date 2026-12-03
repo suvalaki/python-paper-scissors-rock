@@ -3,22 +3,19 @@
 import sys
 
 from pydantic import ValidationError
-from pydantic_settings import CliApp, SettingsError, get_subcommand
+from pydantic_settings import SettingsError
 
-from game_cli.assembly import play_game
+from game_cli.application import GameApplication
 from game_cli.game import Record
-from game_cli.settings import GameSettings, PlayArguments
+from game_cli.terminal import run_terminal, write_diagnostic
 from game_engine.domain.decisions import CancellationReason
 from game_engine.domain.outcomes import CancelledSession, FailedSession
 from game_engine.runtime.results import RunReport
 
 
 def _execute(args: list[str] | None) -> RunReport[Record]:
-    settings = CliApp.run(GameSettings, cli_args=args, cli_exit_on_error=False)
-    command = get_subcommand(settings, cli_exit_on_error=False)
-    if not isinstance(command, PlayArguments):
-        raise SettingsError("the play command is required")
-    return play_game(command.to_command(), sys.stdin, sys.stdout)
+    application = GameApplication()
+    return application.play(application.configure(args), sys.stdin, sys.stdout)
 
 
 def _exit_code(report: RunReport[Record]) -> int:
@@ -32,17 +29,19 @@ def _exit_code(report: RunReport[Record]) -> int:
     return 0
 
 
-def main(args: list[str] | None = None) -> int:
+def _main(args: list[str] | None) -> int:
     try:
         report = _execute(args)
     except (SettingsError, ValidationError) as exc:
-        print(f"Configuration error: {exc}", file=sys.stderr)
+        write_diagnostic(f"Configuration error: {exc}")
         return 2
-    except KeyboardInterrupt:
-        return 130
-    except OSError as exc:
-        print(f"Terminal error: {exc}", file=sys.stderr)
+    except (OSError, UnicodeError) as exc:
+        write_diagnostic(f"Terminal error: {exc}")
         return 1
     for diagnostic in report.diagnostics:
-        print(diagnostic.message, file=sys.stderr)
+        write_diagnostic(diagnostic.message)
     return _exit_code(report)
+
+
+def main(args: list[str] | None = None) -> int:
+    return run_terminal(lambda: _main(args))

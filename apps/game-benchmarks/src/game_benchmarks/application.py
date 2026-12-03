@@ -1,20 +1,16 @@
-"""Measure the same console assembly with scripted input and discarded output."""
+"""Measure console assembly through the same callbacks as application gameplay."""
 
 import io
 
-from game_cli.assembly import build_game
+from game_benchmarks.console_labels import ConsoleStageLabeler
+from game_benchmarks.telemetry import BenchmarkTelemetry, session_counts
+from game_benchmarks.validation import Workload, require_completed
+from game_cli.application import GameApplication
+from game_cli.callbacks.events import ConsoleStage
 from game_cli.commands.play import PlayCommand
-from game_cli.game import Gesture
-from game_cli.participants.timed_input import TimedInput
-from game_cli.rendering.timed_output import TimedOutput
-from game_engine.domain.outcomes import CompletedSession
-from game_engine.domain.players import PlayerPair
+from game_engine.callbacks.events import RuntimeStage
 from game_engine.measurement.aggregates import BoundedTimings
-from game_engine.measurement.clock import SystemClock
 from game_engine.measurement.samples import Operation
-from game_engine.measurement.session import MeasuredSession
-from game_engine.measurement.timing import OperationTimer
-from random_policy.settings import RandomPolicySettings
 
 
 class DiscardingOutput:
@@ -25,24 +21,45 @@ class DiscardingOutput:
         pass
 
 
+def configure_game(
+    telemetry: BenchmarkTelemetry[RuntimeStage | ConsoleStage], rounds: int, seed: int
+) -> tuple[GameApplication, PlayCommand]:
+    application = GameApplication(callbacks=telemetry.callbacks)
+    command = application.configure(
+        [
+            "play",
+            "--rounds",
+            str(rounds),
+            "--seed",
+            str(seed),
+            "random",
+            "--seed",
+            str(seed),
+        ]
+    )
+    return application, command
+
+
 def application_timings(rounds: int, seed: int, sample_limit: int) -> BoundedTimings:
-    timings = BoundedTimings(sample_limit)
-    timer = OperationTimer(SystemClock(), timings)
-    settings = timer.measure(
-        Operation.CONFIGURATION,
-        lambda: PlayCommand(
-            rounds=rounds, seed=seed, opponent=RandomPolicySettings[Gesture](seed=seed)
-        ),
+    telemetry = BenchmarkTelemetry(sample_limit, ConsoleStageLabeler())
+    application, command = configure_game(telemetry, rounds, seed)
+    report = application.play(
+        command, io.StringIO("rock\n" * rounds), DiscardingOutput()
     )
-    source = TimedInput(io.StringIO("rock\n" * rounds), timer)
-    output = TimedOutput(DiscardingOutput(), timer)
-    plan = timer.measure(
-        Operation.ASSEMBLY,
-        lambda: build_game(settings, source, output),
+    telemetry.require_healthy()
+    require_completed(report, rounds, Workload.APPLICATION)
+    expected = session_counts(rounds)
+    expected.update(
+        {
+            Operation.CONFIGURATION: 1,
+            Operation.ASSEMBLY: 1,
+            Operation.HUMAN_DECISION: rounds,
+            Operation.POLICY_DECISION: rounds,
+            Operation.PROMPT: rounds,
+            Operation.HUMAN_WAIT: rounds,
+            Operation.INPUT_VALIDATION: rounds,
+        }
     )
-    report = MeasuredSession(
-        plan, timer, PlayerPair(Operation.HUMAN_DECISION, Operation.POLICY_DECISION)
-    ).run()
-    if not isinstance(report.outcome, CompletedSession) or report.diagnostics:
-        raise RuntimeError("application benchmark failed")
-    return timings
+    telemetry.require_counts(expected)
+    telemetry.require_minimums({Operation.OUTPUT: rounds + 1})
+    return telemetry.timings

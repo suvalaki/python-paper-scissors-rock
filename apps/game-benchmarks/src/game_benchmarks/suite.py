@@ -21,6 +21,7 @@ from game_benchmarks.scalar_rounds import scalar_samples
 from game_benchmarks.schemas import BenchmarkReport, VersionInfo
 from game_benchmarks.session_overhead import startup_samples
 from game_benchmarks.settings import BenchmarkSettings
+from game_benchmarks.validation import Workload, require_completed
 
 
 def run_suite(settings: BenchmarkSettings, root: Path) -> BenchmarkReport:
@@ -67,7 +68,7 @@ def run_suite(settings: BenchmarkSettings, root: Path) -> BenchmarkReport:
         history_memory=history_memory(settings.rounds, settings.choices, settings.seed),
         limitations=[
             "No numerical acceptance budgets requested; this report is a baseline, not a performance pass/fail claim.",
-            "Operation timings are nested and not additive; ROUND includes measured wrapper overhead.",
+            "Operation timings are nested and not additive; ROUND includes callback middleware and observer overhead.",
             "Quantiles use the most recent bounded sample window; totals/min/max cover the full measured run.",
             "Human waiting uses scripted input here; matrix-profile-play records real interactive waiting separately.",
             "tracemalloc reports Python allocations, not complete native process memory.",
@@ -83,9 +84,10 @@ def profile_workload(settings: BenchmarkSettings) -> str:
     profile = cProfile.Profile()
     profile.enable()
     try:
-        session.plan.run()
+        report = session.plan.run()
     finally:
         profile.disable()
+    require_completed(report, settings.rounds, Workload.PROFILE)
     output = io.StringIO()
     pstats.Stats(profile, stream=output).strip_dirs().sort_stats(
         "cumulative"
