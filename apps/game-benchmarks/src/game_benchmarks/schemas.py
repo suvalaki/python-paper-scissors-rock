@@ -1,53 +1,65 @@
 """Typed versioned benchmark reports and validated subprocess measurements."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from game_engine.measurement.samples import Operation
+
+NonnegativeInt = Annotated[int, Field(ge=0, strict=True)]
+PositiveInt = Annotated[int, Field(gt=0, strict=True)]
+FiniteScore = Annotated[float, Field(allow_inf_nan=False, strict=True)]
 
 
 class OperationReport(BaseModel):
     operation: Operation
-    count: int
-    retained_samples: int
-    total_wall_ns: int
-    total_cpu_ns: int
-    median_recent_ns: int
-    p99_recent_ns: int
-    min_ns: int
-    max_ns: int
+    count: NonnegativeInt
+    retained_samples: NonnegativeInt
+    total_wall_ns: NonnegativeInt
+    total_cpu_ns: NonnegativeInt
+    median_recent_ns: NonnegativeInt
+    p99_recent_ns: NonnegativeInt
+    min_ns: NonnegativeInt
+    max_ns: NonnegativeInt
 
 
 class SessionSample(BaseModel):
-    wall_ns: int
-    cpu_ns: int
-    completed_rounds: int
-    first_score: float
-    second_score: float
+    wall_ns: NonnegativeInt
+    cpu_ns: NonnegativeInt
+    completed_rounds: NonnegativeInt
+    first_score: FiniteScore
+    second_score: FiniteScore
 
 
 class StartupPhases(BaseModel):
-    imports_wall_ns: int
-    configuration_wall_ns: int
-    assembly_wall_ns: int
-    total_cpu_ns: int
+    model_config = ConfigDict(extra="forbid")
+    imports_wall_ns: NonnegativeInt
+    configuration_wall_ns: NonnegativeInt
+    assembly_wall_ns: NonnegativeInt
+    total_cpu_ns: NonnegativeInt
 
 
 class StartupSample(BaseModel):
-    process_wall_ns: int
+    process_wall_ns: NonnegativeInt
     phases: StartupPhases
 
 
 class MemoryPoint(BaseModel):
-    rounds: int
-    retained_python_bytes: int
-    peak_python_bytes: int
+    rounds: NonnegativeInt
+    retained_python_bytes: NonnegativeInt
+    peak_python_bytes: NonnegativeInt
 
 
 class VersionInfo(BaseModel):
     package: str
     version: str
+
+
+class ProfileArtifact(BaseModel):
+    """Immutable profile paired with the JSON, relative to its parent directory."""
+
+    path: str
+    sha256: str
 
 
 class BenchmarkReport(BaseModel):
@@ -57,14 +69,14 @@ class BenchmarkReport(BaseModel):
     python: str
     platform: str
     machine: str
-    logical_cpus: int | None
+    logical_cpus: PositiveInt | None
     versions: list[VersionInfo]
-    rounds: int
-    choices: int
-    repeats: int
-    seed: int
-    sample_limit: int
-    history_window: int
+    rounds: PositiveInt
+    choices: PositiveInt
+    repeats: PositiveInt
+    seed: NonnegativeInt
+    sample_limit: PositiveInt
+    history_window: NonnegativeInt
     warmup: str
     storage: str
     rendering: str
@@ -72,10 +84,11 @@ class BenchmarkReport(BaseModel):
     acceptance_budgets: None = None
     plain: list[SessionSample]
     measured: list[SessionSample]
-    instrumentation_wall_ratio: float
+    instrumentation_wall_ratio: Annotated[float, Field(ge=0, allow_inf_nan=False)]
     operations: list[OperationReport]
-    application_rounds: int
+    application_rounds: NonnegativeInt
     application_operations: list[OperationReport]
     startup: list[StartupSample]
     history_memory: list[MemoryPoint]
     limitations: list[str]
+    profile_artifact: ProfileArtifact | None = None

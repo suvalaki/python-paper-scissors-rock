@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 
+from game_engine.callbacks.errors import exception_text
 from game_engine.domain.errors import InvalidActionError
 from game_engine.domain.outcomes import Failure, FailureKind
 
@@ -22,9 +23,7 @@ def call_component[ResultT](
         return operation()
     except InvalidActionError as exc:
         raise ComponentError(
-            Failure(FailureKind.INVALID_ACTION, str(exc).strip() or type(exc).__name__)
+            Failure(FailureKind.INVALID_ACTION, exception_text(exc))
         ) from exc
     except Exception as exc:
-        raise ComponentError(
-            Failure(kind, str(exc).strip() or type(exc).__name__)
-        ) from exc
+        raise ComponentError(Failure(kind, exception_text(exc))) from exc

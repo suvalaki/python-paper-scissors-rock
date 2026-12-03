@@ -28,6 +28,8 @@ class FailureKind(Enum):
     RENDERING = auto()
     COMMUNICATION = auto()
     CLEANUP = auto()
+    CALLBACK = auto()
+    RUNTIME = auto()
 
 
 @dataclass(frozen=True, slots=True)

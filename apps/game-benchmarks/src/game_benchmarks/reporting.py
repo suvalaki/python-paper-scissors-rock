@@ -6,6 +6,11 @@ from hashlib import sha256
 from pathlib import Path
 from shutil import which
 
+from game_benchmarks.errors import (
+    BenchmarkDataError,
+    BenchmarkProcessError,
+    ProcessOperation,
+)
 from game_benchmarks.schemas import OperationReport
 from game_engine.measurement.aggregates import BoundedTimings
 
@@ -13,10 +18,28 @@ from game_engine.measurement.aggregates import BoundedTimings
 def git_revision(root: Path) -> str:
     executable = which("git")
     if executable is None:
-        raise RuntimeError("Git is required for benchmark revision metadata")
-    return subprocess.check_output(  # nosec B603
-        [executable, "rev-parse", "HEAD"], cwd=root, text=True
-    ).strip()
+        raise BenchmarkProcessError("Git is required for benchmark revision metadata")
+    try:
+        result = subprocess.check_output(  # nosec B603
+            [executable, "rev-parse", "HEAD"],
+            cwd=root,
+            stderr=subprocess.PIPE,
+            timeout=10,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise BenchmarkProcessError.timeout(ProcessOperation.GIT, exc) from exc
+    except subprocess.CalledProcessError as exc:
+        raise BenchmarkProcessError.failed(ProcessOperation.GIT, exc) from exc
+    except OSError as exc:
+        raise BenchmarkProcessError(
+            f"Git revision metadata could not start: {exc}"
+        ) from exc
+    try:
+        return result.decode("ascii").strip()
+    except UnicodeDecodeError as exc:
+        raise BenchmarkDataError(
+            "Git revision metadata returned invalid text encoding"
+        ) from exc
 
 
 def operation_reports(timings: BoundedTimings) -> list[OperationReport]:

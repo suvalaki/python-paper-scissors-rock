@@ -1,67 +1,83 @@
-"""Profile real terminal gameplay without mixing timing reports into game output."""
+"""Profile terminal gameplay through the application's callback lifecycle."""
 
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from pydantic import BaseModel, ValidationError
 from pydantic_settings import CliApp, SettingsError
 
+from game_benchmarks.application import configure_game
+from game_benchmarks.console_labels import ConsoleStageLabeler
+from game_benchmarks.errors import BenchmarkError
 from game_benchmarks.reporting import operation_reports
-from game_benchmarks.schemas import OperationReport
+from game_benchmarks.schemas import NonnegativeInt, OperationReport
 from game_benchmarks.settings import InteractiveSettings
-from game_cli.assembly import build_game
-from game_cli.commands.play import PlayCommand
-from game_cli.game import Gesture
-from game_cli.participants.timed_input import TimedInput
-from game_cli.rendering.timed_output import TimedOutput
+from game_benchmarks.telemetry import BenchmarkTelemetry, session_counts
+from game_benchmarks.validation import Workload, require_completed
+from game_cli.terminal import run_terminal, write_diagnostic
 from game_engine.domain.decisions import CancellationReason
-from game_engine.domain.outcomes import CancelledSession, FailedSession
-from game_engine.domain.players import PlayerPair
-from game_engine.measurement.aggregates import BoundedTimings
-from game_engine.measurement.clock import SystemClock
+from game_engine.domain.outcomes import (
+    CancelledSession,
+    CompletedSession,
+    FailedSession,
+)
 from game_engine.measurement.samples import Operation
-from game_engine.measurement.session import MeasuredSession
-from game_engine.measurement.timing import OperationTimer
-from random_policy.settings import RandomPolicySettings
 
 
 class InteractiveReport(BaseModel):
-    completed_rounds: int
+    completed_rounds: NonnegativeInt
     operations: list[OperationReport]
 
 
-def _run(args: list[str] | None) -> int:
-    settings = CliApp.run(InteractiveSettings, cli_args=args)
-    timings = BoundedTimings()
-    timer = OperationTimer(SystemClock(), timings)
-    play = timer.measure(
-        Operation.CONFIGURATION,
-        lambda: PlayCommand(
-            rounds=settings.rounds,
-            seed=settings.seed,
-            opponent=RandomPolicySettings[Gesture](seed=settings.seed),
+def _write_report(output: Path, report: InteractiveReport) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent, ignore_cleanup_errors=True) as directory:
+        staged = Path(directory) / "profile.json"
+        staged.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
+        staged.replace(output)
+
+
+def _profile(settings: InteractiveSettings) -> int:
+    telemetry = BenchmarkTelemetry(1024, ConsoleStageLabeler())
+    application, command = configure_game(telemetry, settings.rounds, settings.seed)
+    result = application.play(command, sys.stdin, sys.stdout)
+    telemetry.require_healthy()
+    if (
+        isinstance(result.outcome, FailedSession)
+        or result.diagnostics
+        or result.callback_diagnostics.total_failures
+    ):
+        raise BenchmarkError("profile session did not finish cleanly")
+    if isinstance(result.outcome, CompletedSession):
+        require_completed(result, settings.rounds, Workload.INTERACTIVE)
+    rounds = result.outcome.progress.completed_rounds
+    attempts = rounds + int(isinstance(result.outcome, CancelledSession))
+    expected = session_counts(rounds)
+    expected.update(
+        {
+            Operation.CONFIGURATION: 1,
+            Operation.ASSEMBLY: 1,
+            Operation.HUMAN_DECISION: attempts,
+            Operation.POLICY_DECISION: rounds,
+        }
+    )
+    telemetry.require_counts(expected)
+    telemetry.require_minimums(
+        {
+            Operation.PROMPT: attempts,
+            Operation.HUMAN_WAIT: attempts,
+            Operation.INPUT_VALIDATION: rounds,
+            Operation.OUTPUT: rounds + 1,
+        }
+    )
+    _write_report(
+        settings.output,
+        InteractiveReport(
+            completed_rounds=rounds,
+            operations=operation_reports(telemetry.timings),
         ),
     )
-    plan = timer.measure(
-        Operation.ASSEMBLY,
-        lambda: build_game(
-            play,
-            TimedInput(sys.stdin, timer),
-            TimedOutput(sys.stdout, timer),
-        ),
-    )
-    result = MeasuredSession(
-        plan, timer, PlayerPair(Operation.HUMAN_DECISION, Operation.POLICY_DECISION)
-    ).run()
-    report = InteractiveReport(
-        completed_rounds=result.outcome.progress.completed_rounds,
-        operations=operation_reports(timings),
-    )
-    settings.output.parent.mkdir(parents=True, exist_ok=True)
-    settings.output.write_text(
-        report.model_dump_json(indent=2) + "\n", encoding="utf-8"
-    )
-    if isinstance(result.outcome, FailedSession) or result.diagnostics:
-        return 1
     if (
         isinstance(result.outcome, CancelledSession)
         and result.outcome.reason is CancellationReason.INTERRUPTED
@@ -70,14 +86,20 @@ def _run(args: list[str] | None) -> int:
     return 0
 
 
-def main(args: list[str] | None = None) -> int:
+def _run(args: list[str] | None) -> int:
     try:
-        return _run(args)
+        settings = CliApp.run(
+            InteractiveSettings, cli_args=args, cli_exit_on_error=False
+        )
     except (SettingsError, ValidationError) as exc:
-        print(f"Configuration error: {exc}", file=sys.stderr)
+        write_diagnostic(f"Configuration error: {exc}")
         return 2
-    except (OSError, RuntimeError) as exc:
-        print(f"Profile error: {exc}", file=sys.stderr)
+    try:
+        return _profile(settings)
+    except (OSError, RuntimeError, SettingsError, ValidationError) as exc:
+        write_diagnostic(f"Profile error: {exc}")
         return 1
-    except KeyboardInterrupt:
-        return 130
+
+
+def main(args: list[str] | None = None) -> int:
+    return run_terminal(lambda: _run(args))

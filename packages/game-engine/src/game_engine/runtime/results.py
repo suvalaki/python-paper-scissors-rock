@@ -1,7 +1,8 @@
 """Operational diagnostics stay separate from the original session outcome."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
+from game_engine.callbacks.diagnostics import CallbackDiagnostics
 from game_engine.domain.outcomes import Failure, SessionOutcome
 from game_engine.domain.transitions import Transition
 
@@ -17,3 +18,6 @@ class RunReport[RecordT]:
 
     outcome: SessionOutcome[RecordT]
     diagnostics: tuple[Failure, ...] = ()
+    callback_diagnostics: CallbackDiagnostics = field(
+        default_factory=CallbackDiagnostics
+    )

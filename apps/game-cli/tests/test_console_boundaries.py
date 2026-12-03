@@ -15,7 +15,6 @@ from game_cli.game import STANDARD_GAME, Gesture
 from game_cli.participants.human_console import HumanConsoleParticipant
 from game_cli.rendering.plain import PlainRenderer
 from game_cli.settings import GameSettings
-from game_engine.domain.decisions import CancellationReason, CancelledDecision
 from game_engine.domain.identities import PlayerId, SessionContext, SessionId
 from game_engine.domain.outcomes import FailedSession
 from game_engine.environments.matrix import MatrixEnvironment
@@ -35,13 +34,12 @@ class FailingOutput:
         pass
 
 
-def test_keyboard_interrupt_is_cancellation() -> None:
+def test_keyboard_interrupt_propagates_to_process_boundary() -> None:
     environment = MatrixEnvironment(ZeroSumMatrixRules(STANDARD_GAME))
     environment.reset(SessionContext(SessionId(UUID(int=1))))
     human = HumanConsoleParticipant(InterruptingInput(), PlainRenderer(io.StringIO()))
-    decision = human.choose(environment.observe(PlayerId.FIRST))
-    assert isinstance(decision, CancelledDecision)
-    assert decision.reason is CancellationReason.INTERRUPTED
+    with pytest.raises(KeyboardInterrupt):
+        human.choose(environment.observe(PlayerId.FIRST))
     assert environment.state.completed_rounds == 0
 
 

@@ -120,11 +120,18 @@ uv run --locked matrix-profile-play --rounds 3 --output benchmarks/reports/inter
 
 The [benchmark guide](benchmarks/README.md) describes reproducible workloads,
 metadata, profiles, memory accounting, and timing limitations. The optional
-benchmark application uses the same session assembly and typed timing decorators;
+benchmark application uses the same session assembly and typed lifecycle callbacks;
 it does not add dependencies to the game application or engine. Human waiting,
 policy execution, transitions, history, feedback, presentation, and output have
 separate operation identities. Samples stay bounded per operation. Baseline reports
 have no numerical acceptance budgets, and correctness tests do not assert speed.
+
+The engine exposes callback and operation-middleware contracts for lifecycle
+logging and instrumentation. The console application extends the event stages
+for configuration, assembly, and terminal operations. Optional observer errors
+are bounded diagnostics; required game-operation failures retain committed
+progress. Cleanup still runs under process-control exceptions. Benchmarks reject
+faulted or incomplete telemetry. See the [callback design](architecture.md#34-runtime-callbacks-and-middleware).
 
 Phase 1 implementation is complete in the stacked review branches. The
 [optimization decision](benchmarks/optimization.md) retains the scalar baseline
