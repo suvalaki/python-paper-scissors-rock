@@ -96,6 +96,7 @@ match loop.
 | Human participant | Terminal text conversion, input retries, and cancellation | Participant contract and injected terminal interfaces |
 | AI participant | Obtaining decisions from a policy | Participant and policy contracts |
 | Policy | Action selection, encoding, private context, and policy-owned online updates | Declared observation/action capabilities and optional feedback contract |
+| Policy settings and builder | Validated policy parameters, catalogue compatibility, and construction of policy-owned components | Generic builder contract; optional configuration framework |
 | History store | Ordered appends and read-only retrieval | Typed record contract |
 | Renderer | Presentation of prompts, progress, and results | Presentation contract and public records |
 | Remote-policy adapter | Mapping policy operations to a typed remote client | Policy, feedback, and communication contracts |
@@ -361,6 +362,14 @@ round budget, a random or fixed opponent configuration, the required fixed choic
 and an optional reproducibility seed. The initial catalogue is a supplied game
 specification; custom specification loading can extend that boundary later.
 
+The canonical `PlayCommand` has one `opponent` field: a supported policy-settings
+instance. `PlayArguments` is the terminal adapter for the named `random` / `fixed`
+subcommands and creates that command without constructing a policy. Each policy
+package owns its generic settings model and builder. Shared builder contracts
+live in the engine and preserve the catalogue/action relationship. Policy-specific
+seeds override the session fallback; the CLI supplies match settings and consumes
+the selected model's factory capability.
+
 Random and fixed configurations have distinct named types and factories. Closed
 identities can be selected through enums or literals; behaviour is provided by
 the assembled strategy object. Independent random streams prevent unintentionally
@@ -380,6 +389,13 @@ The first policy libraries implement random selection and fixed selection. They
 use direct typed calls. A fixed policy validates catalogue compatibility during
 assembly. A random policy consumes the declared choices and an injected random
 generator rather than assuming a particular catalogue size.
+
+Inference and builder modules require only the engine and standard library.
+Validated configuration is an optional `settings` extra in each policy package.
+Those models use Pydantic Settings with policy-specific environment prefixes and
+delegate construction to their own builders. The CLI specializes their action
+parameters for its supplied game, while other applications can use other action
+types without importing terminal code.
 
 A policy's decision interface remains independent of its model framework. An
 adaptive policy separately receives permitted feedback. It owns its update
@@ -618,7 +634,8 @@ belong to the process manager and remote adapter.
 The core engine uses standard-library types: immutable dataclasses, tuples,
 enums, lists or deques with clear ownership, and injected random generators.
 NumPy and PyTorch are excluded from its mandatory dependencies and imports.
-Pydantic Settings belongs to application configuration; optional wire validation
+Pydantic Settings belongs to optional policy configuration and application
+composition; optional wire validation
 does not force framework imports through the core public API.
 
 Represent the scalar reward matrix as a validated immutable tuple of rows. A
@@ -771,10 +788,12 @@ workspace/
 |   |-- random-policy/
 |   |   `-- src/random_policy/
 |   |       |-- policy.py
+|   |       |-- builder.py
 |   |       `-- settings.py
 |   |-- fixed-policy/
 |   |   `-- src/fixed_policy/
 |   |       |-- policy.py
+|   |       |-- builder.py
 |   |       `-- settings.py
 |   `-- next-move-policy/
 |       `-- src/next_move_policy/

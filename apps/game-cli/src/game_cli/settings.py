@@ -1,19 +1,32 @@
 """The root settings compose a play command and named opponent commands."""
 
-from pydantic import BaseModel, Field
-from pydantic_settings import BaseSettings, CliSubCommand, SettingsConfigDict
+from pydantic_settings import (
+    BaseSettings,
+    CliSubCommand,
+    SettingsConfigDict,
+    SettingsError,
+)
 
-from game_cli.opponents.fixed import FixedOpponentSettings
-from game_cli.opponents.random import RandomOpponentSettings
+from fixed_policy.settings import FixedPolicySettings
+from game_cli.commands.base import MatchSettings
+from game_cli.commands.play import PlayCommand
+from game_cli.game import Gesture
+from random_policy.settings import RandomPolicySettings
 
 
-class PlayCommand(BaseModel):
-    """Play a bounded match against one selected opponent."""
+class PlayArguments(MatchSettings):
+    """Adapt the existing named CLI subcommands into a single play request."""
 
-    rounds: int = Field(default=3, gt=0, description="Number of rounds to play")
-    seed: int | None = Field(default=None, ge=0, description="Optional random seed")
-    random: CliSubCommand[RandomOpponentSettings]
-    fixed: CliSubCommand[FixedOpponentSettings]
+    random: CliSubCommand[RandomPolicySettings[Gesture]]
+    fixed: CliSubCommand[FixedPolicySettings[Gesture]]
+
+    def to_command(self) -> PlayCommand:
+        if self.random is not None and self.fixed is not None:
+            raise SettingsError("select exactly one opponent")
+        opponent = self.random if self.random is not None else self.fixed
+        if opponent is None:
+            raise SettingsError("select a random or fixed opponent")
+        return PlayCommand(rounds=self.rounds, seed=self.seed, opponent=opponent)
 
 
 class GameSettings(BaseSettings):
@@ -26,4 +39,4 @@ class GameSettings(BaseSettings):
         cli_prog_name="matrix-game",
     )
 
-    play: CliSubCommand[PlayCommand]
+    play: CliSubCommand[PlayArguments]

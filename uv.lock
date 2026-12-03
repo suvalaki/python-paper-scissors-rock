@@ -316,8 +316,17 @@ dependencies = [
     { name = "game-engine" },
 ]
 
+[package.optional-dependencies]
+settings = [
+    { name = "pydantic-settings" },
+]
+
 [package.metadata]
-requires-dist = [{ name = "game-engine", editable = "packages/game-engine" }]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
 
 [[package]]
 name = "game-benchmarks"
@@ -327,6 +336,7 @@ dependencies = [
     { name = "game-cli" },
     { name = "game-engine" },
     { name = "pydantic-settings" },
+    { name = "random-policy", extra = ["settings"] },
 ]
 
 [package.metadata]
@@ -334,6 +344,7 @@ requires-dist = [
     { name = "game-cli", editable = "apps/game-cli" },
     { name = "game-engine", editable = "packages/game-engine" },
     { name = "pydantic-settings", specifier = ">=2.12,<3" },
+    { name = "random-policy", extras = ["settings"], editable = "packages/random-policy" },
 ]
 
 [[package]]
@@ -341,18 +352,18 @@ name = "game-cli"
 version = "0.1.0"
 source = { editable = "apps/game-cli" }
 dependencies = [
-    { name = "fixed-policy" },
+    { name = "fixed-policy", extra = ["settings"] },
     { name = "game-engine" },
     { name = "pydantic-settings" },
-    { name = "random-policy" },
+    { name = "random-policy", extra = ["settings"] },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "fixed-policy", editable = "packages/fixed-policy" },
+    { name = "fixed-policy", extras = ["settings"], editable = "packages/fixed-policy" },
     { name = "game-engine", editable = "packages/game-engine" },
     { name = "pydantic-settings", specifier = ">=2.12,<3" },
-    { name = "random-policy", editable = "packages/random-policy" },
+    { name = "random-policy", extras = ["settings"], editable = "packages/random-policy" },
 ]
 
 [[package]]
@@ -727,8 +738,17 @@ dependencies = [
     { name = "game-engine" },
 ]
 
+[package.optional-dependencies]
+settings = [
+    { name = "pydantic-settings" },
+]
+
 [package.metadata]
-requires-dist = [{ name = "game-engine", editable = "packages/game-engine" }]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
 
 [[package]]
 name = "requests"

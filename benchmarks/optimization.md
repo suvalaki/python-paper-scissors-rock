@@ -44,10 +44,14 @@ play uses the direct assembly. Full-run aggregates and bounded sample windows
 provide attribution without accumulating an unbounded measurement log.
 
 No production Python source, dependency, or workload changed for this decision.
-The source fingerprint remains
+At that decision the source fingerprint was
 `495d90ac610eae7eff0bf141417045ac8b89ab5a0ef281e5c092fdb105235615`.
 Consequently, there is no distinct optimized implementation requiring an additional
 performance comparison. The existing direct/measured record and transcript tests,
 full quality gate, retained reports, and unchanged fingerprint are the validation
-evidence. Revisit this decision when a concrete latency, throughput, retention,
+evidence for that revision. A subsequent ownership refactor moved policy settings
+and builders into policy packages and introduced a single opponent setting on the
+play command. These retained reports are historical evidence for their recorded
+fingerprint; rerun the workload before making current-source performance claims.
+Revisit this decision when a concrete latency, throughput, retention,
 startup, or inference workload supplies an unmet target.

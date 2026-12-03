@@ -2,11 +2,11 @@
 
 from uuid import uuid4
 
-from game_cli.contracts.base import OpponentConfiguration, TextInput, TextOutput
+from game_cli.commands.play import PlayCommand
+from game_cli.contracts.base import TextInput, TextOutput
 from game_cli.game import STANDARD_GAME, Gesture, Observation, Record
 from game_cli.participants.human_console import HumanConsoleParticipant
 from game_cli.rendering.plain import PlainRenderer
-from game_cli.settings import PlayCommand
 from game_engine.domain.identities import SessionContext, SessionId
 from game_engine.domain.players import PlayerPair
 from game_engine.domain.state import MatrixState
@@ -20,7 +20,6 @@ from game_engine.runtime.session import SessionPlan
 
 def build_game(
     settings: PlayCommand,
-    opponent: OpponentConfiguration[Gesture],
     source: TextInput,
     output: TextOutput,
 ) -> SessionPlan[MatrixState[Gesture], Observation, Gesture]:
@@ -28,7 +27,7 @@ def build_game(
     environment = MatrixEnvironment(ZeroSumMatrixRules(STANDARD_GAME))
     human = HumanConsoleParticipant(source, renderer)
     ai = AiParticipant[Observation, Gesture](
-        opponent.build(STANDARD_GAME.catalogue, settings.seed)
+        settings.opponent.build(STANDARD_GAME.catalogue, settings.seed)
     )
     return SessionPlan[MatrixState[Gesture], Observation, Gesture](
         SessionContext(SessionId(uuid4()), settings.seed),
@@ -43,8 +42,7 @@ def build_game(
 
 def play_game(
     settings: PlayCommand,
-    opponent: OpponentConfiguration[Gesture],
     source: TextInput,
     output: TextOutput,
 ) -> RunReport[Record]:
-    return build_game(settings, opponent, source, output).run()
+    return build_game(settings, source, output).run()
