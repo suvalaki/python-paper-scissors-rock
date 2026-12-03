@@ -8,7 +8,7 @@ from game_benchmarks.validation import Workload, require_completed
 from game_cli.application import GameApplication
 from game_cli.callbacks.events import ConsoleStage
 from game_cli.commands.play import PlayCommand
-from game_engine.callbacks.events import RuntimeStage
+from game_engine.contracts.middleware.models import RuntimeStage
 from game_engine.measurement.aggregates import BoundedTimings
 from game_engine.measurement.samples import Operation
 

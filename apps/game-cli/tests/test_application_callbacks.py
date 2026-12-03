@@ -14,10 +14,10 @@ from game_engine.callbacks.events import (
     OperationFinished,
     OperationStarted,
     RoundCommitted,
-    RuntimeStage,
     SessionEnded,
 )
 from game_engine.contracts.callbacks.base import Callback
+from game_engine.contracts.middleware.models import RuntimeStage
 
 
 class EventCollector(Callback[GameCallbackEvent]):

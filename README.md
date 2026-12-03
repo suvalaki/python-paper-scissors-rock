@@ -138,8 +138,10 @@ callback diagnostics, including human waiting. Diagnostic JSON is separate from
 native benchmark JSON and cannot be compared with pyperf. Samples stay bounded
 per operation; correctness tests do not assert speed.
 
-The engine exposes callback and operation-middleware contracts for lifecycle
-logging and instrumentation. The console application extends the event stages
+The engine separates callback delivery (`callbacks`) from operation execution
+(`middleware`), with shared execution models under `contracts.middleware`.
+`CallbackMiddleware` connects operation execution to lifecycle logging and
+instrumentation. The console application extends the event stages
 for configuration, assembly, and terminal operations. Optional observer errors
 are bounded diagnostics; required game-operation failures retain committed
 progress. Cleanup still runs under process-control exceptions. Benchmarks reject

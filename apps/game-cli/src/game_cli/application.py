@@ -10,16 +10,16 @@ from game_cli.construction import construct_game
 from game_cli.contracts.base import TextInput, TextOutput
 from game_cli.game import Gesture, Observation, Record
 from game_cli.settings import GameSettings, PlayArguments
-from game_engine.callbacks.events import ApplicationScope
-from game_engine.callbacks.middleware import CallbackMiddleware
-from game_engine.callbacks.null_middleware import NoopMiddleware
 from game_engine.contracts.callbacks.base import Callbacks
+from game_engine.contracts.middleware.models import ApplicationScope
 from game_engine.domain.state import MatrixState
+from game_engine.middleware.callbacks import CallbackMiddleware
+from game_engine.middleware.noop import NoopMiddleware
 from game_engine.runtime.results import RunReport
 from game_engine.runtime.session import SessionPlan
 
 if TYPE_CHECKING:
-    from game_engine.contracts.callbacks.middleware import OperationMiddleware
+    from game_engine.contracts.middleware.base import OperationMiddleware
 
 
 class GameApplication:

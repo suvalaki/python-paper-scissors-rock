@@ -5,13 +5,16 @@ from enum import Enum
 
 from game_engine.callbacks.diagnostics import CallbackDiagnostics
 from game_engine.callbacks.dispatcher import CallbackDispatcher
-from game_engine.callbacks.events import ApplicationScope, OperationEvent
-from game_engine.callbacks.middleware import CallbackMiddleware
+from game_engine.callbacks.events import (
+    OperationEvent,
+)
 from game_engine.contracts.measurement.base import Clock, MeasurementSink
+from game_engine.contracts.middleware.models import ApplicationScope
 from game_engine.measurement.base import StageLabeler
 from game_engine.measurement.callback import TimingCallback
 from game_engine.measurement.operation_labeler import OperationLabeler
 from game_engine.measurement.samples import Operation, Timing
+from game_engine.middleware.callbacks import CallbackMiddleware
 
 
 class OperationTimer:

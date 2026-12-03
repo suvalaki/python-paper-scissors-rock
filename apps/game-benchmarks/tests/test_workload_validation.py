@@ -25,7 +25,7 @@ from game_cli.application import GameApplication
 from game_cli.callbacks.events import ConsoleStage
 from game_cli.commands.play import PlayCommand
 from game_engine.callbacks.diagnostics import CallbackDiagnostics
-from game_engine.callbacks.events import RuntimeStage
+from game_engine.contracts.middleware.models import RuntimeStage
 from game_engine.domain.outcomes import Failure, FailureKind
 from game_engine.runtime.results import RunReport
 from game_engine.runtime.session import SessionPlan

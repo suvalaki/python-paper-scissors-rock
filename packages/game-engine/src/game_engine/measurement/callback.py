@@ -5,8 +5,6 @@ from enum import Enum
 from typing import override
 
 from game_engine.callbacks.events import (
-    Completion,
-    Invocation,
     OperationEvent,
     OperationFailed,
     OperationFinished,
@@ -15,6 +13,10 @@ from game_engine.callbacks.events import (
 )
 from game_engine.contracts.callbacks.base import Callback
 from game_engine.contracts.measurement.base import Clock, MeasurementSink
+from game_engine.contracts.middleware.models import (
+    Completion,
+    Invocation,
+)
 from game_engine.domain.validation import require_count
 from game_engine.measurement.base import StageLabeler
 from game_engine.measurement.samples import Operation, Tick, Timing

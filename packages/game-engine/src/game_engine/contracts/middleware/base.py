@@ -1,41 +1,38 @@
-"""No-observation assembly still honours trusted commit hooks."""
+"""Operation bracketing preserves the result type and explicit commit boundary."""
 
+from abc import abstractmethod
 from collections.abc import Callable
 from enum import Enum
-from typing import override
+from typing import Protocol
 
-from game_engine.callbacks.events import OperationScope
-from game_engine.contracts.callbacks.middleware import (
-    OperationMiddleware,
-    ResultClassifier,
-)
+from game_engine.contracts.middleware.models import Completion, OperationScope
 
 
-class NoopMiddleware[StageT: Enum](OperationMiddleware[StageT]):
-    @override
+class ResultClassifier[ResultT](Protocol):
+    @abstractmethod
+    def classify(self, result: ResultT, /) -> Completion: ...
+
+
+class OperationMiddleware[StageT: Enum](Protocol):
+    @abstractmethod
     def call[ResultT](
         self,
         stage: StageT,
         scope: OperationScope,
         operation: Callable[[], ResultT],
         classifier: ResultClassifier[ResultT] | None = None,
-    ) -> ResultT:
-        return operation()
+    ) -> ResultT: ...
 
-    @override
+    @abstractmethod
     def commit[ResultT](
         self,
         stage: StageT,
         scope: OperationScope,
         operation: Callable[[], ResultT],
         committed: Callable[[ResultT], None],
-    ) -> ResultT:
-        result = operation()
-        committed(result)
-        return result
+    ) -> ResultT: ...
 
-    @override
+    @abstractmethod
     def teardown[ResultT](
         self, stage: StageT, scope: OperationScope, operation: Callable[[], ResultT]
-    ) -> ResultT:
-        return operation()
+    ) -> ResultT: ...

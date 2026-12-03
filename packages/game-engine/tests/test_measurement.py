@@ -9,10 +9,10 @@ from game_engine.callbacks.events import (
     OperationEvent,
     OperationStarted,
     RuntimeNotification,
-    RuntimeStage,
 )
 from game_engine.contracts.callbacks.base import Callback
 from game_engine.contracts.measurement.base import Clock
+from game_engine.contracts.middleware.models import RuntimeStage
 from game_engine.contracts.participants.base import Participant
 from game_engine.domain.choices import ChoiceId
 from game_engine.domain.decisions import (

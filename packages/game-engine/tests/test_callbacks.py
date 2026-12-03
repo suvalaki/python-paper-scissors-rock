@@ -14,12 +14,12 @@ from game_engine.callbacks.events import (
     OperationStarted,
     RoundCommitted,
     RuntimeCallbackEvent,
-    RuntimeStage,
     SessionEnded,
 )
 from game_engine.callbacks.logging import LoggingCallback
 from game_engine.contracts.callbacks.base import Callback
 from game_engine.contracts.lifecycle.base import SessionResource
+from game_engine.contracts.middleware.models import RuntimeStage
 from game_engine.contracts.participants.base import Participant
 from game_engine.domain.choices import ChoiceId
 from game_engine.domain.decisions import SelectedAction

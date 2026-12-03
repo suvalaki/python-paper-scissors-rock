@@ -43,7 +43,8 @@ flowchart TB
         end
         subgraph Engine["Game engine library"]
             Runner["Match runtime"]
-            Callbacks["Typed callbacks and operation middleware"]
+            Middleware["Operation middleware"]
+            Callbacks["Typed callback delivery"]
             Observers["Logging and timing observers"]
             Environment["Environment and public state"]
             Rules["Matrix reward rules"]
@@ -72,9 +73,11 @@ flowchart TB
     Runner --> Environment
     Environment --> Rules
     Runner --> History
+    Runner --> Middleware
     Runner --> Callbacks
-    Assembly --> Callbacks
-    Terminal --> Callbacks
+    Assembly --> Middleware
+    Terminal --> Middleware
+    Middleware --> Callbacks
     Callbacks --> Observers
     Runner <-->|"Decisions and permitted feedback"| PolicyAPI
     PolicyAPI --> Builtins
@@ -305,6 +308,15 @@ fixed tuple of observers in registration order. `OperationMiddleware[StageT]`
 preserves each operation's result type through `call`, `commit`, and `teardown`.
 `CallbackMiddleware` implements that port; `NoopMiddleware` provides the plain
 execution path. The domain environment has no instrumentation dependency.
+
+The engine separates these responsibilities into sibling namespaces.
+`contracts.middleware.base` defines `OperationMiddleware` and `ResultClassifier`;
+`contracts.middleware.models` owns operation stages, scopes, invocation identity,
+and completion. Those modules and `middleware.noop` import independently of
+callback delivery and the game runtime. `callbacks` owns event envelopes,
+dispatch, observer diagnostics, and logging. `middleware.callbacks` supplies the
+concrete bridge from operation execution to callback publishing. Applications and
+measurement code import shared operation types from the middleware contract.
 
 Engine stages cover session execution, history creation and reads, reset, each
 player decision, transition, history append, each feedback delivery, rendering,
@@ -892,7 +904,8 @@ workspace/
 |   |   |   |   |-- lifecycle/base.py
 |   |   |   |   |-- measurement/base.py
 |   |   |   |   |-- callbacks/base.py
-|   |   |   |   |-- callbacks/middleware.py
+|   |   |   |   |-- middleware/base.py
+|   |   |   |   |-- middleware/models.py
 |   |   |   |   `-- communication/
 |   |   |   |       |-- clients/base.py
 |   |   |   |       |-- codecs/base.py
@@ -929,9 +942,10 @@ workspace/
 |   |   |   |   |-- errors.py
 |   |   |   |   |-- events.py
 |   |   |   |   |-- logging.py
-|   |   |   |   |-- middleware.py
-|   |   |   |   |-- null.py
-|   |   |   |   `-- null_middleware.py
+|   |   |   |   `-- null.py
+|   |   |   |-- middleware/
+|   |   |   |   |-- callbacks.py
+|   |   |   |   `-- noop.py
 |   |   |   |-- participants/ai.py
 |   |   |   |-- history/memory.py
 |   |   |   |-- rendering/null.py

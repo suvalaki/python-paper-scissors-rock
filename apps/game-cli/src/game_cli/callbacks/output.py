@@ -4,8 +4,8 @@ from typing import override
 
 from game_cli.callbacks.events import ConsoleStage
 from game_cli.contracts.base import TextOutput
-from game_engine.callbacks.events import SessionScope
-from game_engine.contracts.callbacks.middleware import OperationMiddleware
+from game_engine.contracts.middleware.base import OperationMiddleware
+from game_engine.contracts.middleware.models import SessionScope
 
 
 class ObservedOutput(TextOutput):

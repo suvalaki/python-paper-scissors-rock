@@ -114,8 +114,8 @@ def test_application_rejects_unfinished_callback_span(
         OperationEvent,
         OperationFinished,
         RuntimeNotification,
-        RuntimeStage,
     )
+    from game_engine.contracts.middleware.models import RuntimeStage
     from game_engine.measurement.callback import TimingCallback
 
     original = TimingCallback[RuntimeStage | ConsoleStage].on_event

@@ -4,13 +4,15 @@ from collections.abc import Callable
 
 from game_engine.callbacks.events import (
     RuntimeCallbackEvent,
+)
+from game_engine.contracts.callbacks.base import Callbacks
+from game_engine.contracts.feedback.base import FeedbackReceiver
+from game_engine.contracts.lifecycle.base import SessionResource
+from game_engine.contracts.middleware.base import OperationMiddleware
+from game_engine.contracts.middleware.models import (
     RuntimeStage,
     SessionScope,
 )
-from game_engine.contracts.callbacks.base import Callbacks
-from game_engine.contracts.callbacks.middleware import OperationMiddleware
-from game_engine.contracts.feedback.base import FeedbackReceiver
-from game_engine.contracts.lifecycle.base import SessionResource
 from game_engine.contracts.rendering.base import Renderer
 from game_engine.domain.feedback import (
     PolicyFeedback,

@@ -1,4 +1,4 @@
-"""Publish lifecycle callbacks without letting observers replace an operation result."""
+"""Bridge operation execution to callback delivery without replacing results."""
 
 from collections.abc import Callable
 from enum import Enum
@@ -7,18 +7,20 @@ from uuid import uuid4
 
 from game_engine.callbacks.errors import exception_text
 from game_engine.callbacks.events import (
-    Completion,
-    Invocation,
     OperationEvent,
     OperationFailed,
     OperationFinished,
-    OperationScope,
     OperationStarted,
 )
 from game_engine.contracts.callbacks.base import Callbacks
-from game_engine.contracts.callbacks.middleware import (
+from game_engine.contracts.middleware.base import (
     OperationMiddleware,
     ResultClassifier,
+)
+from game_engine.contracts.middleware.models import (
+    Completion,
+    Invocation,
+    OperationScope,
 )
 
 
