@@ -1,0 +1,442 @@
+{
+  "schema_version": 1,
+  "git_revision": "3b02c38ddbf44c0f44d4c8b03ee6f1e71e0e1af0",
+  "source_sha256": "495d90ac610eae7eff0bf141417045ac8b89ab5a0ef281e5c092fdb105235615",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64",
+  "logical_cpus": 24,
+  "versions": [
+    {
+      "package": "game-engine",
+      "version": "0.1.0"
+    },
+    {
+      "package": "game-cli",
+      "version": "0.1.0"
+    },
+    {
+      "package": "game-benchmarks",
+      "version": "0.1.0"
+    },
+    {
+      "package": "pydantic-settings",
+      "version": "2.16.3"
+    },
+    {
+      "package": "pytest",
+      "version": "9.2.0"
+    },
+    {
+      "package": "coverage",
+      "version": "7.18.0"
+    }
+  ],
+  "rounds": 10000,
+  "choices": 9,
+  "repeats": 5,
+  "seed": 42,
+  "sample_limit": 1024,
+  "history_window": 32,
+  "warmup": "One excluded run per assembly, min(1000, rounds); startup uses fresh interpreters without warmup.",
+  "storage": "Fresh full-session InMemoryHistory; immutable records, bounded tail queries after measured sessions.",
+  "rendering": "NullRenderer for headless samples; PlainRenderer with discarded output for application samples.",
+  "matrix": "Skew-symmetric index difference; application uses standard three-choice game.",
+  "acceptance_budgets": null,
+  "plain": [
+    {
+      "wall_ns": 262648900,
+      "cpu_ns": 265625000,
+      "completed_rounds": 10000,
+      "first_score": -1.0,
+      "second_score": 1.0
+    },
+    {
+      "wall_ns": 250300600,
+      "cpu_ns": 250000000,
+      "completed_rounds": 10000,
+      "first_score": -1.0,
+      "second_score": 1.0
+    },
+    {
+      "wall_ns": 300778300,
+      "cpu_ns": 296875000,
+      "completed_rounds": 10000,
+      "first_score": -1.0,
+      "second_score": 1.0
+    },
+    {
+      "wall_ns": 318521100,
+      "cpu_ns": 312500000,
+      "completed_rounds": 10000,
+      "first_score": -1.0,
+      "second_score": 1.0
+    },
+    {
+      "wall_ns": 302383300,
+      "cpu_ns": 296875000,
+      "completed_rounds": 10000,
+      "first_score": -1.0,
+      "second_score": 1.0
+    }
+  ],
+  "measured": [
+    {
+      "wall_ns": 487250400,
+      "cpu_ns": 484375000,
+      "completed_rounds": 10000,
+      "first_score": -1.0,
+      "second_score": 1.0
+    },
+    {
+      "wall_ns": 660782100,
+      "cpu_ns": 640625000,
+      "completed_rounds": 10000,
+      "first_score": -1.0,
+      "second_score": 1.0
+    },
+    {
+      "wall_ns": 544574900,
+      "cpu_ns": 531250000,
+      "completed_rounds": 10000,
+      "first_score": -1.0,
+      "second_score": 1.0
+    },
+    {
+      "wall_ns": 781265400,
+      "cpu_ns": 781250000,
+      "completed_rounds": 10000,
+      "first_score": -1.0,
+      "second_score": 1.0
+    },
+    {
+      "wall_ns": 517984400,
+      "cpu_ns": 515625000,
+      "completed_rounds": 10000,
+      "first_score": -1.0,
+      "second_score": 1.0
+    }
+  ],
+  "instrumentation_wall_ratio": 1.8105524899901355,
+  "operations": [
+    {
+      "operation": "history_read",
+      "count": 5005,
+      "retained_samples": 1024,
+      "total_wall_ns": 6925000,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 1300,
+      "p99_recent_ns": 2000,
+      "min_ns": 1100,
+      "max_ns": 24300
+    },
+    {
+      "operation": "reset",
+      "count": 5,
+      "retained_samples": 5,
+      "total_wall_ns": 34700,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 6800,
+      "p99_recent_ns": 8600,
+      "min_ns": 6100,
+      "max_ns": 8600
+    },
+    {
+      "operation": "feedback",
+      "count": 100020,
+      "retained_samples": 1024,
+      "total_wall_ns": 116671700,
+      "total_cpu_ns": 156250000,
+      "median_recent_ns": 1100,
+      "p99_recent_ns": 1600,
+      "min_ns": 900,
+      "max_ns": 382300
+    },
+    {
+      "operation": "policy_decision",
+      "count": 100000,
+      "retained_samples": 1024,
+      "total_wall_ns": 166358000,
+      "total_cpu_ns": 140625000,
+      "median_recent_ns": 1500,
+      "p99_recent_ns": 2800,
+      "min_ns": 1300,
+      "max_ns": 1464900
+    },
+    {
+      "operation": "transition",
+      "count": 50000,
+      "retained_samples": 1024,
+      "total_wall_ns": 1083235000,
+      "total_cpu_ns": 1015625000,
+      "median_recent_ns": 11600,
+      "p99_recent_ns": 106100,
+      "min_ns": 10500,
+      "max_ns": 197359900
+    },
+    {
+      "operation": "history_append",
+      "count": 50000,
+      "retained_samples": 1024,
+      "total_wall_ns": 63162700,
+      "total_cpu_ns": 31250000,
+      "median_recent_ns": 1100,
+      "p99_recent_ns": 2300,
+      "min_ns": 1000,
+      "max_ns": 487400
+    },
+    {
+      "operation": "render",
+      "count": 50005,
+      "retained_samples": 1024,
+      "total_wall_ns": 52728900,
+      "total_cpu_ns": 31250000,
+      "median_recent_ns": 1000,
+      "p99_recent_ns": 1600,
+      "min_ns": 800,
+      "max_ns": 244200
+    },
+    {
+      "operation": "round",
+      "count": 50000,
+      "retained_samples": 1024,
+      "total_wall_ns": 2821930700,
+      "total_cpu_ns": 2796875000,
+      "median_recent_ns": 43800,
+      "p99_recent_ns": 283000,
+      "min_ns": 40300,
+      "max_ns": 197449400
+    },
+    {
+      "operation": "session",
+      "count": 5,
+      "retained_samples": 5,
+      "total_wall_ns": 2991803900,
+      "total_cpu_ns": 2953125000,
+      "median_recent_ns": 544566000,
+      "p99_recent_ns": 781254900,
+      "min_ns": 487234800,
+      "max_ns": 781254900
+    }
+  ],
+  "application_rounds": 1000,
+  "application_operations": [
+    {
+      "operation": "configuration",
+      "count": 1,
+      "retained_samples": 1,
+      "total_wall_ns": 48200,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 48200,
+      "p99_recent_ns": 48200,
+      "min_ns": 48200,
+      "max_ns": 48200
+    },
+    {
+      "operation": "assembly",
+      "count": 1,
+      "retained_samples": 1,
+      "total_wall_ns": 153200,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 153200,
+      "p99_recent_ns": 153200,
+      "min_ns": 153200,
+      "max_ns": 153200
+    },
+    {
+      "operation": "history_read",
+      "count": 1,
+      "retained_samples": 1,
+      "total_wall_ns": 3400,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 3400,
+      "p99_recent_ns": 3400,
+      "min_ns": 3400,
+      "max_ns": 3400
+    },
+    {
+      "operation": "reset",
+      "count": 1,
+      "retained_samples": 1,
+      "total_wall_ns": 14500,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 14500,
+      "p99_recent_ns": 14500,
+      "min_ns": 14500,
+      "max_ns": 14500
+    },
+    {
+      "operation": "output",
+      "count": 4002,
+      "retained_samples": 1024,
+      "total_wall_ns": 4166100,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 1000,
+      "p99_recent_ns": 1500,
+      "min_ns": 800,
+      "max_ns": 12600
+    },
+    {
+      "operation": "human_wait",
+      "count": 1000,
+      "retained_samples": 1000,
+      "total_wall_ns": 1044000,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 1000,
+      "p99_recent_ns": 1800,
+      "min_ns": 900,
+      "max_ns": 2500
+    },
+    {
+      "operation": "human_decision",
+      "count": 1000,
+      "retained_samples": 1000,
+      "total_wall_ns": 15109700,
+      "total_cpu_ns": 15625000,
+      "median_recent_ns": 14300,
+      "p99_recent_ns": 26600,
+      "min_ns": 13200,
+      "max_ns": 40500
+    },
+    {
+      "operation": "policy_decision",
+      "count": 1000,
+      "retained_samples": 1000,
+      "total_wall_ns": 2104200,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 2000,
+      "p99_recent_ns": 3500,
+      "min_ns": 1700,
+      "max_ns": 10400
+    },
+    {
+      "operation": "transition",
+      "count": 1000,
+      "retained_samples": 1000,
+      "total_wall_ns": 14418800,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 11400,
+      "p99_recent_ns": 28700,
+      "min_ns": 10700,
+      "max_ns": 1675700
+    },
+    {
+      "operation": "history_append",
+      "count": 1000,
+      "retained_samples": 1000,
+      "total_wall_ns": 1305600,
+      "total_cpu_ns": 15625000,
+      "median_recent_ns": 1100,
+      "p99_recent_ns": 4000,
+      "min_ns": 1000,
+      "max_ns": 29800
+    },
+    {
+      "operation": "render",
+      "count": 1001,
+      "retained_samples": 1001,
+      "total_wall_ns": 9899300,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 9200,
+      "p99_recent_ns": 16600,
+      "min_ns": 8400,
+      "max_ns": 121200
+    },
+    {
+      "operation": "round",
+      "count": 1000,
+      "retained_samples": 1000,
+      "total_wall_ns": 64090000,
+      "total_cpu_ns": 46875000,
+      "median_recent_ns": 58200,
+      "p99_recent_ns": 130200,
+      "min_ns": 54000,
+      "max_ns": 1751100
+    },
+    {
+      "operation": "session",
+      "count": 1,
+      "retained_samples": 1,
+      "total_wall_ns": 68472300,
+      "total_cpu_ns": 62500000,
+      "median_recent_ns": 68472300,
+      "p99_recent_ns": 68472300,
+      "min_ns": 68472300,
+      "max_ns": 68472300
+    }
+  ],
+  "startup": [
+    {
+      "process_wall_ns": 456700700,
+      "phases": {
+        "imports_wall_ns": 312397200,
+        "configuration_wall_ns": 4043200,
+        "assembly_wall_ns": 87700,
+        "total_cpu_ns": 328125000
+      }
+    },
+    {
+      "process_wall_ns": 507481400,
+      "phases": {
+        "imports_wall_ns": 356586100,
+        "configuration_wall_ns": 4311900,
+        "assembly_wall_ns": 92100,
+        "total_cpu_ns": 312500000
+      }
+    },
+    {
+      "process_wall_ns": 438038100,
+      "phases": {
+        "imports_wall_ns": 302106700,
+        "configuration_wall_ns": 3875700,
+        "assembly_wall_ns": 91300,
+        "total_cpu_ns": 312500000
+      }
+    },
+    {
+      "process_wall_ns": 481821900,
+      "phases": {
+        "imports_wall_ns": 338963400,
+        "configuration_wall_ns": 5536600,
+        "assembly_wall_ns": 103700,
+        "total_cpu_ns": 328125000
+      }
+    },
+    {
+      "process_wall_ns": 474031400,
+      "phases": {
+        "imports_wall_ns": 336355900,
+        "configuration_wall_ns": 4151600,
+        "assembly_wall_ns": 98200,
+        "total_cpu_ns": 312500000
+      }
+    }
+  ],
+  "history_memory": [
+    {
+      "rounds": 0,
+      "retained_python_bytes": 7261,
+      "peak_python_bytes": 7917
+    },
+    {
+      "rounds": 1000,
+      "retained_python_bytes": 1104324,
+      "peak_python_bytes": 1105860
+    },
+    {
+      "rounds": 10000,
+      "retained_python_bytes": 11044540,
+      "peak_python_bytes": 11046060
+    }
+  ],
+  "limitations": [
+    "No numerical acceptance budgets requested; this report is a baseline, not a performance pass/fail claim.",
+    "Operation timings are nested and not additive; ROUND includes measured wrapper overhead.",
+    "Quantiles use the most recent bounded sample window; totals/min/max cover the full measured run.",
+    "Human waiting uses scripted input here; matrix-profile-play records real interactive waiting separately.",
+    "tracemalloc reports Python allocations, not complete native process memory.",
+    "Startup process wall time includes interpreter/import/configuration/assembly/shutdown; phase CPU excludes interpreter bootstrap and report serialization.",
+    "Filesystem caches, scheduler noise, and CPU frequency are uncontrolled; plain precedes measured in each paired repetition.",
+    "git_revision identifies the base revision; source_sha256 fingerprints workload source/config including uncommitted files, excluding reports."
+  ]
+}
