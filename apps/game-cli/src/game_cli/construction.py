@@ -13,9 +13,9 @@ from game_cli.parsing.gesture import GestureInputParser
 from game_cli.parsing.observed import ObservedParser
 from game_cli.participants.human_console import HumanConsoleParticipant
 from game_cli.rendering.plain import PlainRenderer
-from game_engine.callbacks.events import SessionScope
 from game_engine.contracts.callbacks.base import Callbacks
-from game_engine.contracts.callbacks.middleware import OperationMiddleware
+from game_engine.contracts.middleware.base import OperationMiddleware
+from game_engine.contracts.middleware.models import SessionScope
 from game_engine.domain.identities import SessionContext, SessionId
 from game_engine.domain.players import PlayerPair
 from game_engine.domain.state import MatrixState

@@ -6,7 +6,11 @@ from typing import override
 from game_cli.application import GameApplication
 from game_cli.callbacks.events import ConsoleStage, GameCallbackEvent
 from game_engine.callbacks.dispatcher import CallbackDispatcher
-from game_engine.callbacks.events import Invocation, PlayerScope, RuntimeStage
+from game_engine.contracts.middleware.models import (
+    Invocation,
+    PlayerScope,
+    RuntimeStage,
+)
 from game_engine.domain.identities import PlayerId
 from game_engine.measurement.aggregates import BoundedTimings
 from game_engine.measurement.base import StageLabeler

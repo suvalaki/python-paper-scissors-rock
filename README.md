@@ -29,7 +29,7 @@ packages/game-engine/
 packages/random-policy/  # Independent random strategy
 packages/fixed-policy/   # Independent fixed strategy
 apps/game-cli/           # Playable terminal application
-apps/game-benchmarks/    # Optional typed profiling and benchmark commands
+apps/game-benchmarks/    # Optional pyperf benchmarks and callback diagnostics
 benchmarks/              # Workload documentation and versioned evidence
 ```
 
@@ -114,20 +114,34 @@ are loaded only when their optional settings modules are imported.
 ## Measure
 
 ```console
-uv run --locked matrix-benchmark --rounds 10000 --choices 3 --repeats 5 --output benchmarks/reports/phase1-three-choices.json
+uv run --locked matrix-benchmark --rounds 10000 --choices 3 --output benchmarks/reports/baseline.pyperf.json
+uv run --locked python -m pyperf show benchmarks/reports/baseline.pyperf.json
+uv run --locked python -m pyperf compare_to benchmarks/reports/baseline.pyperf.json benchmarks/reports/candidate.pyperf.json --table
+uv run --locked matrix-diagnose --rounds 10000 --output benchmarks/reports/diagnostics.json --profile benchmarks/reports/headless.prof
 uv run --locked matrix-profile-play --rounds 3 --output benchmarks/reports/interactive.json
 ```
 
 The [benchmark guide](benchmarks/README.md) describes reproducible workloads,
-metadata, profiles, memory accounting, and timing limitations. The optional
-benchmark application uses the same session assembly and typed lifecycle callbacks;
-it does not add dependencies to the game application or engine. Human waiting,
-policy execution, transitions, history, feedback, presentation, and output have
-separate operation identities. Samples stay bounded per operation. Baseline reports
-have no numerical acceptance budgets, and correctness tests do not assert speed.
+native pyperf results and comparisons, and separate profiling and memory
+diagnostics. pyperf owns worker processes, calibration, warmups, timing statistics,
+and benchmark JSON. `--output` requires a new path; a failed run may leave partial
+native results, so only a successful command establishes a complete suite.
+`--repeats` has been removed; `--processes` controls pyperf worker runs and has
+different semantics. Leave calibration controls unset for performance evidence.
 
-The engine exposes callback and operation-middleware contracts for lifecycle
-logging and instrumentation. The console application extends the event stages
+The optional benchmark application uses the same session assembly and typed
+lifecycle callbacks. Its pyperf dependency stays within `game-benchmarks` and adds
+no dependency to the game application, policies, or engine. `matrix-diagnose`
+records callback operation statistics and retained Python allocations, with an
+optional standard cProfile binary. `matrix-profile-play` retains interactive
+callback diagnostics, including human waiting. Diagnostic JSON is separate from
+native benchmark JSON and cannot be compared with pyperf. Samples stay bounded
+per operation; correctness tests do not assert speed.
+
+The engine separates callback delivery (`callbacks`) from operation execution
+(`middleware`), with shared execution models under `contracts.middleware`.
+`CallbackMiddleware` connects operation execution to lifecycle logging and
+instrumentation. The console application extends the event stages
 for configuration, assembly, and terminal operations. Optional observer errors
 are bounded diagnostics; required game-operation failures retain committed
 progress. Cleanup still runs under process-control exceptions. Benchmarks reject
@@ -135,8 +149,12 @@ faulted or incomplete telemetry. See the [callback design](architecture.md#34-ru
 
 Phase 1 implementation is complete in the stacked review branches. The
 [optimization decision](benchmarks/optimization.md) retains the scalar baseline
-using the recorded measurements. Phase 2 covers learning integration and the
-next-move predictor after review and integration of the running application.
+using historical measurements for their recorded source fingerprint. The
+[pyperf migration](https://github.com/suvalaki/python-tic-tac-toe/issues/23)
+follows the [callback work](https://github.com/suvalaki/python-tic-tac-toe/issues/21)
+in the review stack; retain the old reports as historical evidence and collect a
+new native baseline for current comparisons. Phase 2 covers learning integration
+and the next-move predictor after review and integration of the running application.
 
 ## Tests and quality checks
 

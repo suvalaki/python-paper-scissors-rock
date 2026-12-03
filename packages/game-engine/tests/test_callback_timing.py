@@ -9,20 +9,21 @@ import pytest
 
 from game_engine.callbacks.dispatcher import CallbackDispatcher
 from game_engine.callbacks.events import (
-    ApplicationScope,
-    Completion,
-    Invocation,
     OperationEvent,
     OperationFailed,
     OperationFinished,
     OperationStarted,
-    PlayerScope,
     RuntimeNotification,
-    RuntimeStage,
 )
-from game_engine.callbacks.middleware import CallbackMiddleware
 from game_engine.contracts.callbacks.base import Callback
 from game_engine.contracts.measurement.base import Clock, MeasurementSink
+from game_engine.contracts.middleware.models import (
+    ApplicationScope,
+    Completion,
+    Invocation,
+    PlayerScope,
+    RuntimeStage,
+)
 from game_engine.domain.identities import DecisionId, PlayerId, SessionId
 from game_engine.domain.players import PlayerPair
 from game_engine.measurement.aggregates import BoundedTimings
@@ -31,6 +32,7 @@ from game_engine.measurement.callback import TimingCallback
 from game_engine.measurement.labels import RuntimeStageLabeler
 from game_engine.measurement.samples import Operation, Timing
 from game_engine.measurement.timing import OperationTimer
+from game_engine.middleware.callbacks import CallbackMiddleware
 
 
 class CountingClock(Clock):

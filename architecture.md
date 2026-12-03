@@ -7,7 +7,10 @@ and prediction remain planned. The target layout below
 is introduced incrementally.
 
 Implementation tracking: [roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11)
-and [step 0](https://github.com/suvalaki/python-tic-tac-toe/issues/1).
+and [step 0](https://github.com/suvalaki/python-tic-tac-toe/issues/1). The
+[native pyperf benchmark migration](https://github.com/suvalaki/python-tic-tac-toe/issues/23)
+follows the [shared callback implementation](https://github.com/suvalaki/python-tic-tac-toe/issues/21)
+in the review stack.
 
 ## 1. Architectural boundaries
 
@@ -40,7 +43,8 @@ flowchart TB
         end
         subgraph Engine["Game engine library"]
             Runner["Match runtime"]
-            Callbacks["Typed callbacks and operation middleware"]
+            Middleware["Operation middleware"]
+            Callbacks["Typed callback delivery"]
             Observers["Logging and timing observers"]
             Environment["Environment and public state"]
             Rules["Matrix reward rules"]
@@ -69,9 +73,11 @@ flowchart TB
     Runner --> Environment
     Environment --> Rules
     Runner --> History
+    Runner --> Middleware
     Runner --> Callbacks
-    Assembly --> Callbacks
-    Terminal --> Callbacks
+    Assembly --> Middleware
+    Terminal --> Middleware
+    Middleware --> Callbacks
     Callbacks --> Observers
     Runner <-->|"Decisions and permitted feedback"| PolicyAPI
     PolicyAPI --> Builtins
@@ -102,6 +108,8 @@ match loop.
 | Callback middleware | Correlated operation start, success, skipped, and failure events around typed calls; trusted commit hook before observers | Callback publisher contract |
 | Callback dispatcher | Ordered observer delivery, bounded diagnostics, and process-control propagation | Typed callback contract |
 | Logging and timing observers | Diagnostic formatting and bounded measurement aggregation | Lifecycle events; injected logger or clock and measurement sink |
+| Benchmark application | Validated workload assembly and native pyperf benchmark registration | Engine/application APIs; Pydantic Settings; pyperf worker, calibration, and result lifecycle |
+| Diagnostic command | Callback operation statistics, retained-history allocation tracing, and optional cProfile binary | Shared workload settings, callback telemetry, and standard-library profiling tools |
 | Human participant | Terminal text conversion, input retries, and cancellation | Participant contract and injected terminal interfaces |
 | AI participant | Obtaining decisions from a policy | Participant and policy contracts |
 | Policy | Action selection, encoding, private context, and policy-owned online updates | Declared observation/action capabilities and optional feedback contract |
@@ -301,6 +309,15 @@ preserves each operation's result type through `call`, `commit`, and `teardown`.
 `CallbackMiddleware` implements that port; `NoopMiddleware` provides the plain
 execution path. The domain environment has no instrumentation dependency.
 
+The engine separates these responsibilities into sibling namespaces.
+`contracts.middleware.base` defines `OperationMiddleware` and `ResultClassifier`;
+`contracts.middleware.models` owns operation stages, scopes, invocation identity,
+and completion. Those modules and `middleware.noop` import independently of
+callback delivery and the game runtime. `callbacks` owns event envelopes,
+dispatch, observer diagnostics, and logging. `middleware.callbacks` supplies the
+concrete bridge from operation execution to callback publishing. Applications and
+measurement code import shared operation types from the middleware contract.
+
 Engine stages cover session execution, history creation and reads, reset, each
 player decision, transition, history append, each feedback delivery, rendering,
 round delivery, and cleanup. Events carry a unique source/sequence invocation,
@@ -340,10 +357,12 @@ contract. Observers must not mutate them or the environment.
 The game application extends the stage type with configuration, assembly, prompt,
 input waiting, input validation, and output. Its `GameApplication` shares one
 publisher with the engine while leaving terminal types out of the engine. The
-benchmark application registers `TimingCallback` on that same interface, with an
-explicit stage-to-operation labeler and injected clock/sink. It rejects incomplete
-or faulted telemetry instead of publishing a plausible partial result. Plain
-gameplay continues when optional logging or measurement fails.
+benchmark application's callback workloads and diagnostic command register
+`TimingCallback` on that same interface, with an explicit stage-to-operation
+labeler and injected clock/sink. They reject incomplete or faulted telemetry.
+Plain gameplay continues when optional logging or measurement fails. Native
+pyperf files retain pyperf's partial-result behavior when a benchmark suite fails;
+a successful command is required to establish suite completion.
 
 ```mermaid
 sequenceDiagram
@@ -749,28 +768,64 @@ training code, or further policy implementations. Preserve separate timings for:
 - Rendering/formatting and terminal output.
 - End-to-end round latency, session throughput, and retained history growth.
 
-Use standard-library timing and profiling tools first: `perf_counter_ns`,
-`process_time_ns`, `cProfile`/`pstats`, `timeit`, and `tracemalloc` as appropriate.
-Python allocation tracing is not a complete measure of native process memory;
-report that limitation and add process-memory tooling if the measured question
-requires it. Measurement observes the shared typed lifecycle callback interface;
-it does not add instrumentation mode branches to the domain environment.
+The optional `game-benchmarks` application uses `pyperf>=2.11,<3` for performance
+experiments. pyperf owns worker processes, loop calibration, warmups, measured
+values, result serialization, statistics, and comparisons. The engine, policies,
+and console application do not acquire that dependency. The public
+`matrix-benchmark` command remains a Pydantic Settings / `CliApp` interface. It
+maps optional native controls and a compact validated workload job to the
+internal `game_benchmarks.worker` module, which uses pyperf's official `Runner`.
+The native worker parser is a framework implementation boundary.
 
-Measure headless runs with deterministic scripted participants and a no-output
-renderer separately from terminal sessions. Measure instrumentation overhead by
-comparing equivalent component assemblies with and without measurement receivers.
-Keep per-operation samples bounded or aggregate them; instrumentation must not
-itself retain every event indefinitely.
+`headless_plain` and `headless_callbacks` each time fresh assembly, a complete
+deterministic session with full-session in-memory history and no-output
+rendering, and one bounded history-tail query. The callback variant validates
+required operation counts and rejects game, observer, and timing-sink failures.
+`console_callbacks` configures and builds the normal console application, runs
+all requested rounds with scripted `StringIO` input and discarded output, and
+validates callback telemetry. It uses the playable three-choice game; the
+headless catalogue size remains independently configurable. `startup` uses
+native `bench_command` to launch a fresh interpreter whose probe calls
+`GameApplication.configure` and `GameApplication.build`.
 
-Record Python/tool versions, platform, seed, choice count, round count, history
-window, rendering/storage setup, and warm-up policy with each benchmark. Measure
-startup separately from steady state. Use repeated runs, report distributions
-such as median and tail latency, and distinguish wall time from CPU time.
+Native pyperf JSON is the timing artifact, consumed directly by pyperf `show`,
+`stats`, `check`, and `compare_to`. It carries source/workload metadata. There is
+no local repeated-sample loop, median, ratio, or wrapper report format.
+`--repeats` is removed; `--processes` selects pyperf worker runs with different
+semantics. Existing output paths are refused, and failed or interrupted suites
+may leave partial native results. Only a successful command establishes a
+complete suite; the application preserves the framework's lifecycle semantics.
 
-Initial reports have no numerical acceptance budgets and make no performance SLO
-claim. An optimization decision records the workload, evidence, and any targets
-adopted subsequently. Keep timing comparisons
-out of ordinary correctness tests where scheduling noise would make them flaky.
+`matrix-diagnose` is the separate diagnostic boundary. Its JSON contains
+source/workload metadata, callback operation statistics, and history-memory
+points; it contains no repeated throughput samples or comparison. Optional
+`--profile` writes a standard cProfile binary using `dump_stats`, readable by
+`pstats`. Profile bundles, publication manifests, and text mirrors are removed.
+`matrix-profile-play` keeps its interactive callback report, including human
+waiting, separate from the benchmark suite.
+
+Callback clocks use standard-library wall and process CPU timing. Exact full-run
+aggregates and bounded recent samples provide attribution without retaining all
+events; a bounded recent p99 is not a full-run percentile. `tracemalloc` reports
+Python allocation retention and peaks, not process RSS or all native allocations.
+Profiling and allocation tracing do not run in the throughput suite. Measurement
+observes the typed lifecycle callback interface without adding instrumentation
+branches to the domain environment.
+
+Preserve comparable Python/tool versions, machine conditions, seed, choices,
+rounds, history window, rendering/storage setup, and pyperf configuration when
+comparing revisions. Native distributions describe the registered operation;
+callback operation statistics answer a separate diagnostic question. Tiny
+one-process, one-value, one-loop, zero-warmup smoke runs establish correctness
+only. Real performance runs should calibrate. Keep timing assertions out of
+ordinary tests, where scheduling noise would make them flaky.
+
+No numerical acceptance budgets are set, and no performance SLO is claimed. The
+retained Phase 1 custom-schema reports identify historical source fingerprints;
+they are not current results or convertible pyperf evidence. An optimization
+decision preserves that historical interpretation. Current comparisons require
+new native results. See the [benchmark guide](benchmarks/README.md) for commands,
+artifact boundaries, and limitations.
 
 ### 7.3 Conditional optimization sequence
 
@@ -824,7 +879,8 @@ tuple lookup, or that binary RPC will improve a model-dominated workload.
 
 Use a uv workspace. Each project below has its own `pyproject.toml`, `src/`, and
 dedicated `tests/`. Repeated metadata files and `__init__.py` files are omitted.
-The tree is a target layout; create modules when their implementation stage begins.
+The tree includes current modules and planned later-stage packages, marked below.
+Create planned modules when their implementation stage begins.
 
 ```text
 workspace/
@@ -837,48 +893,73 @@ workspace/
 |   |   |-- src/game_engine/
 |   |   |   |-- contracts/
 |   |   |   |   |-- environments/base.py
+|   |   |   |   |-- observations/base.py
 |   |   |   |   |-- policies/base.py
+|   |   |   |   |-- policies/builders/base.py
 |   |   |   |   |-- participants/base.py
 |   |   |   |   |-- feedback/base.py
 |   |   |   |   |-- history/base.py
 |   |   |   |   |-- rendering/base.py
+|   |   |   |   |-- sessions/base.py
+|   |   |   |   |-- lifecycle/base.py
 |   |   |   |   |-- measurement/base.py
 |   |   |   |   |-- callbacks/base.py
-|   |   |   |   |-- callbacks/middleware.py
-|   |   |   |   |-- communication/
-|   |   |   |   |   |-- clients/base.py
-|   |   |   |   |   |-- codecs/base.py
-|   |   |   |   |   `-- channels/base.py
-|   |   |   |   `-- ipc/messages.py
+|   |   |   |   |-- middleware/base.py
+|   |   |   |   |-- middleware/models.py
+|   |   |   |   `-- communication/
+|   |   |   |       |-- clients/base.py
+|   |   |   |       |-- codecs/base.py
+|   |   |   |       `-- channels/base.py
 |   |   |   |-- domain/
 |   |   |   |   |-- choices.py
+|   |   |   |   |-- decisions.py
+|   |   |   |   |-- errors.py
+|   |   |   |   |-- feedback.py
+|   |   |   |   |-- identities.py
+|   |   |   |   |-- outcomes.py
+|   |   |   |   |-- players.py
+|   |   |   |   |-- rewards.py
 |   |   |   |   |-- specification.py
 |   |   |   |   |-- state.py
-|   |   |   |   |-- records.py
-|   |   |   |   `-- outcomes.py
+|   |   |   |   |-- transitions.py
+|   |   |   |   `-- validation.py
 |   |   |   |-- rules/
 |   |   |   |   |-- base.py
 |   |   |   |   `-- zero_sum_matrix.py
 |   |   |   |-- environments/matrix.py
-|   |   |   |-- runtime/runner.py
-|   |   |   |-- runtime/finalization.py
-|   |   |   |-- runtime/ownership.py
-|   |   |   |-- runtime/state.py
+|   |   |   |-- runtime/
+|   |   |   |   |-- finalization.py
+|   |   |   |   |-- operations.py
+|   |   |   |   |-- ownership.py
+|   |   |   |   |-- results.py
+|   |   |   |   |-- runner.py
+|   |   |   |   |-- session.py
+|   |   |   |   `-- state.py
 |   |   |   |-- callbacks/
-|   |   |   |   |-- events.py
-|   |   |   |   |-- middleware.py
-|   |   |   |   |-- dispatcher.py
+|   |   |   |   |-- combined.py
 |   |   |   |   |-- diagnostics.py
-|   |   |   |   `-- logging.py
+|   |   |   |   |-- dispatcher.py
+|   |   |   |   |-- errors.py
+|   |   |   |   |-- events.py
+|   |   |   |   |-- logging.py
+|   |   |   |   `-- null.py
+|   |   |   |-- middleware/
+|   |   |   |   |-- callbacks.py
+|   |   |   |   `-- noop.py
 |   |   |   |-- participants/ai.py
 |   |   |   |-- history/memory.py
 |   |   |   |-- rendering/null.py
 |   |   |   |-- measurement/
-|   |   |   |   |-- timing.py
+|   |   |   |   |-- aggregates.py
+|   |   |   |   |-- base.py
 |   |   |   |   |-- callback.py
+|   |   |   |   |-- clock.py
 |   |   |   |   |-- labels.py
-|   |   |   |   `-- aggregates.py
-|   |   |   `-- adapters/
+|   |   |   |   |-- operation_labeler.py
+|   |   |   |   |-- samples.py
+|   |   |   |   |-- session.py
+|   |   |   |   `-- timing.py
+|   |   |   `-- adapters/                     # Planned external-policy stage
 |   |   |       |-- policies/remote.py
 |   |   |       `-- communication/
 |   |   |           |-- json_rpc_client.py
@@ -897,7 +978,7 @@ workspace/
 |   |       |-- policy.py
 |   |       |-- builder.py
 |   |       `-- settings.py
-|   `-- next-move-policy/
+|   `-- next-move-policy/                      # Planned prediction stage
 |       `-- src/next_move_policy/
 |           |-- policy.py
 |           |-- model.py
@@ -910,29 +991,66 @@ workspace/
 |               |-- base.py
 |               `-- supervised.py
 |-- apps/
-|   `-- game-cli/
-|       `-- src/game_cli/
-|           |-- __main__.py
-|           |-- cli.py
-|           |-- settings.py
-|           |-- assembly.py
-|           |-- commands/play.py
-|           |-- participants/human_console.py
-|           `-- rendering/plain.py
+|   |-- game-cli/
+|   |   `-- src/game_cli/
+|   |       |-- __main__.py
+|   |       |-- application.py
+|   |       |-- cli.py
+|   |       |-- settings.py
+|   |       |-- assembly.py
+|   |       |-- construction.py
+|   |       |-- game.py
+|   |       |-- terminal.py
+|   |       |-- contracts/base.py
+|   |       |-- commands/
+|   |       |   |-- base.py
+|   |       |   `-- play.py
+|   |       |-- callbacks/
+|   |       |   |-- events.py
+|   |       |   |-- input.py
+|   |       |   |-- output.py
+|   |       |   |-- presentation.py
+|   |       |   `-- scopes.py
+|   |       |-- parsing/
+|   |       |   |-- base.py
+|   |       |   |-- gesture.py
+|   |       |   |-- observed.py
+|   |       |   `-- results.py
+|   |       |-- participants/human_console.py
+|   |       `-- rendering/plain.py
 |   `-- game-benchmarks/
 |       `-- src/game_benchmarks/
+|           |-- application.py
+|           |-- cli.py
+|           |-- console_labels.py
+|           |-- diagnostics.py
+|           |-- errors.py
+|           |-- execution.py
+|           |-- headless.py
+|           |-- history_growth.py
+|           |-- interactive.py
+|           |-- job.py
+|           |-- json_output.py
+|           |-- observed.py
+|           |-- profiling.py
+|           |-- reporting.py
 |           |-- settings.py
 |           |-- schemas.py
-|           |-- scalar_rounds.py
-|           |-- history_growth.py
-|           |-- session_overhead.py
-|           `-- interactive.py
-|-- integrations/
+|           |-- startup_probe.py
+|           |-- telemetry.py
+|           |-- validation.py
+|           |-- worker.py
+|           `-- workloads/
+|               |-- base.py
+|               |-- console.py
+|               |-- observed.py
+|               `-- plain.py
+|-- integrations/                             # Planned learning bridge
 |   `-- game-pettingzoo/
 |       `-- src/game_pettingzoo/
 |           |-- environment.py
 |           `-- settings.py
-|-- training/
+|-- training/                                 # Planned prediction stage
 |   `-- next-move-training/
 |       `-- src/next_move_training/
 |           |-- __main__.py
@@ -944,15 +1062,18 @@ workspace/
 |           `-- evaluation.py
 |-- benchmarks/
 |   |-- README.md
+|   |-- optimization.md
 |   `-- reports/
-`-- tests/
+`-- tests/                                    # Planned cross-package integration
     `-- integration/
 ```
 
-Keep benchmark scripts as thin drivers of typed components. If they need a CLI,
-use Pydantic Settings and `CliApp` rather than a second parsing mechanism. Benchmark
-reports identify their workload and revision; transient data and generated model
-artifacts receive deliberate output locations during implementation.
+Keep benchmark workload implementations as thin drivers of typed components.
+Public command settings use Pydantic Settings and `CliApp`; the internal pyperf
+`Runner` owns its worker protocol. Native pyperf results and separate diagnostic
+JSON identify their workload and source. Standard cProfile binaries are optional
+diagnostic outputs. Generated evidence and model artifacts receive deliberate
+output locations.
 
 ## 9. Architectural decision rationale
 
@@ -966,6 +1087,7 @@ artifacts receive deliberate output locations during implementation.
 | Fresh in-memory history | Simple lifecycle and reproducible behaviour | No cross-process-lifetime persistence | Durable session restoration is required |
 | Standard-library scalar core | Small mandatory dependency surface and simple reference semantics | Own Python loop overhead | Benchmarks demonstrate a material hotspot |
 | Instrument before optimization and expansion | Establish attribution and a reproducible baseline | Add measurement fixtures and reports | Continue using the same process for later regressions |
+| Native pyperf benchmark lifecycle | Delegate calibration, workers, statistics, JSON, and comparisons to one maintained framework | Optional benchmark-application dependency; keep callback/memory/profile diagnostics separate | A real workload cannot be represented through pyperf's native contracts |
 | PettingZoo learning bridge | Standard multi-agent environment interface across tools | Adapter conversion and conformance work; optional numerical dependencies | Another concrete API adds demonstrable value |
 | Model encoder in policy library | Training and inference share feature definitions | Manage model/schema compatibility | Additional policy families require reusable encoding packages |
 | Supervised next-move predictor first | Direct labels and bounded first learning milestone | Own dataset and evaluation pipeline | The objective requires learning longer-term action effects |
@@ -986,7 +1108,7 @@ The two built-in policies remain part of the initial playable baseline.
 | [1 - Engine](https://github.com/suvalaki/python-tic-tac-toe/issues/2) | Scalar matrix rules, environment, runtime, and fresh in-memory history; scripted test participants | Matrix validation and different catalogue sizes; rewards and score consistency; hidden-choice isolation; exact round budgets; cancellation before commitment; ordered records and fresh sessions |
 | [2 - Built-in policies](https://github.com/suvalaki/python-tic-tac-toe/issues/3) | Separate random and fixed libraries and AI participant composition | Catalogue compatibility; invalid fixed selection; valid random outputs; independent reproducible random streams; complete matches using declared contracts |
 | [3 - Playable console application](https://github.com/suvalaki/python-tic-tac-toe/issues/4) | Pydantic Settings commands, component assembly, human participant, and renderer | End-to-end terminal sessions; settings validation; invalid-input retry; EOF and interruption; round counts, presentation, results, and exit behaviour |
-| [4 - Instrument and measure](https://github.com/suvalaki/python-tic-tac-toe/issues/5) | Typed timing/measurement components, headless workloads, baseline reports, and recorded budget status | Timing aggregation correctness; measurement preserves actions/results; bounded sample retention; direct/measured overhead comparison; repeatable CPU/wall-time and history-memory measurements |
+| [4 - Instrument and measure](https://github.com/suvalaki/python-tic-tac-toe/issues/5) | Typed timing/measurement components, headless workloads, baseline reports, and recorded budget status | Timing aggregation correctness; measurement preserves actions/results; bounded sample retention; native pyperf comparison of plain/callback assemblies; separate CPU/wall operation diagnostics and history-memory measurements |
 | [5 - Optimize if required](https://github.com/suvalaki/python-tic-tac-toe/issues/6) | Evidence-backed correction of a measured budget miss, or a recorded decision to retain the baseline | Full behavioural regression checks; differential comparison with scalar reference; same-workload before/after reports; account for dependency, startup, memory, and packaged-size cost |
 | [6 - PettingZoo bridge](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | Standard Parallel API around the same environment | API conformance test; direct/wrapped transition equivalence; per-player views and rewards; seeding; session resets; termination and truncation mapping |
 | [7 - Predictor and training](https://github.com/suvalaki/python-tic-tac-toe/issues/8) | Collected trajectories, shared model/encoder, supervised trainer, artifact loading, and expected-reward policy | Feature/label alignment; chronological separation; context reset; catalogue metadata validation; output probabilities; distribution-based reward selection; artifact reload; held-out evaluation and gameplay with the trained policy |

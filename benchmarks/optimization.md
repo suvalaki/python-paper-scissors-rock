@@ -5,6 +5,14 @@ budget has been set, so these measurements establish a reference and do not clai
 to meet an SLO. There is no demonstrated budget miss to justify an implementation
 or dependency change during this milestone.
 
+This is the historical Phase 1 decision. The reports use the former custom
+`schema_version: 1` format and the fingerprint recorded below. They predate the
+shared callbacks and [pyperf migration](https://github.com/suvalaki/python-tic-tac-toe/issues/23).
+Their numbers are preserved as evidence for that revision; they are not native
+pyperf data, cannot be converted into equivalent pyperf worker evidence, and make
+no current-source performance claim. Use the [current benchmark procedure](README.md)
+to collect a fresh native baseline before comparing a candidate.
+
 The evidence is the [three-choice report](reports/phase1-three-choices.json),
 [nine-choice report](reports/phase1-nine-choices.json), and their paired
 [three-choice profile](reports/phase1-three-choices.profile.txt) and
@@ -43,8 +51,8 @@ Instrumentation has a visible cost and is an optional component assembly. Normal
 play uses the direct assembly. Full-run aggregates and bounded sample windows
 provide attribution without accumulating an unbounded measurement log.
 
-No production Python source, dependency, or workload changed for this decision.
-At that decision the source fingerprint was
+At that decision, no production Python source, dependency, or workload changed.
+The source fingerprint was
 `495d90ac610eae7eff0bf141417045ac8b89ab5a0ef281e5c092fdb105235615`.
 Consequently, there is no distinct optimized implementation requiring an additional
 performance comparison. The existing direct/measured record and transcript tests,

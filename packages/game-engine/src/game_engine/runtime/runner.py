@@ -5,27 +5,27 @@ from dataclasses import replace
 from typing import override
 
 from game_engine.callbacks.events import (
-    Completion,
-    PlayerScope,
     RoundCommitted,
-    RoundScope,
     RuntimeCallbackEvent,
-    RuntimeStage,
     SessionEnded,
-    SessionScope,
 )
-from game_engine.callbacks.middleware import CallbackMiddleware
 from game_engine.callbacks.null import NoCallbacks
-from game_engine.callbacks.null_middleware import NoopMiddleware
 from game_engine.contracts.callbacks.base import Callbacks
-from game_engine.contracts.callbacks.middleware import (
-    OperationMiddleware,
-    ResultClassifier,
-)
 from game_engine.contracts.environments.base import Environment
 from game_engine.contracts.feedback.base import FeedbackReceiver
 from game_engine.contracts.history.base import HistoryStore
 from game_engine.contracts.lifecycle.base import SessionResource
+from game_engine.contracts.middleware.base import (
+    OperationMiddleware,
+    ResultClassifier,
+)
+from game_engine.contracts.middleware.models import (
+    Completion,
+    PlayerScope,
+    RoundScope,
+    RuntimeStage,
+    SessionScope,
+)
 from game_engine.contracts.participants.base import Participant
 from game_engine.contracts.rendering.base import Renderer
 from game_engine.domain.decisions import CancelledDecision, JointAction, SelectedAction
@@ -45,6 +45,8 @@ from game_engine.domain.outcomes import (
 from game_engine.domain.players import PlayerPair
 from game_engine.domain.transitions import Terminated, Transition
 from game_engine.domain.validation import require_count
+from game_engine.middleware.callbacks import CallbackMiddleware
+from game_engine.middleware.noop import NoopMiddleware
 from game_engine.runtime.finalization import SessionFinalizer
 from game_engine.runtime.operations import ComponentError, call_component
 from game_engine.runtime.ownership import ResourceOwnership

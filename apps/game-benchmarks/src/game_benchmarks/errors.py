@@ -15,7 +15,7 @@ class BenchmarkDataError(BenchmarkError):
 
 
 class ProcessOperation(StrEnum):
-    STARTUP = "startup probe"
+    PYPERF = "pyperf runner"
     GIT = "Git revision metadata"
 
 

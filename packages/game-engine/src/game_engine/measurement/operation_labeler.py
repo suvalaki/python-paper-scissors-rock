@@ -2,7 +2,7 @@
 
 from typing import override
 
-from game_engine.callbacks.events import Invocation
+from game_engine.contracts.middleware.models import Invocation
 from game_engine.measurement.base import StageLabeler
 from game_engine.measurement.samples import Operation
 

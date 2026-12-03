@@ -6,47 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from game_benchmarks import reporting, session_overhead
+from game_benchmarks import reporting
 from game_benchmarks.errors import BenchmarkDataError
 
 INVALID_OUTPUT = (
     "import os; os.write(1, bytes(range(128, 256))); os.write(2, b'bad output\\xff')"
 )
-
-
-@pytest.mark.filterwarnings("error::pytest.PytestUnhandledThreadExceptionWarning")
-def test_startup_invalid_child_bytes_are_operational(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    original = subprocess.run
-
-    def invalid_probe(
-        command: object,
-        *,
-        capture_output: bool,
-        timeout: int,
-        check: bool,
-        text: bool = False,
-    ) -> subprocess.CompletedProcess[bytes] | subprocess.CompletedProcess[str]:
-        if text:
-            return original(
-                [sys.executable, "-c", INVALID_OUTPUT],
-                capture_output=capture_output,
-                timeout=timeout,
-                check=check,
-                text=True,
-            )
-        return original(
-            [sys.executable, "-c", INVALID_OUTPUT],
-            capture_output=capture_output,
-            timeout=timeout,
-            check=check,
-            text=False,
-        )
-
-    monkeypatch.setattr(subprocess, "run", invalid_probe)
-    with pytest.raises(BenchmarkDataError, match=r"startup.*invalid timing metadata"):
-        session_overhead.startup_samples(1)
 
 
 @pytest.mark.filterwarnings("error::pytest.PytestUnhandledThreadExceptionWarning")

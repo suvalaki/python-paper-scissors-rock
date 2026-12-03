@@ -1,13 +1,12 @@
-"""The benchmark command writes explicitly versioned evidence without timing assertions."""
+"""Pydantic Settings selects the workload; pyperf runs and stores its benchmarks."""
 
 from pathlib import Path
 
 from pydantic import ValidationError
 from pydantic_settings import CliApp, SettingsError
 
-from game_benchmarks.artifacts import publish_report
+from game_benchmarks.execution import run_benchmarks
 from game_benchmarks.settings import BenchmarkSettings
-from game_benchmarks.suite import profile_workload, run_suite
 from game_cli.terminal import run_terminal, write_diagnostic
 
 
@@ -18,16 +17,7 @@ def _run(args: list[str] | None) -> int:
         write_diagnostic(f"Configuration error: {exc}")
         return 2
     try:
-        report = run_suite(settings, Path.cwd())
-        profile = profile_workload(settings)
-        publish_report(settings.output, report, profile)
-        try:
-            print(
-                f"Wrote {settings.output}; instrumentation wall-time ratio {report.instrumentation_wall_ratio:.3f}x"
-            )
-        except ValueError as exc:
-            write_diagnostic(f"Benchmark output error: {exc}")
-            return 1
+        run_benchmarks(settings, Path.cwd())
     except (OSError, RuntimeError, SettingsError, ValidationError) as exc:
         write_diagnostic(f"Benchmark error: {exc}")
         return 1

@@ -6,56 +6,36 @@ from pathlib import Path
 
 import pytest
 
-from game_benchmarks.cli import main
+from game_benchmarks.diagnostics import DiagnosticReport, diagnose
 from game_benchmarks.interactive import InteractiveReport
 from game_benchmarks.interactive import main as profile_play
 from game_benchmarks.reporting import source_fingerprint
-from game_benchmarks.schemas import BenchmarkReport
-from game_benchmarks.settings import BenchmarkSettings
-from game_benchmarks.suite import run_suite
+from game_benchmarks.settings import DiagnosticSettings
 from game_engine.measurement.samples import Operation
 
 
-def test_small_suite_has_complete_metadata_and_equal_results() -> None:
-    settings = BenchmarkSettings(
-        rounds=5, choices=4, repeats=1, sample_limit=2, history_window=2
+def test_small_diagnostic_has_complete_metadata_and_bounded_samples(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "diagnostics.json"
+    settings = DiagnosticSettings(
+        rounds=5, choices=4, sample_limit=2, history_window=2, output=output
     )
-    report = run_suite(settings, Path.cwd())
-    assert report.schema_version == 1
-    assert report.acceptance_budgets is None
+    diagnose(settings, Path.cwd())
+    report = DiagnosticReport.model_validate_json(output.read_text(encoding="utf-8"))
+    assert report.workload == settings.workload()
+    assert report.git_revision
     assert report.source_sha256 == source_fingerprint(Path.cwd())
-    assert report.plain[0].completed_rounds == report.measured[0].completed_rounds == 5
-    assert report.plain[0].first_score == report.measured[0].first_score
     operations = {row.operation: row for row in report.operations}
     assert operations[Operation.FEEDBACK].count == 14
-    assert operations[Operation.HISTORY_READ].count == 6
+    assert operations[Operation.HISTORY_READ].count == 2
     assert all(row.retained_samples <= 2 for row in report.operations)
-    assert report.startup[0].phases.imports_wall_ns > 0
+    application = {row.operation: row for row in report.application_operations}
+    assert application[Operation.ROUND].count == 5
+    assert application[Operation.HUMAN_WAIT].count == 5
+    assert all(row.retained_samples <= 2 for row in report.application_operations)
     assert [point.rounds for point in report.history_memory] == [0, 5]
-    assert BenchmarkReport.model_validate_json(report.model_dump_json()) == report
-
-
-def test_command_writes_report_and_profile(tmp_path: Path) -> None:
-    output = tmp_path / "report.json"
-    assert (
-        main(
-            [
-                "--rounds",
-                "3",
-                "--choices",
-                "1",
-                "--repeats",
-                "1",
-                "--output",
-                str(output),
-            ]
-        )
-        == 0
-    )
-    report = BenchmarkReport.model_validate_json(output.read_text())
-    assert report.choices == 1
-    assert output.with_suffix(".profile.txt").is_file()
-    assert main(["--rounds", "0"]) == 2
+    assert DiagnosticReport.model_validate_json(report.model_dump_json()) == report
 
 
 def test_interactive_timing_separates_waiting_and_completed_rounds(
