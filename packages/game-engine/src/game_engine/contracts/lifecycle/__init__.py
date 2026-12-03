@@ -1,0 +1,1 @@
+"""Explicit resource ownership capabilities."""
