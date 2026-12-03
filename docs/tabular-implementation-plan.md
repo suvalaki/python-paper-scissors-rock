@@ -1,7 +1,8 @@
 # skrl tabular learning implementation plan
 
-Status: T0's framework-free foundation is implemented and under review.
-The framework adapters, concrete learners and training stages remain planned.
+Status: T0's framework-free foundation and T1's PettingZoo-to-skrl bridge are
+implemented and under review. Learner backends, concrete policies and training
+remain planned.
 Tracking: [architecture decision #31](https://github.com/suvalaki/python-tic-tac-toe/issues/31)
 and [workspace roadmap #11](https://github.com/suvalaki/python-tic-tac-toe/issues/11).
 The [architecture](../architecture.md#52-pettingzoo-to-skrl-integration) defines
@@ -44,7 +45,7 @@ and does not assemble independent single-agent learners automatically.
 | Step | Issue | Deliverable | Focused tests and required review |
 |---|---|---|---|
 | T0: finite-state contracts | [#33](https://github.com/suvalaki/python-tic-tac-toe/issues/33) | Generic encoder/learner/action contracts, bounded joint-history IDs and minimal factual round-boundary delivery | Exhaustive small encoders and startup lengths, typing fixtures, size preflight, both perspectives, true ending/cutoff/failure regressions; clean contract validator |
-| T1: PettingZoo-to-skrl bridge | [#7](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | `game-pettingzoo` plus `game-skrl`, reusing the stock Parallel wrapper | PettingZoo conformance, direct/wrapped reward and transition equivalence, stable spaces, correct final observations/flags, reset/seeding, dtype/shape validation and both players; clean integration validator |
+| T1: PettingZoo-to-skrl bridge | [#7](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | Implemented: `game-pettingzoo` plus `game-skrl`, reusing the stock Parallel wrapper | PettingZoo conformance, direct/wrapped reward and transition equivalence, stable spaces, correct final observations/flags, reset/seeding, dtype/shape validation and both players; clean integration validator |
 | T2: skrl backend lifecycle | [#34](https://github.com/suvalaki/python-tic-tac-toe/issues/34) | Shared typed skrl model/agent adapters, prepared-action handoff, owned RNG context and snapshots | Hand-calculated update targets, exploratory SARSA action continuity, per-learner RNG under interleaving, single-update delivery, terminal/cutoff handling, faults and dependency isolation; clean algorithm/lifecycle validator |
 | T3: SARSA policy | [#35](https://github.com/suvalaki/python-tic-tac-toe/issues/35) | Independent `sarsa-policy` project, adaptive/frozen components, policy-owned configuration and CLI assembly | Public builder/settings, retained values versus fresh context, repeated decisions, cancelled/failed sessions, both player positions, arbitrary catalogues and isolated wheel; clean policy validator |
 | T4: Q-learning policy | [#36](https://github.com/suvalaki/python-tic-tac-toe/issues/36) | Independent `q-learning-policy` project using the same validated infrastructure | A numerical case distinguishing Q-learning's maximum target from SARSA's exploratory action, gamma=0 baseline, reset/retention, configuration, CLI, and wheel isolation; clean policy validator |
@@ -54,8 +55,9 @@ and does not assemble independent single-agent learners automatically.
 Dependency chain: **#33 -> #7 -> #34 -> #35 -> #36 -> #37 -> #8**.
 The later predictor remains planned Phase 2 work, after the tabular sequence.
 The original documentation milestone created no implementation projects or
-learning dependencies. T0 now adds its foundation inside the existing engine and
-policy-support projects; future projects are created only in their scoped step.
+learning dependencies. T0 adds its foundation inside the existing engine and
+policy-support projects. T1 adds the two optional integration projects and a locked
+CPU learning development group; future projects are created in their scoped step.
 
 ## Boundaries and package ownership
 
@@ -187,3 +189,13 @@ SARSA handoff, per-learner RNG isolation, Linux verification or artifact gates.
 Those temporary probes did not alter workspace dependencies. T0 implements only
 the framework-free foundation and boundary delivery; it adds no learning dependency
 or concrete policy. Framework integration evidence remains a later-stage gate.
+
+## T1 implementation boundary
+
+T1 provides the two optional integration projects, not a learner. See the
+[Parallel contract](../integrations/game-pettingzoo/README.md) and
+[typed skrl contract](../integrations/game-skrl/README.md) for reset seeds, tensor
+representations, float32 rounding, exclusive ownership and quarantine recovery.
+Quality hooks and Windows/Linux CI select `--group learning`; baseline game
+distributions remain independent. T2 (#34) next adds the actual learner backends,
+including SARSA action handoff, owned exploration streams and value updates.

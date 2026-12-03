@@ -7,8 +7,8 @@ and a recorded decision to retain the scalar baseline. The
 through the existing decision and feedback boundaries. Phase 2A now targets skrl
 tabular SARSA and Q-learning through PettingZoo Parallel; Phase 2B retains the
 later supervised neural predictor. T0's framework-free contracts and finite-history
-encoder are implemented; framework adapters, concrete learners and training remain
-planned. The [tabular implementation plan](docs/tabular-implementation-plan.md)
+encoder and T1's PettingZoo-to-skrl adapters are implemented; learner backends,
+concrete policies and training remain planned. The [tabular implementation plan](docs/tabular-implementation-plan.md)
 defines issue dependencies, test gates, and independent validator reviews.
 
 Implementation tracking: [roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11)
@@ -595,7 +595,24 @@ PettingZoo Parallel reset/step results. `integrations/game-skrl` constructs the
 existing `skrl.envs.wrappers.torch.wrap_env(..., wrapper="pettingzoo")` and binds
 its results to our typed per-player collection contracts. Reuse that stock
 wrapper; do not create another tensor-conversion implementation. These two
-adapters are separate from policy-owned value updates.
+adapters are separate from policy-owned value updates. They are now implemented;
+see the [Parallel API contract](integrations/game-pettingzoo/README.md) and
+[typed collection contract](integrations/game-skrl/README.md).
+
+`SkrlCollection` returns immutable nominal states and completed learning samples.
+It validates CPU tensor shapes/dtypes, signed int32 IDs, finite float32 rewards,
+both player mappings and factual boundary flags before publishing a sample. Stock
+reward rounding is verified, while domain samples retain original core rewards.
+`RequestedReset` adapts public reset calls so every requested seed reaches the
+environment without private-field or global-RNG mutation. A collection claims its
+target once; immutable snapshot checks detect external core/adapter mutation.
+Uncertain reset/step/state failures quarantine the collection until explicit reset,
+retaining committed progress without automatic replay.
+
+The optional `learning` development group pins the released CPU stack through uv.
+Quality hooks and Windows/Linux CI explicitly select it, exercising integration
+tests without silent skips. Neither integration is a dependency of the engine,
+existing policies or CLI. T2 remains responsible for actual skrl learner adapters.
 
 The bridge exposes stable `observation_spaces` and `action_spaces` mappings as
 well as the corresponding methods, and supplies the state surface required by
@@ -1390,19 +1407,22 @@ workspace/
 |               |-- console.py
 |               |-- observed.py
 |               `-- plain.py
-|-- integrations/                             # Planned skrl learning path
+|-- integrations/                             # Optional implemented T1 bridge
 |   |-- game-pettingzoo/
 |   |   |-- src/game_pettingzoo/
 |   |   |   |-- environment.py
-|   |   |   |-- spaces.py
-|   |   |   `-- settings.py
+|   |   |   |-- lifecycle.py
+|   |   |   |-- players.py
+|   |   |   `-- spaces.py
 |   |   `-- tests/
 |   `-- game-skrl/
 |       |-- src/game_skrl/
 |       |   |-- base.py
-|       |   |-- environment.py                # Assemble stock PettingZooWrapper
-|       |   |-- player_bindings.py
-|       |   `-- settings.py
+|       |   |-- assembly.py                   # Assemble stock PettingZooWrapper
+|       |   |-- environment.py                # Validated typed collection
+|       |   |-- preflight.py
+|       |   |-- reset.py
+|       |   `-- validation.py
 |       `-- tests/
 |-- training/
 |   |-- tabular-training/                     # Planned before neural prediction
@@ -1482,7 +1502,7 @@ architecture update.
 | [4 - Instrument and measure](https://github.com/suvalaki/python-tic-tac-toe/issues/5) | Typed timing/measurement components, headless workloads, baseline reports, and recorded budget status | Timing aggregation correctness; measurement preserves actions/results; bounded sample retention; native pyperf comparison of plain/callback assemblies; separate CPU/wall operation diagnostics and history-memory measurements |
 | [5 - Optimize if required](https://github.com/suvalaki/python-tic-tac-toe/issues/6) | Evidence-backed correction of a measured budget miss, or a recorded decision to retain the baseline | Full behavioural regression checks; differential comparison with scalar reference; same-workload before/after reports; account for dependency, startup, memory, and packaged-size cost |
 | [T0 - Finite-state contracts](https://github.com/suvalaki/python-tic-tac-toe/issues/33) | Implemented: framework-free state/history and learner contracts; factual final-round delivery | Encoder uniqueness/cardinality/startup; size bounds; typing; player perspectives; terminal, cutoff and failed-delivery behavior; clean contract validator |
-| [T1 - PettingZoo-to-skrl bridge](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | Standard Parallel API followed by the existing skrl wrapper | Conformance, direct/wrapped equivalence, stable spaces, final observations/flags, reset, seeds, tensor dtype/shape and platform isolation; clean integration validator |
+| [T1 - PettingZoo-to-skrl bridge](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | Implemented: standard Parallel API followed by the existing skrl wrapper | Conformance, direct/wrapped equivalence, stable spaces, final observations/flags, reset, seeds, tensor dtype/shape and platform isolation; clean integration validator |
 | [T2 - skrl learner adapters](https://github.com/suvalaki/python-tic-tac-toe/issues/34) | Shared backend adaptation, prepared-action protocol and owned RNG | Hand-calculated targets; exploratory SARSA action reuse; repeated requests; independent streams; state lifetime; failures and snapshots; clean algorithm validator |
 | [T3 - SARSA policy](https://github.com/suvalaki/python-tic-tac-toe/issues/35) | Independent sarsa-policy project and CLI composition | Settings/builders, both players, table/context retention, adaptive/frozen behavior, cancellation, invalid config and wheels; clean policy validator |
 | [T4 - Q-learning policy](https://github.com/suvalaki/python-tic-tac-toe/issues/36) | Independent q-learning-policy project and CLI composition | Maximum versus sampled target, gamma=0 baseline, terminal/cutoff semantics, reset/retention, complete CLI sessions and isolation; clean policy validator |

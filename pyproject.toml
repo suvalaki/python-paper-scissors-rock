@@ -26,16 +26,22 @@ dev = [
     "xenon>=0.9,<1",
 ]
 
+learning = ["game-skrl"]
+
 [tool.uv.workspace]
 members = [
     "packages/game-engine",
     "packages/policy-support",
     "packages/policies/*",
     "apps/*",
+    "integrations/*",
 ]
 exclude = ["packages/policies/*.md"]
 
 [tool.uv.sources]
+game-pettingzoo = { workspace = true }
+game-skrl = { workspace = true }
+torch = { index = "pytorch-cpu" }
 game-engine = { workspace = true }
 random-policy = { workspace = true }
 fixed-policy = { workspace = true }
@@ -73,6 +79,8 @@ src = [
     "packages/policies/context-matching-policy/src",
     "apps/game-cli/src",
     "apps/game-benchmarks/src",
+    "integrations/game-pettingzoo/src",
+    "integrations/game-skrl/src",
 ]
 
 [tool.ruff.lint]
@@ -113,7 +121,11 @@ include = [
     "apps/game-cli/src",
     "apps/game-cli/tests",
     "apps/game-benchmarks/src",
+    "integrations/game-pettingzoo/src",
+    "integrations/game-skrl/src",
     "apps/game-benchmarks/tests",
+    "integrations/game-pettingzoo/tests",
+    "integrations/game-skrl/tests",
 ]
 
 [tool.ty.environment]
@@ -136,6 +148,8 @@ extra-paths = [
     "packages/policies/context-matching-policy/src",
     "apps/game-cli/src",
     "apps/game-benchmarks/src",
+    "integrations/game-pettingzoo/src",
+    "integrations/game-skrl/src",
 ]
 
 [tool.ty.rules]
@@ -161,6 +175,8 @@ testpaths = [
     "packages/policies/context-matching-policy/tests",
     "apps/game-cli/tests",
     "apps/game-benchmarks/tests",
+    "integrations/game-pettingzoo/tests",
+    "integrations/game-skrl/tests",
 ]
 addopts = [
     "-ra",
@@ -192,6 +208,8 @@ source = [
     "context_matching_policy",
     "game_cli",
     "game_benchmarks",
+    "game_pettingzoo",
+    "game_skrl",
 ]
 relative_files = true
 
@@ -217,5 +235,12 @@ targets = [
     "packages/policies/context-matching-policy/src",
     "apps/game-cli/src",
     "apps/game-benchmarks/src",
+    "integrations/game-pettingzoo/src",
+    "integrations/game-skrl/src",
 ]
 # Tests use pytest assertions; production source is scanned without exclusions.
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

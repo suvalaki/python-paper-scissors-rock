@@ -173,7 +173,7 @@ follows the [callback work](https://github.com/suvalaki/python-tic-tac-toe/issue
 in the review stack; retain the old reports as historical evidence and collect a
 new native baseline for current comparisons.
 
-## Planned learning implementation
+## Learning integration and next steps
 
 Phase 2A will use **skrl's PyTorch-backed tabular SARSA and Q-learning**. The
 integration path is our core environment -> PettingZoo Parallel -> skrl's stock
@@ -191,29 +191,35 @@ The [tabular implementation plan](docs/tabular-implementation-plan.md) links eve
 stage to its issue, tests, quality/coverage/build checks and a fresh independent
 validator review. T0's framework-free contracts and history encoder are implemented
 in [policy support](packages/policy-support/README.md#finite-history-foundation).
-PettingZoo/skrl adapters and concrete tabular policies remain planned.
+The [PettingZoo adapter](integrations/game-pettingzoo/README.md) and
+[typed skrl bridge](integrations/game-skrl/README.md) now implement T1. Learner
+backends, concrete tabular policies and training remain planned.
 
 ## Tests and quality checks
 
 Run the complete configured quality gate:
 
 ```console
-uv run --locked pre-commit run --all-files
+uv run --locked --group learning pre-commit run --all-files
 uv lock --check
 uv build --all-packages
 ```
+
+The optional `learning` development group installs the locked CPU integration
+stack. Full hooks and CI explicitly select it; integration tests are not skipped.
+Baseline game distributions remain independent of these dependencies.
 
 The Python hooks scan the configured package source and tests, including source
 files not yet tracked by Git. The equivalent individual checks are:
 
 ```console
-uv run --locked ruff format --check .
-uv run --locked ruff check .
-uv run --locked ty check
-uv run --locked pytest
-uv run --locked pre-commit run bandit --all-files
-uv run --locked pre-commit run radon --all-files
-uv run --locked pre-commit run complexity --all-files
+uv run --locked --group learning ruff format --check .
+uv run --locked --group learning ruff check .
+uv run --locked --group learning ty check
+uv run --locked --group learning pytest
+uv run --locked --group learning pre-commit run bandit --all-files
+uv run --locked --group learning pre-commit run radon --all-files
+uv run --locked --group learning pre-commit run complexity --all-files
 ```
 
 Ruff enforces annotations alongside formatting and lint rules. The type checker
@@ -243,8 +249,8 @@ categories, so missing imports or unrelated failures cannot count as success.
 To inspect the examples directly:
 
 ```console
-uv run --locked ty check packages/game-engine/examples/type_contracts/valid.py
-uv run --locked ty check packages/game-engine/examples/type_contracts/wrong_policy.py
+uv run --locked --group learning ty check packages/game-engine/examples/type_contracts/valid.py
+uv run --locked --group learning ty check packages/game-engine/examples/type_contracts/wrong_policy.py
 ```
 
 The second command intentionally exits unsuccessfully. The Hadolint hook is

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "game-skrl"
+version = "0.1.0"
+description = "Validated CPU bindings around skrl's stock PettingZoo wrapper."
+requires-python = ">=3.13"
+dependencies = ["game-pettingzoo>=0.1,<0.2", "skrl[torch]==2.1.2", "torch==2.15.0"]
+
+[tool.uv.sources]
+game-pettingzoo = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/game_skrl"]
