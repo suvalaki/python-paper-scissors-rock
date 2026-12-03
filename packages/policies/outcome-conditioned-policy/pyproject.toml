@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "outcome-conditioned-policy"
+version = "0.1.0"
+description = "The deterministic OutcomeConditioned matrix-game strategy."
+requires-python = ">=3.13"
+dependencies = ["game-engine>=0.1,<0.2", "policy-support>=0.1,<0.2"]
+
+[project.optional-dependencies]
+settings = ["policy-support[settings]>=0.1,<0.2", "pydantic-settings>=2.12,<3"]
+
+[tool.uv.sources]
+game-engine = { workspace = true }
+policy-support = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/outcome_conditioned_policy"]

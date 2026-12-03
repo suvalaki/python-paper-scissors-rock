@@ -2,7 +2,9 @@
 
 Status: Phase 1 is implemented: contracts, scalar environment/runtime/history,
 random/fixed policies, console application, instrumentation, performance evidence,
-and a recorded decision to retain the scalar baseline. Phase 2 learning integration
+and a recorded decision to retain the scalar baseline. The
+[deterministic policy catalogue](packages/policies/README.md) adds ten strategies
+through the existing decision and feedback boundaries. Phase 2 learning integration
 and prediction remain planned. The target layout below
 is introduced incrementally.
 
@@ -54,7 +56,7 @@ flowchart TB
             Channel["Typed client, codec, channel"]
         end
         subgraph Local["In-process policy libraries"]
-            Builtins["Random and fixed policies"]
+            Builtins["Random, fixed, and history-aware policies"]
             Predictor["Neural policy, model, encoder - later"]
         end
     end
@@ -131,6 +133,10 @@ flowchart LR
     CLI["Console application"] --> Engine["Game engine public API"]
     CLI --> Random["Random policy"]
     CLI --> Fixed["Fixed policy"]
+    CLI --> Histories["Ten independent history-policy libraries"]
+    Histories --> Support["Shared policy support library"]
+    Histories --> Engine
+    Support --> Engine
     Random --> Engine
     Fixed --> Engine
     Bridge["PettingZoo bridge"] --> Engine
@@ -492,6 +498,19 @@ environment. Training applications have their own settings and entry points.
 ## 5. Policies, learning, and framework integration
 
 ### 5.1 In-process policies
+
+The [independent policy libraries](packages/policies/README.md) add reactive rules,
+empirical frequency responses, conditional responses, and bounded joint-context
+matching. Its generic matrix-specific builder preserves the combined decision
+and feedback capability through shared primitives in `packages/policy-support`.
+Every policy has its own project, source, builder, settings, and tests directly
+under `packages/policies`. The CLI explicitly registers each receiver at assembly;
+no concrete policy dependency or learning code is added to the engine. A literal
+settings discriminator preserves opponent identity across command serialization.
+Policy inference remains standard-library-only, with optional Pydantic Settings
+configuration. The catalogue specifies cold starts, tie-breaking, memory bounds,
+player-relative payoffs, and the later progression to finite-state value methods
+and approximators.
 
 The first policy libraries implement random selection and fixed selection. They
 use direct typed calls. A fixed policy validates catalogue compatibility during
@@ -968,6 +987,16 @@ workspace/
 |   |   |           |-- process.py
 |   |   |           `-- policy_host.py
 |   |   `-- tests/
+|   |-- policy-support/
+|   |   |-- src/policy_support/                # Shared lifecycle and response primitives
+|   |   |   |-- base.py
+|   |   |   |-- builders/base.py
+|   |   |   |-- memory/                       # Abstract cumulative/windowed state
+|   |   |   |-- settings/                     # Optional configuration base
+|   |   |   |-- response.py
+|   |   |   |-- sample.py
+|   |   |   `-- validation.py
+|   |   `-- tests/
 |   `-- policies/
 |       |-- random-policy/
 |       |   `-- src/random_policy/
@@ -979,6 +1008,17 @@ workspace/
 |       |       |-- policy.py
 |       |       |-- builder.py
 |       |       `-- settings.py
+|       |-- mirror-last-policy/               # Each project has policy.py,
+|       |-- counter-last-policy/              # builder.py, settings.py,
+|       |-- win-stay-lose-counter-policy/      # package metadata, and tests
+|       |-- imitate-winner-policy/
+|       |-- cumulative-frequency-policy/
+|       |-- windowed-frequency-policy/
+|       |-- recency-weighted-policy/
+|       |-- outcome-conditioned-policy/
+|       |-- transition-response-policy/
+|       |-- context-matching-policy/
+|       |-- README.md                          # Policy catalogue and progression
 |       `-- next-move-policy/                  # Planned prediction stage
 |           `-- src/next_move_policy/
 |               |-- policy.py
@@ -1065,7 +1105,7 @@ workspace/
 |   |-- README.md
 |   |-- optimization.md
 |   `-- reports/
-`-- tests/                                    # Planned cross-package integration
+`-- tests/policy_tests/                       # Cross-policy contracts and trajectory fixtures
     `-- integration/
 ```
 

@@ -1,9 +1,10 @@
 """Optional policy configuration can be embedded in any consuming application."""
 
 from collections.abc import Hashable
+from typing import Literal
 
 from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, CliSuppress, SettingsConfigDict
 
 from game_engine.domain.choices import ChoiceCatalogue
 from random_policy.builder import RandomPolicyBuilder
@@ -19,6 +20,7 @@ class RandomPolicySettings[ActionT: Hashable](BaseSettings):
     seed: int | None = Field(
         default=None, ge=0, description="Policy seed; overrides the session seed"
     )
+    kind: CliSuppress[Literal["random"]] = "random"
 
     def build(
         self, catalogue: ChoiceCatalogue[ActionT], seed: int | None = None

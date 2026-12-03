@@ -9,6 +9,7 @@ from game_cli.callbacks.presentation import ObservedPresentation
 from game_cli.commands.play import PlayCommand
 from game_cli.contracts.base import TextInput, TextOutput
 from game_cli.game import STANDARD_GAME, Gesture, Observation, Record
+from game_cli.opponent import build_opponent
 from game_cli.parsing.gesture import GestureInputParser
 from game_cli.parsing.observed import ObservedParser
 from game_cli.participants.human_console import HumanConsoleParticipant
@@ -42,9 +43,8 @@ def construct_game(
         ObservedPresentation(renderer, middleware),
         ObservedParser(GestureInputParser(), middleware),
     )
-    ai = AiParticipant[Observation, Gesture](
-        command.opponent.build(STANDARD_GAME.catalogue, command.seed)
-    )
+    opponent = build_opponent(command.opponent, STANDARD_GAME.catalogue, command.seed)
+    ai = AiParticipant[Observation, Gesture](opponent.policy)
     return SessionPlan[MatrixState[Gesture], Observation, Gesture](
         context,
         command.rounds,
@@ -52,6 +52,6 @@ def construct_game(
         PlayerPair(human, ai),
         InMemoryHistory[Record],
         renderer,
-        PlayerPair((), ()),
+        PlayerPair((), opponent.feedback),
         callbacks=callbacks,
     )
