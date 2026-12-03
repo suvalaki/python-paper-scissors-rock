@@ -3,8 +3,9 @@
 A uv-managed workspace for a typed decision engine and independently packaged
 policies, applications, and integrations.
 
-The current library contains generic public contracts and immutable domain records.
-Concrete environment, runtime, policy, and console components are tracked in the
+The current library contains generic public contracts, immutable domain records,
+scalar matrix rules/environment, match orchestration, and in-memory history.
+Policy and console components are tracked in the
 [implementation roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11).
 [Step 0](https://github.com/suvalaki/python-tic-tac-toe/issues/1) contains the public
 API foundation. The [architecture](architecture.md) describes the component
@@ -53,6 +54,14 @@ The contracts preserve observation, action, feedback, and record types across
 component boundaries. Feedback is a separate capability from selecting an action.
 Session completion, cancellation, and failure have distinct result types. Full
 transition records remain separate from player-specific feedback.
+
+`MatrixSpecification` validates square finite zero-sum rewards once; its explicit
+absolute tolerance defaults to exact comparisons. `ZeroSumMatrixRules` indexes
+catalogue actions once, and `MatrixEnvironment` owns canonical scores and replaces
+state only after a complete valid joint action. `MatchRuntime` accepts participants,
+a fresh-history factory, a renderer, and explicitly registered feedback receivers.
+It retains committed progress when recording or delivery fails. Finalization
+diagnostics are returned separately in `RunReport` and never replay a round.
 
 The [console application](https://github.com/suvalaki/python-tic-tac-toe/issues/4)
 is a later workspace project with its own entry point.

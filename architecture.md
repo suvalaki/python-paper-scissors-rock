@@ -1,7 +1,7 @@
 # Game engine architecture
 
-Status: the public contracts and domain records are implemented. Concrete runtime,
-policy, console, and integration components remain planned. The target layout below
+Status: public contracts, scalar matrix environment, match runtime, and in-memory
+history are implemented. Policy, console, and integration components remain planned. The target layout below
 is introduced incrementally.
 
 Implementation tracking: [roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11)
