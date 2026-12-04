@@ -16,6 +16,7 @@ from policy_support.tabular.metadata import TableMetadata
 from policy_support.tabular.models import LearningSample
 from policy_support.tabular.objective import ContinuingDiscountedReward
 from policy_support.tabular.policy_base import TablePolicy
+from policy_support.tabular.policy_binding import PolicyBinding
 from policy_support.tabular.policy_context import Idle
 from policy_support.tabular.space import HistorySpace
 
@@ -30,26 +31,31 @@ class AdaptiveTablePolicy[ActionT: Hashable, SnapshotT](TablePolicy[ActionT]):
     ) -> None:
         super().__init__(catalogue, space, objective)
         self._factory = factory
-        self._backend: SegmentBackend[ActionT, SnapshotT] | None = None
-        self._metadata: TableMetadata[ActionT] | None = None
-        self._initial: SnapshotT | None = None
+        self._binding: PolicyBinding[ActionT, SnapshotT] | None = None
 
     def _bind(
         self, metadata: TableMetadata[ActionT]
     ) -> SegmentBackend[ActionT, SnapshotT]:
+        self._validate_metadata(metadata)
+        if self._binding is None:
+            self._binding = self._fresh_binding(metadata)
+        else:
+            self._binding.metadata.require_compatible(metadata)
+        return self._binding.backend
+
+    def _fresh_binding(
+        self, metadata: TableMetadata[ActionT]
+    ) -> PolicyBinding[ActionT, SnapshotT]:
+        backend = self._factory.create(metadata, self._space)
+        return PolicyBinding(metadata, backend, backend.snapshot())
+
+    def _validate_metadata(self, metadata: TableMetadata[ActionT]) -> None:
         if (
             metadata.specification.catalogue != self._catalogue
             or metadata.shape != self._space.shape
             or metadata.objective != self._objective
         ):
             raise ValueError("table does not match the configured policy")
-        if self._backend is None:
-            backend = self._factory.create(metadata, self._space)
-            self._initial = backend.snapshot()
-            self._metadata, self._backend = metadata, backend
-        elif self._metadata is not None:
-            self._metadata.require_compatible(metadata)
-        return self._backend
 
     @override
     def _on_start(
@@ -78,8 +84,8 @@ class AdaptiveTablePolicy[ActionT: Hashable, SnapshotT](TablePolicy[ActionT]):
 
     @override
     def _on_fault(self) -> None:
-        if self._backend is not None:
-            self._backend.quarantine()
+        if self._binding is not None:
+            self._binding.backend.quarantine()
 
     def snapshot(self) -> SnapshotT:
         self._require_inactive()
@@ -87,18 +93,26 @@ class AdaptiveTablePolicy[ActionT: Hashable, SnapshotT](TablePolicy[ActionT]):
 
     def restore(self, snapshot: SnapshotT) -> None:
         self._require_inactive()
-        backend = self._bind(self._factory.metadata(snapshot))
-        backend.restore(snapshot)
+        metadata = self._factory.metadata(snapshot)
+        self._validate_metadata(metadata)
+        binding = self._binding
+        if binding is None:
+            binding = self._fresh_binding(metadata)
+            binding.backend.restore(snapshot)
+            self._binding = binding
+        else:
+            binding.metadata.require_compatible(metadata)
+            binding.backend.restore(snapshot)
         self._phase = Idle()
 
     def reset_learned(self) -> None:
         self._require_inactive()
-        if self._initial is not None:
-            self.restore(self._initial)
+        if self._binding is not None:
+            self.restore(self._binding.initial)
 
     def _require_backend(self) -> SegmentBackend[ActionT, SnapshotT]:
-        if self._backend is None:
+        if self._binding is None:
             raise RuntimeError(
                 "start a session or restore metadata before accessing values"
             )
-        return self._backend
+        return self._binding.backend

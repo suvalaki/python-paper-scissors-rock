@@ -28,7 +28,9 @@ while each session starts with empty history and fresh decision identities.
 
 `snapshot()` and `restore(snapshot)` are available only outside active sessions.
 Restore can bind a new compatible policy. `reset_learned()` explicitly restores
-the fresh model, including its initial random stream. `policy.frozen()` returns a
+the fresh model. A rejected first restore leaves the policy unbound and available
+for another compatible game. Reset includes the initial random stream.
+`policy.frozen()` returns a
 `FrozenSarsaPolicy` over immutable table data, with deterministic catalogue-first
 greedy ties and no parameter/visit updates. Frozen evaluation and settings import
 without skrl/Torch. Portable file loading/CLI frozen-table commands follow in T5;
