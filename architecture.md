@@ -24,8 +24,8 @@ The game engine is a reusable library for simultaneous decisions over a finite
 choice catalogue. It contains the environment, orchestration, public contracts,
 history abstraction, and adapters for communicating with policies.
 
-The console application, concrete policy libraries, learning integration, and
-training application are separate workspace projects. The console application
+The concrete rock-paper-scissors app, reusable game-cli console library, concrete
+policy libraries, learning integration and training machinery are separate workspace projects. The console application
 and engine normally execute in one process. An external policy executable runs in
 another process behind an engine-owned adapter.
 
@@ -150,10 +150,11 @@ Operational diagnostics are separate from replayable domain history.
 
 ```mermaid
 flowchart LR
-    CLI["Console application"] --> Engine["Game engine public API"]
-    CLI --> Random["Random policy"]
-    CLI --> Fixed["Fixed policy"]
-    CLI --> Histories["Ten independent history-policy libraries"]
+    App["rock-paper-scissors app"] --> CLI["game-cli library"]
+    CLI --> Engine["Game engine public API"]
+    App --> Random["Random policy"]
+    App --> Fixed["Fixed policy"]
+    App --> Histories["Ten independent history-policy libraries"]
     Histories --> Support["Shared policy support library"]
     Histories --> Engine
     Support --> Engine
@@ -169,8 +170,8 @@ flowchart LR
     Backend --> Skrl
     Sarsa["sarsa-policy"] --> Backend
     QLearning["q-learning-policy"] --> Backend
-    CLI -. optional learning assembly .-> Sarsa
-    CLI -. optional learning assembly .-> QLearning
+    App -. optional learning assembly .-> Sarsa
+    App -. optional learning assembly .-> QLearning
     Sarsa --> Support
     QLearning --> Support
     Training["Tabular training application"] --> SkrlBridge
@@ -541,41 +542,62 @@ sequenceDiagram
 
 ## 4. Console application and component assembly
 
-The CLI is a separate installable application package. It imports the engine and
-selected policy libraries, constructs concrete components, and injects them into
-the runtime. The engine never imports the CLI or discovers concrete policies
-through its own implementation modules.
+The runnable application is `apps/rock-paper-scissors`. It owns Gesture, the
+standard catalogue/rewards, concrete policy command schemas, entry points, dataset
+specializations and benchmark profiles. `packages/game-cli` is a reusable matrix
+console library. Neither it nor the engine, policies, trainer or benchmark machinery
+imports this application.
 
-Use Pydantic Settings and `CliApp` with composed, precisely typed settings. Each
-command has its own settings model. The initial play command supplies a positive
-round budget, a random or fixed opponent configuration, the required fixed choice,
-and an optional reproducibility seed. The initial catalogue is a supplied game
-specification; custom specification loading can extend that boundary later.
+A `MatrixConsoleDefinition[ActionT]` composes the typed MatrixSpecification,
+InputParser and PresentationFactory. `GameApplication[ActionT]` receives it plus a
+CommandConfiguration[ActionT]. Its abstract PlayCommand/PlayArguments/GameSettings
+bases retain ActionT; concrete applications supply Pydantic Settings schemas and
+CliApp parsing, named policy registration and build_opponent implementations.
+ConfiguredOpponent carries the matching decision policy and explicit feedback
+receivers. Construction still produces one SessionPlan with one environment driver.
+Portable text-table restrictions belong to the concrete app command, not every
+matrix console. Other applications can expose integer enum identities and their own
+policy catalogue without editing this library.
 
-The canonical `PlayCommand` has one `opponent` field: a supported policy-settings
-instance. `PlayArguments` is the terminal adapter for the named `random` / `fixed`
-subcommands and creates that command without constructing a policy. Each policy
-package owns its generic settings model and builder. Shared builder contracts
-live in the engine and preserve the catalogue/action relationship. Policy-specific
-seeds override the session fallback; the CLI supplies match settings and consumes
-the selected model's factory capability.
+`View[ModelT, ResultT]` declares presentation. GameView, HistoryView and StatusView
+specialize the public matrix model; PlainGameView, PlainHistoryView and
+PlainStatusView produce text. ConsoleViews and PlainPresentationFactory assemble
+these independently replaceable parts. CatalogueLabels validates input/display
+names without reading an action's enum value. A typed parser handles names,
+positions, retries and cancellation.
 
-Validated settings and command values are frozen so mutation cannot bypass their
-invariants. Terminal diagnostics and flushing are best effort on broken or closed
-streams, preserving the intended error exit code. Real failed standard output
-descriptors are detached during shutdown to avoid a second interpreter flush error;
-healthy and injected streams remain untouched.
+The optional game-cli[tui] namespace adds TuiView[ModelT, WidgetT], a generic
+TextualView adapter, named game/history/status widget views and MatrixTui. The
+screen posts public presentation messages from a single worker running the existing
+GameApplication/SessionPlan. Prompt tokens distinguish retries and reject stale or
+duplicate submissions. Closing input unblocks the worker; an actual completion
+signal distinguishes a finished thread from a cancelled framework wrapper. Display
+history is bounded and reconciles the final committed record after delivery failure.
+No view or UI observer updates a policy or independently steps an environment.
 
-Random and fixed configurations have distinct named types and factories. Closed
-identities can be selected through enums or literals; behaviour is provided by
-the assembled strategy object. Independent random streams prevent unintentionally
-coupling different participants. Reproducibility is scoped to a recorded backend
-and version, not promised across unrelated random-number implementations.
+```mermaid
+flowchart LR
+    App[rock-paper-scissors assembly] --> Definition[Typed game definition]
+    App --> Settings[Concrete Pydantic command schemas]
+    App --> Plain[Plain view composition]
+    App --> TUI[Optional TUI view composition]
+    Definition --> CLI[Reusable game-cli]
+    Settings --> CLI
+    Plain --> CLI
+    TUI --> CLI
+    CLI --> Runtime[One SessionPlan / match driver]
+    Runtime --> Environment[Matrix environment]
+    Runtime --> Feedback[Policy-owned feedback updates]
+    Runtime --> Views[Game / history / status contracts]
+```
 
-The human console participant is an implementation of the participant contract.
-It reads terminal input through injected input facilities. Its renderer handles
-prompts, validation feedback, and results. Raw text does not cross into the
-environment. Training applications have their own settings and entry points.
+`rock-paper-scissors` and `python -m rock_paper_scissors` launch the standard app;
+`matrix-game` remains its command alias. Deliberate Python API moves and reusable
+assembly examples are documented in [the application guide](docs/application-separation.md).
+Game-specific dataset scaffolds mirror their reusable providers under
+[the app](apps/rock-paper-scissors/datasets/README.md). Generated data/cache roots
+are separate. The [dataset proposal](docs/datasets-architecture.md) retains typed
+classifiers and mappings, chronological partitioning and exactly-one-update rules.
 
 ## 5. Policies, learning, and framework integration
 
@@ -978,7 +1000,8 @@ logged behavior cannot silently become on-policy SARSA data. The generic storage
 reader can carry declared record types without coupling the engine to providers.
 
 The accepted provider layout keeps each reusable implementation in its own
-project under `packages/datasets/`. A game can expose a separately packaged typed
+project under `packages/datasets/`; shared mechanics live in
+`packages/dataset-support`. A game can expose a separately packaged typed
 specialization under `apps/rock-paper-scissors/datasets/` with a distinct name,
 concrete settings/builder, action catalogue, mappings and application defaults.
 Specializations compose provider algorithms, validation and caching. Stock-based
@@ -1220,13 +1243,13 @@ training code, or further policy implementations. Preserve separate timings for:
 - Rendering/formatting and terminal output.
 - End-to-end round latency, session throughput, and retained history growth.
 
-The optional `game-benchmarks` application uses `pyperf>=2.11,<3` for performance
+The reusable `game-benchmarks` package uses `pyperf>=2.11,<3` for performance
 experiments. pyperf owns worker processes, loop calibration, warmups, measured
 values, result serialization, statistics, and comparisons. The engine, policies,
 and console application do not acquire that dependency. The public
 `matrix-benchmark` command remains a Pydantic Settings / `CliApp` interface. It
 maps optional native controls and a compact validated workload job to the
-internal `game_benchmarks.worker` module, which uses pyperf's official `Runner`.
+app-owned `rock_paper_scissors.benchmarks.worker` module, which uses pyperf's official `Runner`.
 The native worker parser is a framework implementation boundary.
 
 `headless_plain` and `headless_callbacks` each time fresh assembly, a complete
@@ -1536,61 +1559,29 @@ workspace/
 |               `-- learning/
 |                   |-- base.py
 |                   `-- supervised.py
-|-- apps/
-|   |-- game-cli/
-|   |   `-- src/game_cli/
-|   |       |-- __main__.py
-|   |       |-- application.py
-|   |       |-- cli.py
-|   |       |-- settings.py
-|   |       |-- assembly.py
-|   |       |-- construction.py
-|   |       |-- game.py
-|   |       |-- terminal.py
-|   |       |-- contracts/base.py
-|   |       |-- commands/
-|   |       |   |-- base.py
-|   |       |   `-- play.py
-|   |       |-- callbacks/
-|   |       |   |-- events.py
-|   |       |   |-- input.py
-|   |       |   |-- output.py
-|   |       |   |-- presentation.py
-|   |       |   `-- scopes.py
-|   |       |-- parsing/
-|   |       |   |-- base.py
-|   |       |   |-- gesture.py
-|   |       |   |-- observed.py
-|   |       |   `-- results.py
-|   |       |-- participants/human_console.py
-|   |       `-- rendering/plain.py
-|   `-- game-benchmarks/
-|       `-- src/game_benchmarks/
-|           |-- application.py
-|           |-- cli.py
-|           |-- console_labels.py
-|           |-- diagnostics.py
-|           |-- errors.py
-|           |-- execution.py
-|           |-- headless.py
-|           |-- history_growth.py
-|           |-- interactive.py
-|           |-- job.py
-|           |-- json_output.py
-|           |-- observed.py
-|           |-- profiling.py
-|           |-- reporting.py
-|           |-- settings.py
-|           |-- schemas.py
-|           |-- startup_probe.py
-|           |-- telemetry.py
-|           |-- validation.py
-|           |-- worker.py
-|           `-- workloads/
-|               |-- base.py
-|               |-- console.py
-|               |-- observed.py
-|               `-- plain.py
+|-- packages/game-cli/                       # Reusable typed matrix console library
+|   |-- src/game_cli/
+|   |   |-- definition.py, application.py, construction.py
+|   |   |-- commands/play.py, settings.py, configuration/
+|   |   |-- labels/, parsing/, participants/, callbacks/
+|   |   |-- views/                            # Generic contracts and plain views
+|   |   `-- tui/                              # Optional widget views and worker bridge
+|   `-- tests/
+|-- packages/game-benchmarks/                # Generic headless workloads and machinery
+|   |-- src/game_benchmarks/
+|   |   |-- profiles/base.py, registration.py, execution.py
+|   |   |-- headless.py, telemetry.py, diagnostics.py
+|   |   `-- worker.py
+|   `-- tests/
+|-- packages/datasets/                       # Independent provider/loader scaffolds
+|-- apps/rock-paper-scissors/
+|   |-- src/rock_paper_scissors/
+|   |   |-- game.py, definition.py, settings.py, commands.py
+|   |   |-- application.py, cli.py, tui.py
+|   |   |-- training/                         # Concrete defaults over shared machinery
+|   |   `-- benchmarks/                       # Console/startup profiles and composed suite
+|   |-- datasets/                            # Mirrored maintained specialization scaffolds
+|   `-- tests/
 |-- benchmarks/
 |   |-- README.md
 |   |-- optimization.md
@@ -1633,7 +1624,7 @@ for changing a decision with the associated implementation milestone.
 
 ## 10. Implementation stages and verification gates
 
-Stages 0–5 describe the completed application/performance foundation. The
+Stages 0Ã¢â‚¬â€œ5 describe the completed application/performance foundation. The
 deterministic policy progression is also implemented in the existing review
 history. The next sequence is Phase 2A's finite-state skrl integration, followed
 by the planned Phase 2B supervised predictor. The
@@ -1706,3 +1697,16 @@ restored histories, recurrent models, and
 independently hosted services follow as separate implementations. Preserve the
 measurement baseline and add representative workload evidence before expanding
 their runtime or dependency footprint.
+
+
+### Dataset implementation refinement
+
+Dataset providers produce typed histories through the engine storage contracts.
+Each provider/loader is an independent project under `packages/datasets`; shared
+contracts and in-memory reader mechanics live at `packages/dataset-support`.
+The stock loader reuses yfinance in its own selected distribution; generic
+transforms and the engine import no downloader or DataFrame framework. Persistent
+caching belongs to later storage strategies such as Postgres or PyArrow/Hugging
+Face, rather than provider-local cache implementations. The
+[dataset architecture](docs/datasets-architecture.md) records the typed boundaries,
+required explicit settings and stages #48 through #51.

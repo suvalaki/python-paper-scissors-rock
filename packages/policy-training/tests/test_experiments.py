@@ -9,8 +9,11 @@ from policy_support.artifacts.tables import load_table
 from policy_support.artifacts.text import TextActions
 from policy_training.checkpoints import export_primary, load_checkpoint, save_checkpoint
 from policy_training.experiment import Experiment
-from policy_training.settings.experiments import OpponentExperiment, SelfPlayExperiment
 from policy_training.settings.learners import QLearningLearner, SarsaLearner
+from rock_paper_scissors.training.experiments import (
+    OpponentExperiment,
+    SelfPlayExperiment,
+)
 
 
 @pytest.mark.parametrize(

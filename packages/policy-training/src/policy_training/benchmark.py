@@ -41,9 +41,11 @@ def run_benchmark(settings: BenchmarkSettings, root: Path) -> None:
     subprocess.run(command, check=True)  # nosec B603
 
 
-def _run(args: list[str] | None) -> int:
+def _run(
+    args: list[str] | None, settings_type: type[BenchmarkSettings] = BenchmarkSettings
+) -> int:
     try:
-        settings = CliApp.run(BenchmarkSettings, cli_args=args, cli_exit_on_error=False)
+        settings = CliApp.run(settings_type, cli_args=args, cli_exit_on_error=False)
     except (ValidationError, SettingsError) as error:
         write_diagnostic(f"Configuration error: {error}")
         return 2
@@ -59,3 +61,9 @@ def _run(args: list[str] | None) -> int:
 
 def main(args: list[str] | None = None) -> int:
     return run_terminal(lambda: _run(args))
+
+
+def run_with_settings(
+    args: list[str] | None, settings_type: type[BenchmarkSettings]
+) -> int:
+    return run_terminal(lambda: _run(args, settings_type))

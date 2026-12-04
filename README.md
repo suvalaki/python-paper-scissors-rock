@@ -42,8 +42,9 @@ packages/policies/
   README.md              # Policy catalogue, progression, and usage
 packages/policy-support/  # Shared lifecycle, memory, encoding and portable table data
 packages/policy-training/ # Separate experiment, checkpoint and evaluation application
-apps/game-cli/           # Playable terminal application
-apps/game-benchmarks/    # Optional pyperf benchmarks and callback diagnostics
+packages/game-cli/       # Reusable typed console components and views
+packages/game-benchmarks/ # Reusable matrix benchmark machinery
+apps/rock-paper-scissors/ # Concrete game, console/TUI, profiles and dataset definitions
 benchmarks/              # Workload documentation and versioned evidence
 ```
 
@@ -92,7 +93,7 @@ It retains committed progress when recording or delivery fails. Finalization
 diagnostics are returned separately in `RunReport` and never replay a round.
 
 The [console application](https://github.com/suvalaki/python-tic-tac-toe/issues/4)
-has its own `matrix-game` entry point and a `python -m game_cli` equivalent.
+has its own `matrix-game` entry point and a `python -m rock_paper_scissors` equivalent.
 
 `RandomPolicy[ActionT]` accepts an injected `random.Random` instance; give each
 participant its own generator. `FixedPolicy[ActionT]` accepts a selected action
@@ -110,8 +111,15 @@ The terminal parsing adapter selects that instance and preserves its action type
 
 ## Play
 
+The [application guide](docs/application-separation.md) covers reusable views, the optional
+TUI, app-owned training defaults, benchmark suites and Python import migrations.
+`matrix-game` remains an alias of the concrete application. Install the `tui`,
+`benchmarks` or `training` app extra for the corresponding optional commands.
+
+
 ```console
-uv run --locked matrix-game play --rounds 5 --seed 42 random
+uv run --locked rock-paper-scissors play --rounds 5 --seed 42 random
+uv run --locked rock-paper-scissors-tui play --rounds 5 --seed 42 random
 uv run --locked matrix-game play --rounds 3 fixed --choice rock
 uv run --locked matrix-game play --help
 ```

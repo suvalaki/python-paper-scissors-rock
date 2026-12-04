@@ -19,3 +19,7 @@ build/
 .tools/
 .DS_Store
 Thumbs.db
+
+# Generated datasets and caches are separate from maintained app definitions.
+/artifacts/
+/.cache/datasets/

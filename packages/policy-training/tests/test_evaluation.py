@@ -4,10 +4,10 @@ import pytest
 
 from policy_training.evaluation import AdaptiveEvaluation, FrozenEvaluation, evaluate
 from policy_training.experiment import Experiment
-from policy_training.settings.experiments import OpponentExperiment
 from policy_training.settings.learners import QLearningLearner, SarsaLearner
 from policy_training.versions import inference
 from random_policy.settings import RandomPolicySettings
+from rock_paper_scissors.training.experiments import OpponentExperiment
 
 
 def test_frozen_and_adaptive_reports_are_reproducible_and_separate() -> None:

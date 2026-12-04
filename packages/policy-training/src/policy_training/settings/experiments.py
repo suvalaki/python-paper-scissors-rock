@@ -5,12 +5,9 @@ from typing import Annotated, Literal, Self
 from pydantic import BeforeValidator, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from fixed_policy.settings import FixedPolicySettings
 from game_engine.domain.choices import ChoiceCatalogue
 from game_engine.domain.identities import PlayerId
 from game_engine.domain.specification import MatrixSpecification
-from game_engine.presets.paper_scissors_rock import STANDARD_GAME
-from mirror_last_policy.settings import MirrorLastPolicySettings
 from policy_support.settings.counts import Count, reject_boolean
 from policy_training.settings.learners import (
     LearnerSettings,
@@ -30,10 +27,8 @@ class ExperimentBase(BaseSettings):
         env_prefix="POLICY_TRAIN_",
         env_nested_delimiter="__",
     )
-    actions: tuple[str, ...] = tuple(
-        action.value for action in STANDARD_GAME.catalogue.actions
-    )
-    rewards: tuple[tuple[RewardNumber, ...], ...] = STANDARD_GAME.rewards
+    actions: tuple[str, ...]
+    rewards: tuple[tuple[RewardNumber, ...], ...]
     tolerance: RewardNumber = 0
     learner: LearnerSettings = Field(default_factory=QLearningLearner)
     rounds: Count = Field(default=100, ge=1)
@@ -57,12 +52,7 @@ class ExperimentBase(BaseSettings):
 
 class OpponentExperiment(ExperimentBase):
     kind: Literal["opponents"] = "opponents"
-    opponents: tuple[OpponentSettings, ...] = Field(
-        default_factory=lambda: (
-            FixedPolicySettings[str](choice="rock"),
-            MirrorLastPolicySettings[str](),
-        )
-    )
+    opponents: tuple[OpponentSettings, ...]
 
     @model_validator(mode="after")
     def validate_schedule(self) -> Self:

@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from policy_support.settings.counts import Count
-from policy_training.settings.experiments import ExperimentSettings, OpponentExperiment
+from policy_training.settings.experiments import ExperimentSettings
 
 
 class BenchmarkSettings(BaseSettings):
@@ -17,7 +17,7 @@ class BenchmarkSettings(BaseSettings):
         cli_exit_on_error=False,
         cli_enforce_required=True,
     )
-    experiment: ExperimentSettings = Field(default_factory=OpponentExperiment)
+    experiment: ExperimentSettings
     segments: Count = Field(default=1, ge=1)
     output: Path
     processes: Count | None = Field(default=None, ge=1)

@@ -48,7 +48,7 @@ or restore is rejected.
 
 Install `sarsa-policy[settings,learning]` for standalone adaptive construction,
 or select `--group learning` in this workspace. `settings` alone adds Pydantic
-Settings; `learning` adds the skrl backend. The console's `game-cli[learning]`
+Settings; `learning` adds the skrl backend. The console's `rock-paper-scissors[learning]`
 extra enables adaptive play; baseline console imports/help remain lightweight.
 
 ```console

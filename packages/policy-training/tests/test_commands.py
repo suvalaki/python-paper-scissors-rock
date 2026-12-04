@@ -6,14 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from game_cli.application import GameApplication
 from game_engine.domain.outcomes import CompletedSession
 from policy_support.artifacts.files import read_json
 from policy_support.artifacts.json_data import mapping, sequence
 from policy_training.checkpoints import load_checkpoint
-from policy_training.cli import main
-from policy_training.settings.experiments import OpponentExperiment
 from policy_training.settings.learners import QLearningLearner, SarsaLearner
+from rock_paper_scissors.application import GameApplication
+from rock_paper_scissors.training.cli import main
+from rock_paper_scissors.training.experiments import OpponentExperiment
 
 
 @pytest.mark.parametrize(

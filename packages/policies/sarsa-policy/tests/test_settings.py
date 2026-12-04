@@ -7,13 +7,13 @@ from pydantic import ValidationError
 from pydantic_settings import SettingsError
 from tabular_policy_tests.support import SPEC, play
 
-from game_cli.application import GameApplication
-from game_cli.assembly import play_game
-from game_cli.commands.play import PlayCommand
-from game_cli.game import Gesture
 from game_engine.domain.outcomes import CompletedSession
 from policy_support.tabular.limits import TableLimits
 from policy_support.tabular.options import TablePolicyOptions
+from rock_paper_scissors.application import GameApplication
+from rock_paper_scissors.assembly import play_game
+from rock_paper_scissors.commands import PlayCommand
+from rock_paper_scissors.game import Gesture
 from sarsa_policy.builder import SarsaPolicyBuilder
 from sarsa_policy.settings import SarsaPolicySettings
 

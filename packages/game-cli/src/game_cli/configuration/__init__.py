@@ -1,0 +1,1 @@
+"""Typed command configuration adapters."""

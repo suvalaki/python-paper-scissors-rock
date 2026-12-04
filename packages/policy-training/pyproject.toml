@@ -21,8 +21,8 @@ dependencies = [
 ]
 
 [project.scripts]
-matrix-train = "policy_training.cli:main"
-matrix-training-benchmark = "policy_training.benchmark:main"
+policy-train = "policy_training.cli:main"
+policy-training-benchmark = "policy_training.benchmark:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/policy_training"]

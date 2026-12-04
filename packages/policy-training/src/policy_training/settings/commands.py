@@ -31,7 +31,7 @@ class TrainingOutputs(Command):
 
 
 class TrainCommand(TrainingOutputs):
-    experiment: ExperimentSettings = Field(default_factory=OpponentExperiment)
+    experiment: ExperimentSettings
 
 
 class ResumeCommand(TrainingOutputs):
@@ -41,7 +41,7 @@ class ResumeCommand(TrainingOutputs):
 class EvaluationCommand(Command):
     table: Path
     report: Path
-    experiment: OpponentExperiment = Field(default_factory=OpponentExperiment)
+    experiment: OpponentExperiment
     seeds: tuple[Count, ...] = (101, 102, 103)
 
     @model_validator(mode="after")
@@ -60,7 +60,7 @@ class AdaptiveEvaluationCommand(EvaluationCommand):
 
 
 class DiagnosticCommand(Command):
-    experiment: ExperimentSettings = Field(default_factory=OpponentExperiment)
+    experiment: ExperimentSettings
     segments: Count = Field(default=2, ge=1)
     sample_limit: Count = Field(default=1024, ge=1)
     report: Path

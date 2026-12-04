@@ -5,12 +5,12 @@ from io import StringIO
 import pytest
 from pydantic import ValidationError
 
-from game_cli.application import GameApplication
-from game_cli.assembly import play_game
-from game_cli.commands.play import PlayCommand
-from game_cli.game import Gesture
 from game_engine.domain.outcomes import CompletedSession
 from q_learning_policy.settings import QLearningPolicySettings
+from rock_paper_scissors.application import GameApplication
+from rock_paper_scissors.assembly import play_game
+from rock_paper_scissors.commands import PlayCommand
+from rock_paper_scissors.game import Gesture
 
 
 @pytest.mark.parametrize(

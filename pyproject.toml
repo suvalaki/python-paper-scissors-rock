@@ -14,7 +14,8 @@ dev = [
     "outcome-conditioned-policy",
     "transition-response-policy",
     "context-matching-policy",
-    "game-cli",
+    "game-cli[tui]",
+    "rock-paper-scissors[benchmarks]",
     "game-benchmarks",
     "bandit[toml]>=1.8,<2",
     "pre-commit>=4.4,<5",
@@ -26,11 +27,13 @@ dev = [
     "xenon>=0.9,<1",
 ]
 
-learning = ["policy-training", "game-skrl", "skrl-policy-support", "sarsa-policy[learning]", "q-learning-policy[learning]"]
+learning = ["rock-paper-scissors[training]", "policy-training", "game-skrl", "skrl-policy-support", "sarsa-policy[learning]", "q-learning-policy[learning]"]
 
 [tool.uv.workspace]
 members = [
     "packages/game-engine",
+    "packages/game-cli",
+    "packages/game-benchmarks",
     "packages/policy-support",
     "packages/skrl-policy-support",
     "packages/policies/*",
@@ -63,6 +66,7 @@ outcome-conditioned-policy = { workspace = true }
 transition-response-policy = { workspace = true }
 context-matching-policy = { workspace = true }
 game-cli = { workspace = true }
+rock-paper-scissors = { workspace = true }
 game-benchmarks = { workspace = true }
 
 [tool.ruff]
@@ -83,8 +87,9 @@ src = [
     "packages/policies/outcome-conditioned-policy/src",
     "packages/policies/transition-response-policy/src",
     "packages/policies/context-matching-policy/src",
-    "apps/game-cli/src",
-    "apps/game-benchmarks/src",
+    "packages/game-cli/src",
+    "apps/rock-paper-scissors/src",
+    "packages/game-benchmarks/src",
     "packages/integrations/game-pettingzoo/src",
     "packages/integrations/game-skrl/src",
     "packages/skrl-policy-support/src",
@@ -128,16 +133,18 @@ include = [
     "packages/policies/outcome-conditioned-policy/tests",
     "packages/policies/transition-response-policy/tests",
     "packages/policies/context-matching-policy/tests",
-    "apps/game-cli/src",
-    "apps/game-cli/tests",
-    "apps/game-benchmarks/src",
+    "packages/game-cli/src",
+    "apps/rock-paper-scissors/src",
+    "packages/game-cli/tests",
+    "apps/rock-paper-scissors/tests",
+    "packages/game-benchmarks/src",
     "packages/integrations/game-pettingzoo/src",
     "packages/integrations/game-skrl/src",
     "packages/skrl-policy-support/src",
     "packages/policies/sarsa-policy/src",
     "packages/policies/q-learning-policy/src",
     "packages/policy-training/src",
-    "apps/game-benchmarks/tests",
+    "packages/game-benchmarks/tests",
     "packages/integrations/game-pettingzoo/tests",
     "packages/integrations/game-skrl/tests",
     "packages/skrl-policy-support/tests",
@@ -164,8 +171,9 @@ extra-paths = [
     "packages/policies/outcome-conditioned-policy/src",
     "packages/policies/transition-response-policy/src",
     "packages/policies/context-matching-policy/src",
-    "apps/game-cli/src",
-    "apps/game-benchmarks/src",
+    "packages/game-cli/src",
+    "apps/rock-paper-scissors/src",
+    "packages/game-benchmarks/src",
     "packages/integrations/game-pettingzoo/src",
     "packages/integrations/game-skrl/src",
     "packages/skrl-policy-support/src",
@@ -195,8 +203,9 @@ testpaths = [
     "packages/policies/outcome-conditioned-policy/tests",
     "packages/policies/transition-response-policy/tests",
     "packages/policies/context-matching-policy/tests",
-    "apps/game-cli/tests",
-    "apps/game-benchmarks/tests",
+    "packages/game-cli/tests",
+    "apps/rock-paper-scissors/tests",
+    "packages/game-benchmarks/tests",
     "packages/integrations/game-pettingzoo/tests",
     "packages/integrations/game-skrl/tests",
     "packages/skrl-policy-support/tests",
@@ -233,6 +242,7 @@ source = [
     "transition_response_policy",
     "context_matching_policy",
     "game_cli",
+    "rock_paper_scissors",
     "game_benchmarks",
     "game_pettingzoo",
     "game_skrl",
@@ -263,8 +273,9 @@ targets = [
     "packages/policies/outcome-conditioned-policy/src",
     "packages/policies/transition-response-policy/src",
     "packages/policies/context-matching-policy/src",
-    "apps/game-cli/src",
-    "apps/game-benchmarks/src",
+    "packages/game-cli/src",
+    "apps/rock-paper-scissors/src",
+    "packages/game-benchmarks/src",
     "packages/integrations/game-pettingzoo/src",
     "packages/integrations/game-skrl/src",
     "packages/skrl-policy-support/src",

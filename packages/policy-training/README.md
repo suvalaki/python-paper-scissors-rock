@@ -131,3 +131,12 @@ arbitrary historical behavior cannot silently become on-policy SARSA experience.
 
 Run the full locked pre-commit suite, pytest/branch reports and all-package builds
 as described in the [implementation plan](../../docs/tabular-implementation-plan.md).
+
+## Application defaults
+
+Shared experiment schemas require explicit actions, rewards and opponent schedules.
+`policy-train` and `policy-training-benchmark` are generic commands. The optional
+rock-paper-scissors app owns `matrix-train`, `rock-paper-scissors-train` and
+`matrix-training-benchmark`, supplying the earlier standard defaults. Explicit
+custom matrices remain supported through both entry points. Checkpoint schemas
+and collection/update ownership are unchanged. See [the application guide](../../docs/application-separation.md).

@@ -6,7 +6,10 @@ import pytest
 
 from game_engine.measurement.samples import Operation
 from policy_training.measurement import expected_counts, retained_memory
-from policy_training.settings.experiments import OpponentExperiment, SelfPlayExperiment
+from rock_paper_scissors.training.experiments import (
+    OpponentExperiment,
+    SelfPlayExperiment,
+)
 
 
 def test_memory_scope_and_self_play_update_counts() -> None:
