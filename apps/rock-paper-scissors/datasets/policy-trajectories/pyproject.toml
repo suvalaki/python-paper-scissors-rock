@@ -1,0 +1,13 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rps-policy-trajectories"
+version = "0.1.0"
+description = "Validated rps-policy-trajectories using the matrix runtime."
+requires-python = ">=3.13"
+dependencies = ["dataset-support>=0.1,<0.2", "game-engine>=0.1,<0.2", "policy-trajectories[settings]>=0.1,<0.2", "rock-paper-scissors>=0.1,<0.2", "policy-support[settings]>=0.1,<0.2", "pydantic-settings>=2.12,<3", "random-policy[settings]>=0.1,<0.2", "fixed-policy[settings]>=0.1,<0.2", "mirror-last-policy[settings]>=0.1,<0.2", "counter-last-policy[settings]>=0.1,<0.2", "win-stay-lose-counter-policy[settings]>=0.1,<0.2", "imitate-winner-policy[settings]>=0.1,<0.2", "cumulative-frequency-policy[settings]>=0.1,<0.2", "windowed-frequency-policy[settings]>=0.1,<0.2", "recency-weighted-policy[settings]>=0.1,<0.2", "outcome-conditioned-policy[settings]>=0.1,<0.2", "transition-response-policy[settings]>=0.1,<0.2", "context-matching-policy[settings]>=0.1,<0.2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rps_policy_trajectories"]

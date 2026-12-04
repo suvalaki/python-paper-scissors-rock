@@ -1,14 +1,13 @@
 # Rock-paper-scissors policy trajectories
 
-Scaffold for `rps-policy-trajectories` / `rps_policy_trajectories`.
-Future `RpsPolicyTrajectoriesSettings` and `RpsPolicyTrajectoriesBuilder`
-supply STANDARD_GAME, Gesture, reconstructible policy factories, independent seeds,
-reset/segment limits and the app's chronological partition recipe to the reusable
-matrix-game trajectory provider.
+Independent `rps-policy-trajectories` / `rps_policy_trajectories` project.
+`RpsPolicyTrajectoriesSettings` requires a provider `plan`, `first` policy settings
+and `second` policy settings. Its named builder binds `Gesture` and
+`STANDARD_GAME`; generation and validation delegate to `policy-trajectories`.
 
-The shared provider remains the sole materialization driver of its fresh owned
-environment. This specialization adds no transition loop, reward calculation,
-learner update, loading or cache implementation. Start with reconstructible
-nonadaptive/frozen policies; adaptive snapshots and offline replay are deferred.
-Future package tests cover both perspectives, one-step/one-update ownership,
-boundary identity and delegation. No provider implementation or manifest exists yet.
+The typed policy union includes fixed/random and the ten deterministic history
+strategies. The factory constructs fresh instances and explicitly registers
+feedback when their declared settings require it. There is no duplicated engine
+loop, optimizer or history algorithm. Adaptive learner settings are excluded from
+this initial reproducibility contract. Defaults do not silently choose opponents,
+seeds, counts or mappings. No persistent cache or market dependency is added.

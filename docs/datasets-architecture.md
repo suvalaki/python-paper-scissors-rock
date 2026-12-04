@@ -1,7 +1,7 @@
 # Dataset providers and historical experience
 
-Status: D1 implements shared support, finite fixed/random providers and their
-separate RPS bindings. Remaining provider and training sections describe D2-D4;
+Status: D1-D2 implement shared support, fixed/random action series, matrix policy
+trajectories and their separate RPS bindings. Stock and training sections describe D3-D4;
 persistent storage/caching is later work. This document
 builds on [the engine architecture](../architecture.md), [the tabular plan](tabular-implementation-plan.md),
 the engine's [history capabilities](../packages/game-engine/src/game_engine/contracts/history/base.py),
@@ -15,7 +15,7 @@ The application/library refactor now provides `packages/game-cli`,
 [mirrored specialization scaffolds](../apps/rock-paper-scissors/datasets/README.md)
 and [partition recipes](../apps/rock-paper-scissors/datasets/partitions.md).
 Fixed/random specializations now have registered settings/builders/tests.
-Trajectory and stock specializations remain the next implementation stages. No thresholds or action mapping has been selected. The approved market-loader
+The trajectory specialization is implemented in D2; stock is the next stage. No thresholds or action mapping has been selected. The approved market-loader
 implementation will reuse yfinance in its own optional distribution. The original D0 reader and
 proposal below remain intact; the proposed integration section records that
 proposal's stage context. Generated artifact/cache storage is kept separate.
@@ -88,7 +88,7 @@ This supersedes the earlier proposed root `datasets/<domain>/` placement. The
 root grouping is unnecessary for these game specializations. Materialized
 downloads, generated histories and runtime caches use separately configured
 artifact/cache directories; small checked-in fixtures stay with their owning
-package's tests. Only `dataset-support` has executable implementation at this stage.
+package's tests. Support, fixed/random providers and matrix trajectories now have registered implementations.
 
 | Component | Owns | Excludes |
 |---|---|---|
@@ -193,7 +193,7 @@ limit semantics. Individual records must themselves be immutable; the generic
 reader does not deep-freeze arbitrary user objects.
 
 D1 implements the artifact, extent, action point and builder contracts below.
-`MaterializedRound` remains D2 work. Other future sketches are not importable APIs. Future shared
+`MaterializedRound` is implemented in D2. Other future sketches are not importable APIs. Future shared
 protocols go into `dataset_support/base.py`; concrete readers/cache strategies
 each get their own module. Avoid a second storage API: artifacts carry an engine
 reader and materializers receive an engine writer only during construction.
@@ -713,3 +713,17 @@ Shared support is `packages/dataset-support`; `packages/datasets` contains only
 independent provider/loader projects. Persistent caching and storage backends are
 later work. Existing online learner contracts remain intact; unsupported offline
 SARSA/Q replay is rejected explicitly rather than silently enabled.
+
+## D2 implementation decisions
+
+The [trajectory provider](../packages/datasets/policy-trajectories/README.md)
+uses the existing engine SessionPlan as its sole materialization driver. Its
+combined managed-policy contract makes feedback and cleanup explicit, rejects
+shared owner identities in constant time and retains partial progress in typed
+failures. Completed output is validated by matrix replay before publication.
+Factory/configuration and Python/engine/provider versions qualify reproducibility;
+new session UUIDs are retained as produced. The standard matrix never terminates,
+so an N-round segment ends in a factual collection cutoff. No arbitrary terminating
+environment, adaptive snapshot generator, portable cache or offline optimizer is
+claimed. The RPS specialization composes fixed/random and deterministic history
+settings; it contains no separate transition or update logic.

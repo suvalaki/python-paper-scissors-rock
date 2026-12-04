@@ -1,38 +1,50 @@
 # Policy trajectories
 
-Proposed independent distribution `policy-trajectories`, import
-`policy_trajectories`. No implementation or package manifest yet.
+Independent `policy-trajectories` project, import `policy_trajectories`. Core uses
+only `game-engine`, `dataset-support` and the standard library. Optional
+`[settings]` provides `PolicyTrajectoriesSettings` for explicit segment count,
+round limit, seed and construction limit. Applications supply the exact
+`MatrixSpecification[ActionT]` and two `TrajectoryPolicyFactory[ActionT]` values.
 
-Owns `PolicyTrajectoriesSettings`, `PolicyTrajectoriesBuilder[ActionT]`, a concrete
-matrix-game materializer, provenance and dedicated tests. Settings use Pydantic
-Settings for segment count/round limits, master seed, declared initial/reset
-recipe and version identity. Application assembly supplies two typed policy
-factories, a fresh environment factory, specification and reconstructible policy
-configuration/snapshots; opaque live policy instances cannot promise replay.
+`PolicyTrajectoriesBuilder[ActionT]` returns a typed reader of
+`MaterializedRound[MatrixObservation[ActionT], ActionT]` and concrete
+`TrajectoryProvenance[ActionT]`. Each segment owns a fresh standard matrix
+environment and independent managed policies. `SessionPlan` alone gathers hidden
+choices, commits rounds, appends history, delivers feedback and closes policies.
+The provider never adds a second learning/update path.
 
-The mirrored `apps/rock-paper-scissors/datasets/policy-trajectories/`
-specialization owns named RPS settings/builder/tests and supplies that application's
-game definition, policy factories and defaults. It delegates the actual driver,
-history validation and caching to this reusable matrix-game provider. This library
-is generic across compatible declared matrix games, with no rock-paper-scissors
-imports or universal-environment claim.
+Factories implement the declared `ManagedPolicy` combined decision, feedback and
+close contract. Parameters must remain fixed; recurrent/history memory and owned
+RNG may evolve within a segment and reset through fresh construction.
+`DecisionOnlyPolicy` and `FeedbackOnlyPolicy` are explicit resource-free adapters.
+Resource-owning policies implement the combined contract directly. A factory
+owns failed construction; successful returned instances transfer to the provider.
+Underlying identities are retained for this bounded build and checked in constant
+time, including across resets. Reusing a policy is rejected and never closed twice.
 
-Proposed output is a reader of `MaterializedRound[MatrixObservation[ActionT],
-ActionT]`, including engine joint transitions and factual collection boundaries.
-It is complete game experience, unlike a one-sided action series. The builder
-runs both policies forward, gathers actions from the same completed context,
-commits once, appends the completed transition and delivers each required
-player-relative feedback once. It supplies no learner update formula.
+Output is published only after required feedback and cleanup succeed.
+`TrajectoryBuildError` carries the runtime report and all confirmed committed
+records, including previous segments. `TrajectoryConstructionError` preserves
+previous segments and chains the construction/ownership exception (including
+cleanup exception chains). Process-control exceptions propagate after cleanup.
+No exception path returns a complete artifact or silently retries a round.
 
-Initial implementation should accept reconstructible nonadaptive/frozen policies.
-Adaptive policies need an explicit snapshot/update-owner design before support:
-policy-owned updates can change subsequent actions and therefore dataset identity.
-The provider never advances an instance owned by the interactive runtime or a
-training collector. Cancellation/failure does not publish an apparently complete
-cache entry; confirmed partial progress remains diagnostic evidence.
+Before publication, validation replays the declared matrix/reset recipe. It
+rejects missing/reordered/duplicate decisions, cross-session leakage, inconsistent
+perspectives/state/actions/rewards/specifications and false boundaries. The
+standard matrix environment continues indefinitely: final rounds are collection
+cutoffs, not fabricated termination. A forged terminal record is rejected; a
+future terminating environment requires a matching declared validator.
 
-Future files: `src/policy_trajectories/{__init__,settings,builder,materializer}.py`,
-`py.typed`, focused lifecycle/provenance/replay tests and a registered
-`pyproject.toml`. Reuse engine lifecycle/contracts; do not depend on concrete
-policies or `policy-training`. Optional PettingZoo/skrl driving belongs to an
-explicit later adapter, with exclusive ownership retained.
+Provenance records the specification, fresh session contexts, seed plan, policy
+recipes and Python/engine/provider versions. Segment environment seed is
+`seed + segment`; player seeds are `seed + 2*segment` and the next integer.
+Factory recipes must identify the actual implementation/configuration. RPS
+recipes record installed concrete-policy versions and their settings JSON.
+Repeated builds reproduce actions under those conditions, but new session UUIDs
+mean they do not promise byte-identical records. There is no portable loader,
+adaptive snapshot generation or persistent cache; those require later contracts.
+
+Tests cover direct-runtime equivalence, private feedback/reset, construction and
+cleanup failures, interruption, corrupted histories, generic type rejection and
+framework-free imports. [RPS specialization](../../../apps/rock-paper-scissors/datasets/policy-trajectories/README.md).

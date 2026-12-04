@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "policy-trajectories"
+version = "0.1.0"
+description = "Validated policy-trajectories using the matrix runtime."
+requires-python = ">=3.13"
+dependencies = ["dataset-support>=0.1,<0.2", "game-engine>=0.1,<0.2"]
+
+[project.optional-dependencies]
+settings = ["dataset-support[settings]>=0.1,<0.2", "pydantic-settings>=2.12,<3"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/policy_trajectories"]

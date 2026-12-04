@@ -24,11 +24,13 @@ members = [
     "outcome-conditioned-policy",
     "policy-support",
     "policy-training",
+    "policy-trajectories",
     "q-learning-policy",
     "random-policy",
     "recency-weighted-policy",
     "rock-paper-scissors",
     "rps-fixed-actions",
+    "rps-policy-trajectories",
     "rps-seeded-random-actions",
     "sarsa-policy",
     "seeded-random-actions",
@@ -42,7 +44,9 @@ members = [
 datasets = [
     { name = "dataset-support", extras = ["settings"], editable = "packages/dataset-support" },
     { name = "fixed-actions", extras = ["settings"], editable = "packages/datasets/fixed-actions" },
+    { name = "policy-trajectories", extras = ["settings"], editable = "packages/datasets/policy-trajectories" },
     { name = "rps-fixed-actions", editable = "apps/rock-paper-scissors/datasets/fixed-actions" },
+    { name = "rps-policy-trajectories", editable = "apps/rock-paper-scissors/datasets/policy-trajectories" },
     { name = "rps-seeded-random-actions", editable = "apps/rock-paper-scissors/datasets/seeded-random-actions" },
     { name = "seeded-random-actions", extras = ["settings"], editable = "packages/datasets/seeded-random-actions" },
 ]
@@ -1216,6 +1220,30 @@ requires-dist = [
 ]
 
 [[package]]
+name = "policy-trajectories"
+version = "0.1.0"
+source = { editable = "packages/datasets/policy-trajectories" }
+dependencies = [
+    { name = "dataset-support" },
+    { name = "game-engine" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "dataset-support", extra = ["settings"] },
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "dataset-support", editable = "packages/dataset-support" },
+    { name = "dataset-support", extras = ["settings"], marker = "extra == 'settings'", editable = "packages/dataset-support" },
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
+
+[[package]]
 name = "pre-commit"
 version = "4.7.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1718,6 +1746,53 @@ requires-dist = [
     { name = "fixed-actions", extras = ["settings"], specifier = ">=0.1,<0.2" },
     { name = "game-engine", specifier = ">=0.1,<0.2" },
     { name = "rock-paper-scissors", specifier = ">=0.1,<0.2" },
+]
+
+[[package]]
+name = "rps-policy-trajectories"
+version = "0.1.0"
+source = { editable = "apps/rock-paper-scissors/datasets/policy-trajectories" }
+dependencies = [
+    { name = "context-matching-policy", extra = ["settings"] },
+    { name = "counter-last-policy", extra = ["settings"] },
+    { name = "cumulative-frequency-policy", extra = ["settings"] },
+    { name = "dataset-support" },
+    { name = "fixed-policy", extra = ["settings"] },
+    { name = "game-engine" },
+    { name = "imitate-winner-policy", extra = ["settings"] },
+    { name = "mirror-last-policy", extra = ["settings"] },
+    { name = "outcome-conditioned-policy", extra = ["settings"] },
+    { name = "policy-support", extra = ["settings"] },
+    { name = "policy-trajectories", extra = ["settings"] },
+    { name = "pydantic-settings" },
+    { name = "random-policy", extra = ["settings"] },
+    { name = "recency-weighted-policy", extra = ["settings"] },
+    { name = "rock-paper-scissors" },
+    { name = "transition-response-policy", extra = ["settings"] },
+    { name = "win-stay-lose-counter-policy", extra = ["settings"] },
+    { name = "windowed-frequency-policy", extra = ["settings"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "context-matching-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "counter-last-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "cumulative-frequency-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "dataset-support", specifier = ">=0.1,<0.2" },
+    { name = "fixed-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "game-engine", specifier = ">=0.1,<0.2" },
+    { name = "imitate-winner-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "mirror-last-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "outcome-conditioned-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "policy-support", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "policy-trajectories", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "pydantic-settings", specifier = ">=2.12,<3" },
+    { name = "random-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "recency-weighted-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "rock-paper-scissors", specifier = ">=0.1,<0.2" },
+    { name = "transition-response-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "win-stay-lose-counter-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "windowed-frequency-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
 ]
 
 [[package]]
