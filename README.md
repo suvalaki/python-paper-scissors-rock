@@ -5,8 +5,8 @@ policies, applications, and integrations.
 
 The current library contains generic public contracts, immutable domain records,
 scalar matrix rules/environment, match orchestration, and in-memory history.
-Independent random, fixed, and ten history-aware policy libraries supply strategies through
-the engine's AI participant adapter. A separate console application assembles
+Independent random, fixed, and ten history-aware policy libraries supply strategies
+through the engine's AI participant adapter. A separate console application assembles
 these components. Implementation stages are tracked in the
 [implementation roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11).
 [Step 0](https://github.com/suvalaki/python-tic-tac-toe/issues/1) contains the public
@@ -40,9 +40,11 @@ packages/policies/
   transition-response-policy/
   context-matching-policy/
   README.md              # Policy catalogue, progression, and usage
-packages/policy-support/  # Shared lifecycle, memory, and matrix-response primitives
-apps/game-cli/           # Playable terminal application
-apps/game-benchmarks/    # Optional pyperf benchmarks and callback diagnostics
+packages/policy-support/  # Shared lifecycle, memory, encoding and portable table data
+packages/policy-training/ # Separate experiment, checkpoint and evaluation application
+packages/game-cli/       # Reusable typed console components and views
+packages/game-benchmarks/ # Reusable matrix benchmark machinery
+apps/rock-paper-scissors/ # Concrete game, console/TUI, profiles and dataset definitions
 benchmarks/              # Workload documentation and versioned evidence
 ```
 
@@ -54,8 +56,7 @@ The repository root supplies workspace development tools and shared configuratio
 The engine has no runtime dependencies outside the standard library. Random and
 fixed inference and builders depend only on the engine. History-aware policy
 projects additionally share the standard-library-only `policy-support` library.
-Their optional
-`settings` extras provide Pydantic Settings configuration; the CLI requests those
+Their optional `settings` extras provide Pydantic Settings configuration; the CLI requests those
 extras explicitly. Python 3.13 is selected by
 `.python-version`; the library requires Python 3.13 or newer.
 
@@ -92,7 +93,7 @@ It retains committed progress when recording or delivery fails. Finalization
 diagnostics are returned separately in `RunReport` and never replay a round.
 
 The [console application](https://github.com/suvalaki/python-tic-tac-toe/issues/4)
-has its own `matrix-game` entry point and a `python -m game_cli` equivalent.
+has its own `matrix-game` entry point and a `python -m rock_paper_scissors` equivalent.
 
 `RandomPolicy[ActionT]` accepts an injected `random.Random` instance; give each
 participant its own generator. `FixedPolicy[ActionT]` accepts a selected action
@@ -110,8 +111,15 @@ The terminal parsing adapter selects that instance and preserves its action type
 
 ## Play
 
+The [application guide](docs/application-separation.md) covers reusable views, the optional
+TUI, policy-owned optional training, benchmark suites and Python import migrations.
+`matrix-game` remains an alias of the concrete application. Install the `tui`,
+`benchmarks` or `training` app extra for the corresponding optional commands.
+
+
 ```console
-uv run --locked matrix-game play --rounds 5 --seed 42 random
+uv run --locked rock-paper-scissors play --rounds 5 --seed 42 random
+uv run --locked rock-paper-scissors-tui play --rounds 5 --seed 42 random
 uv run --locked matrix-game play --rounds 3 fixed --choice rock
 uv run --locked matrix-game play --help
 ```
@@ -172,30 +180,59 @@ using historical measurements for their recorded source fingerprint. The
 [pyperf migration](https://github.com/suvalaki/python-tic-tac-toe/issues/23)
 follows the [callback work](https://github.com/suvalaki/python-tic-tac-toe/issues/21)
 in the review stack; retain the old reports as historical evidence and collect a
-new native baseline for current comparisons. Phase 2 covers learning integration
-and the next-move predictor after review and integration of the running application.
+new native baseline for current comparisons.
+
+## Learning integration and next steps
+
+Phase 2A will use **skrl's PyTorch-backed tabular SARSA and Q-learning**. The
+integration path is our core environment -> PettingZoo Parallel -> skrl's stock
+PettingZoo wrapper, with typed per-player bindings. Each concrete learner policy
+gets its own project under `packages/policies/`; common optional backend adaptation
+stays outside those projects and outside the engine.
+
+The task is continuing discounted reward over a fixed-length completed history.
+Round limits are collection cutoffs, retaining the actual final observation for
+bootstrapping. Learned tables persist across training segments; bounded history
+and prepared actions reset. The later supervised neural predictor remains planned
+Phase 2B.
+
+The [tabular implementation plan](docs/tabular-implementation-plan.md) links every
+stage to its issue, tests, quality/coverage/build checks and a fresh independent
+validator review. T0's framework-free contracts and history encoder are implemented
+in [policy support](packages/policy-support/README.md#finite-history-foundation).
+The [PettingZoo adapter](packages/integrations/game-pettingzoo/README.md) and
+[typed skrl bridge](packages/integrations/game-skrl/README.md) now implement T1. Learner
+backends are now implemented in [skrl policy support](packages/skrl-policy-support/README.md).
+[SARSA](packages/policies/sarsa-policy/README.md) now has its own policy, settings,
+builder, frozen evaluator and CLI opponent. [Q-learning](packages/policies/q-learning-policy/README.md)
+now provides the matching independent package and CLI command. T5 now adds [policy-training](packages/policy-training/README.md), portable
+JSON tables, exact boundary checkpoints, held-out evaluation and measurement commands.
 
 ## Tests and quality checks
 
 Run the complete configured quality gate:
 
 ```console
-uv run --locked pre-commit run --all-files
+uv run --locked --group learning --group datasets --group market-data pre-commit run --all-files
 uv lock --check
 uv build --all-packages
 ```
+
+The optional `learning` development group installs the locked CPU integration
+stack. Full hooks and CI select learning, datasets and market-data groups; integration tests are not skipped.
+Baseline game distributions remain independent of these dependencies.
 
 The Python hooks scan the configured package source and tests, including source
 files not yet tracked by Git. The equivalent individual checks are:
 
 ```console
-uv run --locked ruff format --check .
-uv run --locked ruff check .
-uv run --locked ty check
-uv run --locked pytest
-uv run --locked bandit -c pyproject.toml -r packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
-uv run --locked radon cc packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src -s -a
-uv run --locked xenon --max-absolute B --max-modules B --max-average A packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
+uv run --locked --group learning --group datasets --group market-data ruff format --check .
+uv run --locked --group learning --group datasets --group market-data ruff check .
+uv run --locked --group learning --group datasets --group market-data ty check
+uv run --locked --group learning --group datasets --group market-data pytest
+uv run --locked --group learning --group datasets --group market-data pre-commit run bandit --all-files
+uv run --locked --group learning --group datasets --group market-data pre-commit run radon --all-files
+uv run --locked --group learning --group datasets --group market-data pre-commit run complexity --all-files
 ```
 
 Ruff enforces annotations alongside formatting and lint rules. The type checker
@@ -225,8 +262,8 @@ categories, so missing imports or unrelated failures cannot count as success.
 To inspect the examples directly:
 
 ```console
-uv run --locked ty check packages/game-engine/examples/type_contracts/valid.py
-uv run --locked ty check packages/game-engine/examples/type_contracts/wrong_policy.py
+uv run --locked --group learning ty check packages/game-engine/examples/type_contracts/valid.py
+uv run --locked --group learning ty check packages/game-engine/examples/type_contracts/wrong_policy.py
 ```
 
 The second command intentionally exits unsuccessfully. The Hadolint hook is
@@ -242,3 +279,9 @@ uv build --all-packages
 Builds write a wheel and source distribution to ignored `dist/`. The engine wheel
 includes its `py.typed` marker. GitHub Actions runs checks and workspace builds on
 Windows and Linux.
+
+Dataset providers now live in independent projects under packages/datasets, with
+shared mechanics in packages/dataset-support. RPS learned-policy instances and
+their optional training live under apps/rock-paper-scissors/policies. The game
+CLI owns play only. See [policy ownership](docs/policy-training-ownership.md) and
+[dataset training](docs/dataset-training.md) for structure and public contracts.

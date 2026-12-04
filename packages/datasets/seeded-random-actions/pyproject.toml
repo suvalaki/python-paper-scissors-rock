@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "seeded-random-actions"
+version = "0.1.0"
+description = "Typed finite seeded-random-actions histories for choice games."
+requires-python = ">=3.13"
+dependencies = ["dataset-support>=0.1,<0.2", "game-engine>=0.1,<0.2"]
+
+[project.optional-dependencies]
+settings = ["dataset-support[settings]>=0.1,<0.2"]
+
+[tool.uv.sources]
+dataset-support = { workspace = true }
+game-engine = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/seeded_random_actions"]

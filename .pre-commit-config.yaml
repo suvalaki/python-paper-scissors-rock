@@ -5,44 +5,44 @@ repos:
       # Every Python hook uses the locked project environment, including dependencies.
       - id: ruff-format
         name: Ruff format
-        entry: uv run --locked ruff format --check .
+        entry: uv run --locked --group learning --group datasets --group market-data ruff format --check .
         language: unsupported
         pass_filenames: false
         always_run: true
       - id: ruff-check
         name: Ruff check
-        entry: uv run --locked ruff check .
+        entry: uv run --locked --group learning --group datasets --group market-data ruff check .
         language: unsupported
         pass_filenames: false
         always_run: true
       - id: ty
         name: ty
-        entry: uv run --locked ty check
+        entry: uv run --locked --group learning --group datasets --group market-data ty check
         language: unsupported
         pass_filenames: false
         always_run: true
       - id: bandit
         name: Bandit
-        entry: uv run --locked bandit -c pyproject.toml -r packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src packages/policy-support/src packages/policies/mirror-last-policy/src packages/policies/counter-last-policy/src packages/policies/win-stay-lose-counter-policy/src packages/policies/imitate-winner-policy/src packages/policies/cumulative-frequency-policy/src packages/policies/windowed-frequency-policy/src packages/policies/recency-weighted-policy/src packages/policies/outcome-conditioned-policy/src packages/policies/transition-response-policy/src packages/policies/context-matching-policy/src apps/game-cli/src apps/game-benchmarks/src
+        entry: uv run --locked --group learning --group datasets --group market-data bandit -c pyproject.toml -r packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src packages/policy-support/src packages/policies/mirror-last-policy/src packages/policies/counter-last-policy/src packages/policies/win-stay-lose-counter-policy/src packages/policies/imitate-winner-policy/src packages/policies/cumulative-frequency-policy/src packages/policies/windowed-frequency-policy/src packages/policies/recency-weighted-policy/src packages/policies/outcome-conditioned-policy/src packages/policies/transition-response-policy/src packages/policies/context-matching-policy/src packages/game-cli/src apps/rock-paper-scissors/src packages/game-benchmarks/src packages/integrations/game-pettingzoo/src packages/integrations/game-skrl/src packages/skrl-policy-support/src packages/policies/sarsa-policy/src packages/policies/q-learning-policy/src packages/policy-training/src apps/rock-paper-scissors/game-definition/src apps/rock-paper-scissors/policy-support/src apps/rock-paper-scissors/policies/sarsa-policy/src apps/rock-paper-scissors/policies/q-learning-policy/src packages/datasets/stock-close-actions/src packages/datasets/yahoo-finance-prices/src apps/rock-paper-scissors/datasets/stock-close-actions/src packages/datasets/policy-trajectories/src apps/rock-paper-scissors/datasets/policy-trajectories/src packages/dataset-support/src packages/datasets/fixed-actions/src packages/datasets/seeded-random-actions/src apps/rock-paper-scissors/datasets/fixed-actions/src apps/rock-paper-scissors/datasets/seeded-random-actions/src
         language: unsupported
         pass_filenames: false
         always_run: true
       - id: radon
         name: Radon report
-        entry: uv run --locked radon cc packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src packages/policy-support/src packages/policies/mirror-last-policy/src packages/policies/counter-last-policy/src packages/policies/win-stay-lose-counter-policy/src packages/policies/imitate-winner-policy/src packages/policies/cumulative-frequency-policy/src packages/policies/windowed-frequency-policy/src packages/policies/recency-weighted-policy/src packages/policies/outcome-conditioned-policy/src packages/policies/transition-response-policy/src packages/policies/context-matching-policy/src apps/game-cli/src apps/game-benchmarks/src -s -a
+        entry: uv run --locked --group learning --group datasets --group market-data radon cc packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src packages/policy-support/src packages/policies/mirror-last-policy/src packages/policies/counter-last-policy/src packages/policies/win-stay-lose-counter-policy/src packages/policies/imitate-winner-policy/src packages/policies/cumulative-frequency-policy/src packages/policies/windowed-frequency-policy/src packages/policies/recency-weighted-policy/src packages/policies/outcome-conditioned-policy/src packages/policies/transition-response-policy/src packages/policies/context-matching-policy/src packages/game-cli/src apps/rock-paper-scissors/src packages/game-benchmarks/src packages/integrations/game-pettingzoo/src packages/integrations/game-skrl/src packages/skrl-policy-support/src packages/policies/sarsa-policy/src packages/policies/q-learning-policy/src packages/policy-training/src apps/rock-paper-scissors/game-definition/src apps/rock-paper-scissors/policy-support/src apps/rock-paper-scissors/policies/sarsa-policy/src apps/rock-paper-scissors/policies/q-learning-policy/src packages/datasets/stock-close-actions/src packages/datasets/yahoo-finance-prices/src apps/rock-paper-scissors/datasets/stock-close-actions/src packages/datasets/policy-trajectories/src apps/rock-paper-scissors/datasets/policy-trajectories/src packages/dataset-support/src packages/datasets/fixed-actions/src packages/datasets/seeded-random-actions/src apps/rock-paper-scissors/datasets/fixed-actions/src apps/rock-paper-scissors/datasets/seeded-random-actions/src -s -a
         language: unsupported
         pass_filenames: false
         always_run: true
       - id: complexity
         name: Radon complexity gate (Xenon)
         # B means <=10 per block/module; A means <=5 on average.
-        entry: uv run --locked xenon --max-absolute B --max-modules B --max-average A packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src packages/policy-support/src packages/policies/mirror-last-policy/src packages/policies/counter-last-policy/src packages/policies/win-stay-lose-counter-policy/src packages/policies/imitate-winner-policy/src packages/policies/cumulative-frequency-policy/src packages/policies/windowed-frequency-policy/src packages/policies/recency-weighted-policy/src packages/policies/outcome-conditioned-policy/src packages/policies/transition-response-policy/src packages/policies/context-matching-policy/src apps/game-cli/src apps/game-benchmarks/src
+        entry: uv run --locked --group learning --group datasets --group market-data xenon --max-absolute B --max-modules B --max-average A packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src packages/policy-support/src packages/policies/mirror-last-policy/src packages/policies/counter-last-policy/src packages/policies/win-stay-lose-counter-policy/src packages/policies/imitate-winner-policy/src packages/policies/cumulative-frequency-policy/src packages/policies/windowed-frequency-policy/src packages/policies/recency-weighted-policy/src packages/policies/outcome-conditioned-policy/src packages/policies/transition-response-policy/src packages/policies/context-matching-policy/src packages/game-cli/src apps/rock-paper-scissors/src packages/game-benchmarks/src packages/integrations/game-pettingzoo/src packages/integrations/game-skrl/src packages/skrl-policy-support/src packages/policies/sarsa-policy/src packages/policies/q-learning-policy/src packages/policy-training/src apps/rock-paper-scissors/game-definition/src apps/rock-paper-scissors/policy-support/src apps/rock-paper-scissors/policies/sarsa-policy/src apps/rock-paper-scissors/policies/q-learning-policy/src packages/datasets/stock-close-actions/src packages/datasets/yahoo-finance-prices/src apps/rock-paper-scissors/datasets/stock-close-actions/src packages/datasets/policy-trajectories/src apps/rock-paper-scissors/datasets/policy-trajectories/src packages/dataset-support/src packages/datasets/fixed-actions/src packages/datasets/seeded-random-actions/src apps/rock-paper-scissors/datasets/fixed-actions/src apps/rock-paper-scissors/datasets/seeded-random-actions/src
         language: unsupported
         pass_filenames: false
         always_run: true
       - id: pytest
         name: pytest and branch coverage
-        entry: uv run --locked pytest
+        entry: uv run --locked --group learning --group datasets --group market-data pytest
         language: unsupported
         pass_filenames: false
         always_run: true

@@ -28,6 +28,7 @@ from game_engine.contracts.middleware.models import (
 )
 from game_engine.contracts.participants.base import Participant
 from game_engine.contracts.rendering.base import Renderer
+from game_engine.domain.boundaries import RoundBoundary, classify_round_boundary
 from game_engine.domain.decisions import CancelledDecision, JointAction, SelectedAction
 from game_engine.domain.feedback import PolicyFeedback, RoundCompleted, SessionStarted
 from game_engine.domain.identities import DecisionId, PlayerId, SessionContext
@@ -252,7 +253,7 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
                     RuntimeStage.ROUND,
                     RoundScope(decision),
                     lambda decision=decision, observations=observations: self._round(
-                        decision, observations, history, state
+                        decision, observations, history, state, rounds
                     ),
                     RoundCompletion[ObservationT, ActionT](),
                 )
@@ -289,6 +290,7 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
         observations: PlayerPair[ObservationT],
         history: HistoryStore[Transition[ObservationT, ActionT]],
         state: ExecutionState[Transition[ObservationT, ActionT]],
+        round_limit: int,
     ) -> Transition[ObservationT, ActionT] | CancelledDecision:
         choices = call_component(
             FailureKind.PARTICIPANT, lambda: self._collect(decision, observations)
@@ -305,14 +307,20 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
                 state.commit,
             ),
         )
+        boundary = classify_round_boundary(
+            record.ending,
+            round_number=decision.round_number,
+            round_limit=round_limit,
+        )
         self._callbacks.publish(RoundCommitted(record))
-        self._deliver(record, history)
+        self._deliver(record, history, boundary)
         return record
 
     def _deliver(
         self,
         record: Transition[ObservationT, ActionT],
         history: HistoryStore[Transition[ObservationT, ActionT]],
+        boundary: RoundBoundary,
     ) -> None:
         scope = RoundScope(record.decision)
         call_component(
@@ -321,7 +329,9 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
                 RuntimeStage.HISTORY_APPEND, scope, lambda: history.append(record)
             ),
         )
-        call_component(FailureKind.FEEDBACK, lambda: self._round_feedback(record))
+        call_component(
+            FailureKind.FEEDBACK, lambda: self._round_feedback(record, boundary)
+        )
         call_component(
             FailureKind.RENDERING,
             lambda: self._middleware.call(
@@ -329,10 +339,12 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
             ),
         )
 
-    def _round_feedback(self, record: Transition[ObservationT, ActionT]) -> None:
+    def _round_feedback(
+        self, record: Transition[ObservationT, ActionT], boundary: RoundBoundary
+    ) -> None:
         for player in PlayerId:
             event = RoundCompleted(
-                record.decision, player, record.players.for_player(player)
+                record.decision, player, record.players.for_player(player), boundary
             )
             for receiver in self._feedback.for_player(player):
                 self._middleware.call(

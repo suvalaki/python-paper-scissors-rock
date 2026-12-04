@@ -1,0 +1,13 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "yahoo-finance-prices"
+version = "0.1.0"
+description = "Explicit typed yahoo-finance-prices datasets."
+requires-python = ">=3.13"
+dependencies = ["stock-close-actions>=0.1,<0.2", "dataset-support[settings]>=0.1,<0.2", "pydantic-settings>=2.12,<3", "yfinance>=1.8,<2", "exchange-calendars>=4.13.4,<5"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/yahoo_finance_prices"]

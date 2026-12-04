@@ -58,9 +58,37 @@ condition that distribution on one part of the prior round. Strategy 10 uses
 sequences of joint moves, accounting for both players' behavior.
 
 These counters adapt to observations without learning future-return value
-functions or training model parameters. The next progression is finite-state V/Q
-methods, followed by approximate methods for larger state spaces, including
-neural networks. Those methods are separate future work.
+functions or training model parameters. The next progression is finite-history tabular values using skrl:
+SARSA and Q-learning are implemented in independent projects. Larger-state approximate methods follow later.
+
+## Finite-history value policies
+
+`sarsa-policy` and `q-learning-policy` are implemented and selectable as `sarsa`
+and `q-learning`. Training and portable file artifacts follow in T5. See the
+[architecture and implementation plan](../../docs/tabular-implementation-plan.md).
+
+| Project | Value update / status | Issue |
+|---|---|---|
+| [sarsa-policy](sarsa-policy/README.md) / `sarsa` | Implemented: skrl tabular SARSA, using the next action actually prepared for play | [#35](https://github.com/suvalaki/python-tic-tac-toe/issues/35) |
+| [q-learning-policy](q-learning-policy/README.md) / `q-learning` | Implemented: skrl tabular Q-learning, using the maximum next-state value | [#36](https://github.com/suvalaki/python-tic-tac-toe/issues/36) |
+
+Each project owns its `policy.py`, `builder.py`, `settings.py`, metadata, typing marker
+and tests. Framework-free encoding/contracts extend `policy-support`; optional
+skrl adaptation lives separately in `skrl-policy-support`. The training path uses
+PettingZoo Parallel and skrl's existing wrapper. Required value updates remain
+policy-owned.
+
+The selected objective is continuing discounted reward. A round limit truncates
+collection and bootstraps from the actual final observation. A new segment resets
+bounded history and prepared actions while retaining learned values; this differs
+from the current rule policies' fresh private state.
+
+The first backend-supported implementations are SARSA and Q-learning, with
+gamma=0 available as the immediate-reward baseline. Expected SARSA, tabular
+Double Q-learning, traces, Dyna-Q and Minimax-Q require a later support/design gate;
+neural DDQN is not a substitute for tabular Double Q-learning. Every implementation
+step requires dedicated tests, configured quality/coverage/build checks and a fresh
+independent validator review before proceeding.
 
 ## Behavior and boundaries
 
@@ -142,7 +170,7 @@ For example, `counter_last_policy.policy.CounterLastPolicy`,
 `counter_last_policy.builder.CounterLastPolicyBuilder`, and
 `counter_last_policy.settings.CounterLastPolicySettings`.
 
-Inference and builders depend only on `game-engine` and `policy-support`, which
+The ten deterministic projects' inference and builders depend only on `game-engine` and `policy-support`, which
 use the standard library. Each policy has its own optional `settings` extra
 (for example, `counter-last-policy[settings]`) using Pydantic Settings.
 A matrix-specific generic
@@ -182,6 +210,12 @@ support/backoff, lifecycle rejection/reset, dependency isolation, and CLI sessio
 Run the same checks used by CI:
 
 ```console
-uv run --locked pre-commit run --all-files
+uv run --locked --group learning pre-commit run --all-files
 uv build --all-packages
 ```
+
+Both value policies add explicit adaptive and frozen components. Adaptive construction selects
+the optional learning extra; settings and frozen table evaluation remain independent
+of Torch/skrl. Unlike the ten rule policies, they retain learned values across
+sessions and do not force an opening catalogue action. Both phases use the
+same fixed-history encoding and player-relative payoff convention.

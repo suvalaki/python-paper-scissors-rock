@@ -1,0 +1,13 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rps-fixed-actions"
+version = "0.1.0"
+description = "Typed finite rps-fixed-actions histories for choice games."
+requires-python = ">=3.13"
+dependencies = ["dataset-support>=0.1,<0.2", "game-engine>=0.1,<0.2", "fixed-actions[settings]>=0.1,<0.2", "rps-game-definition>=0.1,<0.2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rps_fixed_actions"]
