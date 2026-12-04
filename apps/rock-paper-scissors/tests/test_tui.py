@@ -146,6 +146,22 @@ def test_stale_widget_submission_cannot_advance_the_next_round() -> None:
     asyncio.run(run())
 
 
+def test_final_report_arriving_after_widgets_unmount_is_retained() -> None:
+    async def run() -> None:
+        ui = screen()
+        async with ui.run_test() as pilot:
+            await ready(ui, pilot)
+            await ui.query_one(Input).remove()
+            ui.action_close_match()
+            assert await asyncio.to_thread(ui.thread_finished.wait, 2)
+            await pilot.pause()
+        assert ui.report is not None and isinstance(ui.report.outcome, CancelledSession)
+        assert ui.report.outcome.progress.completed_rounds == 0
+        assert ui.failure is None
+
+    asyncio.run(run())
+
+
 def test_history_reconciles_a_round_committed_before_feedback_failure(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

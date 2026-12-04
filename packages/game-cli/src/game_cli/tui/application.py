@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, ClassVar, override
 from textual.app import App, ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, VerticalScroll
-from textual.widgets import Button, Footer, Header, Input, Static
+from textual.widgets import Button, Footer, Header, Static
 
 from game_cli.application import GameApplication
 from game_cli.callbacks.events import GameCallbackEvent
@@ -73,6 +73,10 @@ class MatrixTui[ActionT: Hashable](App[int]):
         self.failure: Exception | None = None
         self._exit_requested = Event()
         self._exit_override: int | None = None
+        self._choice = PromptField()
+        self._diagnostics = Static(
+            "Waiting for the match.", id="diagnostics", markup=False
+        )
         self.records: deque[Record[ActionT]] = deque(maxlen=settings.history_limit)
         self._reports = SessionReport[ActionT]()
         reports = CallbackDispatcher[GameCallbackEvent[ActionT]]((self._reports,))
@@ -99,8 +103,8 @@ class MatrixTui[ActionT: Hashable](App[int]):
         with VerticalScroll(id="history-panel"):
             yield self.views.history.widget
         yield self.views.status.widget
-        yield Static("Waiting for the match.", id="diagnostics", markup=False)
-        yield PromptField()
+        yield self._diagnostics
+        yield self._choice
         with Horizontal(id="controls"):
             yield Button("Quit / Close", id="quit-match")
         yield Footer()
@@ -137,43 +141,56 @@ class MatrixTui[ActionT: Hashable](App[int]):
             self.thread_finished.set()
 
     def on_prompt_requested(self, message: PromptRequested[ActionT]) -> None:
-        if self._exit_requested.is_set():
+        if not self._presenting():
             self.source.close()
             return
         self.views.game.present(message.observation)
-        self.query_one("#choice", PromptField).request(message.token)
+        self._choice.request(message.token)
 
     def on_prompt_submitted(self, message: PromptSubmitted) -> None:
         self.source.submit(message.token, message.value)
 
     def on_input_rejected(self, message: InputRejected) -> None:
-        self.query_one("#diagnostics", Static).update(
-            "Invalid choice. Enter a listed name or number."
+        if self._presenting():
+            self._diagnostics.update("Invalid choice. Enter a listed name or number.")
+
+    def _presenting(self) -> bool:
+        widgets = (
+            self._choice,
+            self._diagnostics,
+            self.views.game.widget,
+            self.views.history.widget,
+            self.views.status.widget,
+        )
+        return not self._exit_requested.is_set() and all(
+            widget.is_mounted for widget in widgets
         )
 
     def _record(self, record: Record[ActionT]) -> None:
         if not self.records or self.records[-1].decision != record.decision:
             self.records.append(record)
-            self.views.history.present(tuple(self.records))
+            if self._presenting():
+                self.views.history.present(tuple(self.records))
 
     def on_round_presented(self, message: RoundPresented[ActionT]) -> None:
         self._record(message.record)
-        self.query_one("#diagnostics", Static).update("")
+        if self._presenting():
+            self._diagnostics.update("")
 
     def on_outcome_presented(self, message: OutcomePresented[ActionT]) -> None:
-        self.views.status.present(message.outcome)
+        if self._presenting():
+            self.views.status.present(message.outcome)
 
     def on_match_finished(self, message: MatchFinished[ActionT]) -> None:
         self.report = message.report
         progress = message.report.outcome.progress
         if isinstance(progress, RecordedProgress):
             self._record(progress.last_record)
-        self.views.status.present(message.report.outcome)
-        self.query_one("#choice", Input).disabled = True
-        detail = "\n".join(item.message for item in message.report.diagnostics)
-        self.query_one("#diagnostics", Static).update(
-            detail or "Match finished. Press Quit / Close."
-        )
+        if self._presenting():
+            self.views.status.present(message.report.outcome)
+            self._choice.disabled = True
+            detail = "\n".join(item.message for item in message.report.diagnostics)
+            self._diagnostics.update(detail or "Match finished. Press Quit / Close.")
         if self._exit_requested.is_set():
             self.exit(
                 self._exit_override
@@ -183,10 +200,9 @@ class MatrixTui[ActionT: Hashable](App[int]):
 
     def on_match_crashed(self, message: MatchCrashed) -> None:
         self.failure = message.failure
-        self.query_one("#choice", Input).disabled = True
-        self.query_one("#diagnostics", Static).update(
-            f"Application error: {message.failure}"
-        )
+        if self._presenting():
+            self._choice.disabled = True
+            self._diagnostics.update(f"Application error: {message.failure}")
         if self._exit_requested.is_set():
             self.exit(1)
 
@@ -221,4 +237,5 @@ class MatrixTui[ActionT: Hashable](App[int]):
         self.action_close_match()
 
     def on_unmount(self) -> None:
+        self._exit_requested.set()
         self.source.close()
