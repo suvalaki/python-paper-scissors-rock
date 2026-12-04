@@ -2,7 +2,7 @@
 
 This tree contains independently packaged game specializations and partition
 recipes. Fixed/random settings, builders and tests are implemented in D1;
-trajectory settings/builders/tests are implemented in D2; stock remains planned. Reusable algorithms remain
+trajectory settings/builders/tests are implemented in D2; stock transforms and optional Yahoo composition are implemented in D3. Reusable algorithms remain
 under [packages/datasets](../../../packages/datasets/README.md), while shared
 contracts live in `packages/dataset-support`. Each implemented specialization is
 explicitly registered with the workspace. Generated histories live elsewhere.

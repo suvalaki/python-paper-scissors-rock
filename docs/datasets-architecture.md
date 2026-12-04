@@ -1,7 +1,8 @@
 # Dataset providers and historical experience
 
-Status: D1-D2 implement shared support, fixed/random action series, matrix policy
-trajectories and their separate RPS bindings. Stock and training sections describe D3-D4;
+Status: D1-D3 implement shared support, fixed/random series, matrix trajectories,
+stock transforms, an isolated Yahoo loader and separate RPS bindings. Training
+consumption remains D4;
 persistent storage/caching is later work. This document
 builds on [the engine architecture](../architecture.md), [the tabular plan](tabular-implementation-plan.md),
 the engine's [history capabilities](../packages/game-engine/src/game_engine/contracts/history/base.py),
@@ -15,7 +16,7 @@ The application/library refactor now provides `packages/game-cli`,
 [mirrored specialization scaffolds](../apps/rock-paper-scissors/datasets/README.md)
 and [partition recipes](../apps/rock-paper-scissors/datasets/partitions.md).
 Fixed/random specializations now have registered settings/builders/tests.
-The trajectory specialization is implemented in D2; stock is the next stage. No thresholds or action mapping has been selected. The approved market-loader
+The trajectory specialization is implemented in D2; stock transforms and optional Yahoo composition are implemented in D3. No thresholds or action mapping has been selected. The approved market-loader
 implementation will reuse yfinance in its own optional distribution. The original D0 reader and
 proposal below remain intact; the proposed integration section records that
 proposal's stage context. Generated artifact/cache storage is kept separate.
@@ -727,3 +728,15 @@ so an N-round segment ends in a factual collection cutoff. No arbitrary terminat
 environment, adaptive snapshot generator, portable cache or offline optimizer is
 claimed. The RPS specialization composes fixed/random and deterministic history
 settings; it contains no separate transition or update logic.
+
+## D3 implementation decisions
+
+The stock provider retains BandT/ActionT through injected classifiers, mappings,
+builders, records and provenance. Three/five/arbitrary ordered finite bands share
+one pinned Decimal transform. Thresholds and mappings remain required inputs.
+The independently selected Yahoo loader owns yfinance/exchange-calendars, returned
+symbol validation, daily schema normalization and assumed calendar availability.
+Exact ranges/counts/basis are explicit. No automatic repair, sorting, deduplication
+or partial publication occurs. Imports/tests never download. Snapshot provenance
+retains exact prices and retrospective qualification; persistent caching stays
+with later storage backends. See the provider and loader READMEs for public APIs.

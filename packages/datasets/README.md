@@ -11,7 +11,8 @@ integration decisions are in [the architecture proposal](../../docs/datasets-arc
 D1 implements `fixed-actions` and `seeded-random-actions`, each with optional
 settings, a typed builder, provenance and tests. Their RPS bindings are separate
 registered projects. `policy-trajectories` now materializes validated joint matrix histories in D2.
-`stock-close-actions` remains the next provider stage. Shared contracts and the immutable engine-compatible reader are in
+Stock transformations and the independently selected Yahoo loader are implemented
+in D3, with a separate RPS stock binding. Training consumption remains D4. Shared contracts and the immutable engine-compatible reader are in
 `packages/dataset-support`. Persistent caches remain later storage work (#52).
 
 Dataset outputs expose the engine's `HistoryReader[RecordT]`. A read-only dataset
