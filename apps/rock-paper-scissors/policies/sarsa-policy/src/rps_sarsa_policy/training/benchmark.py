@@ -1,7 +1,7 @@
-"""Concrete training measurement settings reuse the shared pyperf runner."""
+"""This policy's training profile reuses native pyperf tooling."""
 
 from policy_training.benchmark import run_with_settings
-from rock_paper_scissors.training.settings import RpsBenchmarkSettings
+from rps_sarsa_policy.training.settings import RpsBenchmarkSettings
 
 
 def main(args: list[str] | None = None) -> int:

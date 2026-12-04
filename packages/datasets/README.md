@@ -12,7 +12,7 @@ D1 implements `fixed-actions` and `seeded-random-actions`, each with optional
 settings, a typed builder, provenance and tests. Their RPS bindings are separate
 registered projects. `policy-trajectories` now materializes validated joint matrix histories in D2.
 Stock transformations and the independently selected Yahoo loader are implemented
-in D3, with a separate RPS stock binding. Training consumption remains D4. Shared contracts and the immutable engine-compatible reader are in
+in D3, with a separate RPS stock binding. D4 training consumption uses the existing collector and committed source cursors. Shared contracts and the immutable engine-compatible reader are in
 `packages/dataset-support`. Persistent caches remain later storage work (#52).
 
 Dataset outputs expose the engine's `HistoryReader[RecordT]`. A read-only dataset

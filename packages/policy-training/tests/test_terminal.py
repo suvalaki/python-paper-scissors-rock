@@ -7,7 +7,7 @@ from typing import override
 import pytest
 
 from policy_training.benchmark import main as benchmark_main
-from rock_paper_scissors.training.cli import main
+from rps_q_learning_policy.entrypoints import legacy_training as main
 
 
 class BrokenOutput(StringIO):

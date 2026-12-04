@@ -10,7 +10,7 @@ from game_engine.domain.players import PlayerPair
 from game_engine.domain.state import MatrixObservation
 from policy_trajectories.provenance import TrajectoryProvenance
 from policy_trajectories.settings import PolicyTrajectoriesSettings
-from rock_paper_scissors.game import STANDARD_GAME, Gesture
+from rps_game_definition.game import STANDARD_GAME, Gesture
 from rps_policy_trajectories.policies import (
     RpsTrajectoryPolicyFactory,
     TrajectoryPolicySettings,

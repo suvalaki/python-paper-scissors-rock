@@ -8,10 +8,10 @@ from pydantic import ValidationError
 from fixed_policy.settings import FixedPolicySettings
 from policy_training.cli import main as generic_main
 from policy_training.settings.experiments import OpponentExperiment
-from rock_paper_scissors.training.cli import main as app_main
+from rps_q_learning_policy.training.cli import main as policy_main
 
 
-def test_generic_training_requires_a_declared_game_and_app_supplies_defaults(
+def test_generic_training_requires_a_declared_game_and_policy_supplies_defaults(
     tmp_path: Path,
 ) -> None:
     with pytest.raises(ValidationError):
@@ -24,7 +24,7 @@ def test_generic_training_requires_a_declared_game_and_app_supplies_defaults(
         "--report",
         str(tmp_path / "r.json"),
     ]
-    assert app_main(["train", "--segments", "1", *outputs]) == 0
+    assert policy_main(["train", "--segments", "1", *outputs]) == 0
     assert generic_main(["train", "--segments", "1", *outputs]) == 2
     custom = OpponentExperiment(
         actions=("left", "right"),

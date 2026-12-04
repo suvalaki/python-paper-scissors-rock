@@ -5,7 +5,7 @@ from decimal import Decimal
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from rock_paper_scissors.game import Gesture
+from rps_game_definition.game import Gesture
 from rps_stock_close_actions.builder import RpsStockCloseActionsBuilder
 from stock_close_actions.base import PriceSource
 from stock_close_actions.settings import StockCloseActionsSettings

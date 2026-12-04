@@ -3,8 +3,8 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from fixed_actions.settings import FixedActionsSettings
-from rock_paper_scissors.game import Gesture
 from rps_fixed_actions.builder import RpsFixedActionsBuilder
+from rps_game_definition.game import Gesture
 
 
 class RpsFixedActionsSettings(BaseSettings):

@@ -1,5 +1,11 @@
 # Policy training
 
+Dataset experiments now consume the engine HistoryReader through typed finite
+action snapshots, causal cursors and chronological cold-start partitions. The
+existing collector and learner update owners remain unchanged. See
+[dataset training](../../docs/dataset-training.md) for APIs, source digests,
+checkpoint/resume semantics, stock/projected inputs and dataset evaluation CLI.
+
 This independent application owns tabular experiments, joint collection, portable
 tables, checkpointing, evaluation and performance evidence. The engine owns no
 optimizer. Policy support owns shared framework-free mechanics; policy-owned
@@ -125,18 +131,22 @@ reports Python retention/peak and declared Q/visit/RNG bytes report native paylo
 Neither measures full Torch allocator or process resident memory. No numerical
 performance targets have been set.
 
-Live collection is implemented here. Dataset loading and offline experience remain
-a separate design: action-only series need declared joint materialization, and
-arbitrary historical behavior cannot silently become on-policy SARSA experience.
+Live collection and typed dataset-opponent consumption are implemented here.
+Action-only inputs go through the sole collector; arbitrary historical behavior
+cannot silently become on-policy SARSA experience. Persistent provider caching
+and offline optimizers remain separate future work.
 
 Run the full locked pre-commit suite, pytest/branch reports and all-package builds
 as described in the [implementation plan](../../docs/tabular-implementation-plan.md).
 
-## Application defaults
+## Policy-owned game configuration
 
-Shared experiment schemas require explicit actions, rewards and opponent schedules.
-`policy-train` and `policy-training-benchmark` are generic commands. The optional
-rock-paper-scissors app owns `matrix-train`, `rock-paper-scissors-train` and
-`matrix-training-benchmark`, supplying the earlier standard defaults. Explicit
-custom matrices remain supported through both entry points. Checkpoint schemas
-and collection/update ownership are unchanged. See [the application guide](../../docs/application-separation.md).
+Shared experiment schemas require explicit actions/rewards. The concrete RPS
+learned-policy projects own their inference settings and optional training code:
+apps/rock-paper-scissors/policies/sarsa-policy and q-learning-policy. Each named
+trainer validates its learner identity, including checkpoint resume. Shared RPS
+schemas and mixed-learner compatibility settings live in the sibling policy-support
+project; game definitions live in game-definition. The game CLI owns no trainer.
+The Q policy supplies the existing matrix-train/rock-paper-scissors-train aliases
+without narrowing their earlier mixed-learner behavior. See
+[policy ownership](../../docs/policy-training-ownership.md).

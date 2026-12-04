@@ -5,10 +5,10 @@ resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
     "python_full_version >= '3.14' and sys_platform == 'emscripten'",
     "python_full_version >= '3.14' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version >= '3.14' and sys_platform == 'darwin'",
     "python_full_version < '3.14' and sys_platform == 'win32'",
     "python_full_version < '3.14' and sys_platform == 'emscripten'",
     "python_full_version < '3.14' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version >= '3.14' and sys_platform == 'darwin'",
     "python_full_version < '3.14' and sys_platform == 'darwin'",
 ]
 
@@ -36,7 +36,11 @@ members = [
     "recency-weighted-policy",
     "rock-paper-scissors",
     "rps-fixed-actions",
+    "rps-game-definition",
+    "rps-policy-support",
     "rps-policy-trajectories",
+    "rps-q-learning-policy",
+    "rps-sarsa-policy",
     "rps-seeded-random-actions",
     "rps-stock-close-actions",
     "sarsa-policy",
@@ -92,7 +96,8 @@ learning = [
     { name = "game-skrl", editable = "packages/integrations/game-skrl" },
     { name = "policy-training", editable = "packages/policy-training" },
     { name = "q-learning-policy", extras = ["learning"], editable = "packages/policies/q-learning-policy" },
-    { name = "rock-paper-scissors", extras = ["training"], editable = "apps/rock-paper-scissors" },
+    { name = "rps-q-learning-policy", extras = ["training"], editable = "apps/rock-paper-scissors/policies/q-learning-policy" },
+    { name = "rps-sarsa-policy", extras = ["training"], editable = "apps/rock-paper-scissors/policies/sarsa-policy" },
     { name = "sarsa-policy", extras = ["learning"], editable = "packages/policies/sarsa-policy" },
     { name = "skrl-policy-support", editable = "packages/skrl-policy-support" },
 ]
@@ -1498,6 +1503,7 @@ dependencies = [
     { name = "context-matching-policy", extra = ["settings"] },
     { name = "counter-last-policy", extra = ["settings"] },
     { name = "cumulative-frequency-policy", extra = ["settings"] },
+    { name = "dataset-support", extra = ["settings"] },
     { name = "fixed-policy", extra = ["settings"] },
     { name = "game-benchmarks" },
     { name = "game-cli" },
@@ -1523,6 +1529,7 @@ requires-dist = [
     { name = "context-matching-policy", extras = ["settings"], editable = "packages/policies/context-matching-policy" },
     { name = "counter-last-policy", extras = ["settings"], editable = "packages/policies/counter-last-policy" },
     { name = "cumulative-frequency-policy", extras = ["settings"], editable = "packages/policies/cumulative-frequency-policy" },
+    { name = "dataset-support", extras = ["settings"], editable = "packages/dataset-support" },
     { name = "fixed-policy", extras = ["settings"], editable = "packages/policies/fixed-policy" },
     { name = "game-benchmarks", editable = "packages/game-benchmarks" },
     { name = "game-cli", editable = "packages/game-cli" },
@@ -2038,10 +2045,11 @@ dependencies = [
     { name = "outcome-conditioned-policy", extra = ["settings"] },
     { name = "policy-support", extra = ["settings"] },
     { name = "pydantic-settings" },
-    { name = "q-learning-policy", extra = ["settings"] },
     { name = "random-policy", extra = ["settings"] },
     { name = "recency-weighted-policy", extra = ["settings"] },
-    { name = "sarsa-policy", extra = ["settings"] },
+    { name = "rps-game-definition" },
+    { name = "rps-q-learning-policy" },
+    { name = "rps-sarsa-policy" },
     { name = "transition-response-policy", extra = ["settings"] },
     { name = "win-stay-lose-counter-policy", extra = ["settings"] },
     { name = "windowed-frequency-policy", extra = ["settings"] },
@@ -2053,11 +2061,12 @@ benchmarks = [
     { name = "pyperf" },
 ]
 learning = [
-    { name = "q-learning-policy", extra = ["learning"] },
-    { name = "sarsa-policy", extra = ["learning"] },
+    { name = "rps-q-learning-policy", extra = ["learning"] },
+    { name = "rps-sarsa-policy", extra = ["learning"] },
 ]
 training = [
-    { name = "policy-training" },
+    { name = "rps-q-learning-policy", extra = ["training"] },
+    { name = "rps-sarsa-policy", extra = ["training"] },
 ]
 tui = [
     { name = "game-cli", extra = ["tui"] },
@@ -2077,15 +2086,17 @@ requires-dist = [
     { name = "mirror-last-policy", extras = ["settings"], editable = "packages/policies/mirror-last-policy" },
     { name = "outcome-conditioned-policy", extras = ["settings"], editable = "packages/policies/outcome-conditioned-policy" },
     { name = "policy-support", extras = ["settings"], editable = "packages/policy-support" },
-    { name = "policy-training", marker = "extra == 'training'", editable = "packages/policy-training" },
     { name = "pydantic-settings", specifier = ">=2.12,<3" },
     { name = "pyperf", marker = "extra == 'benchmarks'", specifier = ">=2.11,<3" },
-    { name = "q-learning-policy", extras = ["learning"], marker = "extra == 'learning'", editable = "packages/policies/q-learning-policy" },
-    { name = "q-learning-policy", extras = ["settings"], editable = "packages/policies/q-learning-policy" },
     { name = "random-policy", extras = ["settings"], editable = "packages/policies/random-policy" },
     { name = "recency-weighted-policy", extras = ["settings"], editable = "packages/policies/recency-weighted-policy" },
-    { name = "sarsa-policy", extras = ["learning"], marker = "extra == 'learning'", editable = "packages/policies/sarsa-policy" },
-    { name = "sarsa-policy", extras = ["settings"], editable = "packages/policies/sarsa-policy" },
+    { name = "rps-game-definition", editable = "apps/rock-paper-scissors/game-definition" },
+    { name = "rps-q-learning-policy", editable = "apps/rock-paper-scissors/policies/q-learning-policy" },
+    { name = "rps-q-learning-policy", extras = ["learning"], marker = "extra == 'learning'", editable = "apps/rock-paper-scissors/policies/q-learning-policy" },
+    { name = "rps-q-learning-policy", extras = ["training"], marker = "extra == 'training'", editable = "apps/rock-paper-scissors/policies/q-learning-policy" },
+    { name = "rps-sarsa-policy", editable = "apps/rock-paper-scissors/policies/sarsa-policy" },
+    { name = "rps-sarsa-policy", extras = ["learning"], marker = "extra == 'learning'", editable = "apps/rock-paper-scissors/policies/sarsa-policy" },
+    { name = "rps-sarsa-policy", extras = ["training"], marker = "extra == 'training'", editable = "apps/rock-paper-scissors/policies/sarsa-policy" },
     { name = "transition-response-policy", extras = ["settings"], editable = "packages/policies/transition-response-policy" },
     { name = "win-stay-lose-counter-policy", extras = ["settings"], editable = "packages/policies/win-stay-lose-counter-policy" },
     { name = "windowed-frequency-policy", extras = ["settings"], editable = "packages/policies/windowed-frequency-policy" },
@@ -2100,7 +2111,7 @@ dependencies = [
     { name = "dataset-support" },
     { name = "fixed-actions", extra = ["settings"] },
     { name = "game-engine" },
-    { name = "rock-paper-scissors" },
+    { name = "rps-game-definition" },
 ]
 
 [package.metadata]
@@ -2108,8 +2119,45 @@ requires-dist = [
     { name = "dataset-support", specifier = ">=0.1,<0.2" },
     { name = "fixed-actions", extras = ["settings"], specifier = ">=0.1,<0.2" },
     { name = "game-engine", specifier = ">=0.1,<0.2" },
-    { name = "rock-paper-scissors", specifier = ">=0.1,<0.2" },
+    { name = "rps-game-definition", specifier = ">=0.1,<0.2" },
 ]
+
+[[package]]
+name = "rps-game-definition"
+version = "0.1.0"
+source = { editable = "apps/rock-paper-scissors/game-definition" }
+dependencies = [
+    { name = "game-engine" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "game-engine", specifier = ">=0.1,<0.2" }]
+
+[[package]]
+name = "rps-policy-support"
+version = "0.1.0"
+source = { editable = "apps/rock-paper-scissors/policy-support" }
+dependencies = [
+    { name = "rps-game-definition" },
+]
+
+[package.optional-dependencies]
+training = [
+    { name = "fixed-policy", extra = ["settings"] },
+    { name = "mirror-last-policy", extra = ["settings"] },
+    { name = "policy-training" },
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "fixed-policy", extras = ["settings"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "mirror-last-policy", extras = ["settings"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "policy-training", marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "pydantic-settings", marker = "extra == 'training'", specifier = ">=2.12,<3" },
+    { name = "rps-game-definition", specifier = ">=0.1,<0.2" },
+]
+provides-extras = ["training"]
 
 [[package]]
 name = "rps-policy-trajectories"
@@ -2130,7 +2178,7 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "random-policy", extra = ["settings"] },
     { name = "recency-weighted-policy", extra = ["settings"] },
-    { name = "rock-paper-scissors" },
+    { name = "rps-game-definition" },
     { name = "transition-response-policy", extra = ["settings"] },
     { name = "win-stay-lose-counter-policy", extra = ["settings"] },
     { name = "windowed-frequency-policy", extra = ["settings"] },
@@ -2152,11 +2200,75 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.12,<3" },
     { name = "random-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
     { name = "recency-weighted-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
-    { name = "rock-paper-scissors", specifier = ">=0.1,<0.2" },
+    { name = "rps-game-definition", specifier = ">=0.1,<0.2" },
     { name = "transition-response-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
     { name = "win-stay-lose-counter-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
     { name = "windowed-frequency-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
 ]
+
+[[package]]
+name = "rps-q-learning-policy"
+version = "0.1.0"
+source = { editable = "apps/rock-paper-scissors/policies/q-learning-policy" }
+dependencies = [
+    { name = "q-learning-policy", extra = ["settings"] },
+    { name = "rps-game-definition" },
+    { name = "rps-policy-support" },
+]
+
+[package.optional-dependencies]
+learning = [
+    { name = "q-learning-policy", extra = ["learning"] },
+]
+training = [
+    { name = "policy-training" },
+    { name = "pydantic-settings" },
+    { name = "rps-policy-support", extra = ["training"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "policy-training", marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "pydantic-settings", marker = "extra == 'training'", specifier = ">=2.12,<3" },
+    { name = "q-learning-policy", extras = ["learning"], marker = "extra == 'learning'", specifier = ">=0.1,<0.2" },
+    { name = "q-learning-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "rps-game-definition", specifier = ">=0.1,<0.2" },
+    { name = "rps-policy-support", specifier = ">=0.1,<0.2" },
+    { name = "rps-policy-support", extras = ["training"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+]
+provides-extras = ["training", "learning"]
+
+[[package]]
+name = "rps-sarsa-policy"
+version = "0.1.0"
+source = { editable = "apps/rock-paper-scissors/policies/sarsa-policy" }
+dependencies = [
+    { name = "rps-game-definition" },
+    { name = "rps-policy-support" },
+    { name = "sarsa-policy", extra = ["settings"] },
+]
+
+[package.optional-dependencies]
+learning = [
+    { name = "sarsa-policy", extra = ["learning"] },
+]
+training = [
+    { name = "policy-training" },
+    { name = "pydantic-settings" },
+    { name = "rps-policy-support", extra = ["training"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "policy-training", marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "pydantic-settings", marker = "extra == 'training'", specifier = ">=2.12,<3" },
+    { name = "rps-game-definition", specifier = ">=0.1,<0.2" },
+    { name = "rps-policy-support", specifier = ">=0.1,<0.2" },
+    { name = "rps-policy-support", extras = ["training"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "sarsa-policy", extras = ["learning"], marker = "extra == 'learning'", specifier = ">=0.1,<0.2" },
+    { name = "sarsa-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
+]
+provides-extras = ["training", "learning"]
 
 [[package]]
 name = "rps-seeded-random-actions"
@@ -2165,7 +2277,7 @@ source = { editable = "apps/rock-paper-scissors/datasets/seeded-random-actions" 
 dependencies = [
     { name = "dataset-support" },
     { name = "game-engine" },
-    { name = "rock-paper-scissors" },
+    { name = "rps-game-definition" },
     { name = "seeded-random-actions", extra = ["settings"] },
 ]
 
@@ -2173,7 +2285,7 @@ dependencies = [
 requires-dist = [
     { name = "dataset-support", specifier = ">=0.1,<0.2" },
     { name = "game-engine", specifier = ">=0.1,<0.2" },
-    { name = "rock-paper-scissors", specifier = ">=0.1,<0.2" },
+    { name = "rps-game-definition", specifier = ">=0.1,<0.2" },
     { name = "seeded-random-actions", extras = ["settings"], specifier = ">=0.1,<0.2" },
 ]
 
@@ -2184,7 +2296,7 @@ source = { editable = "apps/rock-paper-scissors/datasets/stock-close-actions" }
 dependencies = [
     { name = "dataset-support" },
     { name = "pydantic-settings" },
-    { name = "rock-paper-scissors" },
+    { name = "rps-game-definition" },
     { name = "stock-close-actions", extra = ["settings"] },
 ]
 
@@ -2197,7 +2309,7 @@ yahoo = [
 requires-dist = [
     { name = "dataset-support", specifier = ">=0.1,<0.2" },
     { name = "pydantic-settings", specifier = ">=2.12,<3" },
-    { name = "rock-paper-scissors", specifier = ">=0.1,<0.2" },
+    { name = "rps-game-definition", specifier = ">=0.1,<0.2" },
     { name = "stock-close-actions", extras = ["settings"], specifier = ">=0.1,<0.2" },
     { name = "yahoo-finance-prices", marker = "extra == 'yahoo'", specifier = ">=0.1,<0.2" },
 ]

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rps-game-definition"
+version = "0.1.0"
+description = "Concrete rps-game-definition capabilities with explicit ownership."
+requires-python = ">=3.13"
+dependencies = ["game-engine>=0.1,<0.2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rps_game_definition"]

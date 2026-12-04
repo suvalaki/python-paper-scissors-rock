@@ -6,7 +6,7 @@ from typing import override
 from dataset_support.base import DatasetBuilder
 from dataset_support.limits import DEFAULT_LIMITS, DatasetLimits
 from dataset_support.models import ActionPoint, DatasetArtifact
-from rock_paper_scissors.game import STANDARD_GAME, Gesture
+from rps_game_definition.game import STANDARD_GAME, Gesture
 from seeded_random_actions.builder import SeededRandomActionsBuilder
 from seeded_random_actions.provenance import RandomProvenance
 

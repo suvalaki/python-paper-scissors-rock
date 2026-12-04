@@ -6,7 +6,7 @@ import pytest
 
 from game_engine.measurement.samples import Operation
 from policy_training.measurement import expected_counts, retained_memory
-from rock_paper_scissors.training.experiments import (
+from rps_policy_support.training.experiments import (
     OpponentExperiment,
     SelfPlayExperiment,
 )

@@ -1,7 +1,7 @@
-"""The app's training command supplies concrete defaults to shared dispatch."""
+"""Launch this policy's training configuration through shared dispatch."""
 
 from policy_training.cli import run_with_settings
-from rock_paper_scissors.training.settings import RpsTrainingSettings
+from rps_sarsa_policy.training.settings import RpsTrainingSettings
 
 
 def main(args: list[str] | None = None) -> int:

@@ -7,8 +7,11 @@ from game_cli.terminal import run_terminal, write_diagnostic
 from policy_training.application import evaluate_file, resume, train
 from policy_training.diagnostics import diagnose
 from policy_training.evaluation import AdaptiveEvaluation, FrozenEvaluation
+from policy_training.series.application import evaluate_dataset_file
 from policy_training.settings.commands import (
     AdaptiveEvaluationCommand,
+    DatasetAdaptiveEvaluationCommand,
+    DatasetFrozenEvaluationCommand,
     DiagnosticCommand,
     FrozenEvaluationCommand,
     ResumeCommand,
@@ -45,6 +48,10 @@ def _execute(command: object) -> None:
         evaluate_file(command, FrozenEvaluation())
     elif isinstance(command, AdaptiveEvaluationCommand):
         evaluate_file(command, AdaptiveEvaluation())
+    elif isinstance(command, DatasetFrozenEvaluationCommand):
+        evaluate_dataset_file(command, FrozenEvaluation())
+    elif isinstance(command, DatasetAdaptiveEvaluationCommand):
+        evaluate_dataset_file(command, AdaptiveEvaluation())
     elif isinstance(command, DiagnosticCommand):
         diagnose(command)
     else:

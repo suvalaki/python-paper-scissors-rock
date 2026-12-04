@@ -25,6 +25,11 @@ class OpponentsPlan[ActionT: Hashable](ParticipantsPlan[ActionT]):
     seed: int
 
     @override
+    def require_segments(self, start: int, count: int) -> None:
+        # Reconstructible policy schedules have no finite source extent.
+        pass
+
+    @override
     def actors(self, segment: int) -> PlayerPair[CollectionActor[ActionT]]:
         factory = self.opponents[segment % len(self.opponents)]
         peer = PolicyActor(

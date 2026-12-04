@@ -542,9 +542,10 @@ sequenceDiagram
 
 ## 4. Console application and component assembly
 
-The runnable application is `apps/rock-paper-scissors`. It owns Gesture, the
-standard catalogue/rewards, concrete policy command schemas, entry points, dataset
-specializations and benchmark profiles. `packages/game-cli` is a reusable matrix
+The runnable console/TUI package is `apps/rock-paper-scissors`. It owns play
+assembly, presentation, command schemas and game benchmark profiles. The separate
+`game-definition` project owns Gesture/catalogue/rewards; sibling policy projects
+own concrete inference settings and optional training. `packages/game-cli` is a reusable matrix
 console library. Neither it nor the engine, policies, trainer or benchmark machinery
 imports this application.
 
@@ -594,7 +595,7 @@ flowchart LR
 `rock-paper-scissors` and `python -m rock_paper_scissors` launch the standard app;
 `matrix-game` remains its command alias. Deliberate Python API moves and reusable
 assembly examples are documented in [the application guide](docs/application-separation.md).
-Game-specific dataset scaffolds mirror their reusable providers under
+Game-specific dataset packages mirror their reusable providers under
 [the app](apps/rock-paper-scissors/datasets/README.md). Generated data/cache roots
 are separate. The [dataset proposal](docs/datasets-architecture.md) retains typed
 classifiers and mappings, chronological partitioning and exactly-one-update rules.
@@ -1573,14 +1574,19 @@ workspace/
 |   |   |-- headless.py, telemetry.py, diagnostics.py
 |   |   `-- worker.py
 |   `-- tests/
-|-- packages/datasets/                       # Independent provider/loader scaffolds
+|-- packages/dataset-support/                # Shared typed dataset mechanics
+|-- packages/datasets/                       # Independent provider/loader projects
 |-- apps/rock-paper-scissors/
 |   |-- src/rock_paper_scissors/
 |   |   |-- game.py, definition.py, settings.py, commands.py
 |   |   |-- application.py, cli.py, tui.py
-|   |   |-- training/                         # Concrete defaults over shared machinery
 |   |   `-- benchmarks/                       # Console/startup profiles and composed suite
-|   |-- datasets/                            # Mirrored maintained specialization scaffolds
+|   |-- game-definition/                     # Shared lightweight game definition
+|   |-- policy-support/                      # Shared game schemas/compatibility
+|   |-- policies/                            # One project per concrete learned policy
+|   |   |-- sarsa-policy/                     # Inference settings and optional training
+|   |   `-- q-learning-policy/                # Same shape, Q-learning ownership
+|   |-- datasets/                            # Independent mirrored specializations
 |   `-- tests/
 |-- benchmarks/
 |   |-- README.md
@@ -1710,3 +1716,22 @@ caching belongs to later storage strategies such as Postgres or PyArrow/Hugging
 Face, rather than provider-local cache implementations. The
 [dataset architecture](docs/datasets-architecture.md) records the typed boundaries,
 required explicit settings and stages #48 through #51.
+
+Dataset stages D1-D4 now include independently packaged fixed/random histories,
+validated matrix trajectories, generic stock classification and an isolated
+yfinance loader. Training-owned action snapshots/cursors feed the existing
+collector; the engine and policy support own no dataset selection or second
+update path. Shared support is `packages/dataset-support`. See
+[dataset training](docs/dataset-training.md) for causal partitions, commitment,
+checkpoint resume, explicit joint-action projection and command boundaries.
+
+### Concrete policy training ownership
+
+The game CLI imports no training module and owns no training scripts. Each
+concrete learned policy under apps/rock-paper-scissors/policies owns its settings,
+optional trainer configuration and entry points. Shared RPS schemas live in the
+sibling policy-support package; shared game definitions have their own engine-only
+project. Generic collectors, checkpoints and evaluation stay in packages/policy-training.
+No update/reward algorithm is duplicated. Named resume validates policy ownership
+before work; mixed legacy aliases remain compatibility adapters outside the CLI.
+See [the ownership guide](docs/policy-training-ownership.md).

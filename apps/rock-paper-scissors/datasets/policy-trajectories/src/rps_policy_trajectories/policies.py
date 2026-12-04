@@ -21,7 +21,7 @@ from policy_trajectories.feedback_only import FeedbackOnlyPolicy
 from policy_trajectories.provenance import FactoryRecipe
 from random_policy.settings import RandomPolicySettings
 from recency_weighted_policy.settings import RecencyWeightedPolicySettings
-from rock_paper_scissors.game import Gesture
+from rps_game_definition.game import Gesture
 from transition_response_policy.settings import TransitionResponsePolicySettings
 from win_stay_lose_counter_policy.settings import WinStayLoseCounterPolicySettings
 from windowed_frequency_policy.settings import WindowedFrequencyPolicySettings

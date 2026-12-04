@@ -20,7 +20,7 @@ from policy_training.assembly import make_backend
 from policy_training.base import Opponent
 from policy_training.collection import SegmentDriver
 from policy_training.settings.learners import QLearningLearner, SarsaLearner
-from rock_paper_scissors.training.experiments import OpponentExperiment
+from rps_policy_support.training.experiments import OpponentExperiment
 
 if TYPE_CHECKING:
     from policy_training.actors.base import CollectionActor

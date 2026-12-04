@@ -17,6 +17,11 @@ class SelfPlayPlan[ActionT: Hashable](ParticipantsPlan[ActionT]):
     backends: PlayerPair[BoundLearner[ActionT]]
 
     @override
+    def require_segments(self, start: int, count: int) -> None:
+        # Both policies are owned learners; no external history can be exhausted.
+        pass
+
+    @override
     def actors(self, segment: int) -> PlayerPair[CollectionActor[ActionT]]:
         return PlayerPair(
             LearnerActor(self.backends.first), LearnerActor(self.backends.second)

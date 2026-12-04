@@ -112,7 +112,7 @@ The terminal parsing adapter selects that instance and preserves its action type
 ## Play
 
 The [application guide](docs/application-separation.md) covers reusable views, the optional
-TUI, app-owned training defaults, benchmark suites and Python import migrations.
+TUI, policy-owned optional training, benchmark suites and Python import migrations.
 `matrix-game` remains an alias of the concrete application. Install the `tui`,
 `benchmarks` or `training` app extra for the corresponding optional commands.
 
@@ -213,26 +213,26 @@ JSON tables, exact boundary checkpoints, held-out evaluation and measurement com
 Run the complete configured quality gate:
 
 ```console
-uv run --locked --group learning pre-commit run --all-files
+uv run --locked --group learning --group datasets --group market-data pre-commit run --all-files
 uv lock --check
 uv build --all-packages
 ```
 
 The optional `learning` development group installs the locked CPU integration
-stack. Full hooks and CI explicitly select it; integration tests are not skipped.
+stack. Full hooks and CI select learning, datasets and market-data groups; integration tests are not skipped.
 Baseline game distributions remain independent of these dependencies.
 
 The Python hooks scan the configured package source and tests, including source
 files not yet tracked by Git. The equivalent individual checks are:
 
 ```console
-uv run --locked --group learning ruff format --check .
-uv run --locked --group learning ruff check .
-uv run --locked --group learning ty check
-uv run --locked --group learning pytest
-uv run --locked --group learning pre-commit run bandit --all-files
-uv run --locked --group learning pre-commit run radon --all-files
-uv run --locked --group learning pre-commit run complexity --all-files
+uv run --locked --group learning --group datasets --group market-data ruff format --check .
+uv run --locked --group learning --group datasets --group market-data ruff check .
+uv run --locked --group learning --group datasets --group market-data ty check
+uv run --locked --group learning --group datasets --group market-data pytest
+uv run --locked --group learning --group datasets --group market-data pre-commit run bandit --all-files
+uv run --locked --group learning --group datasets --group market-data pre-commit run radon --all-files
+uv run --locked --group learning --group datasets --group market-data pre-commit run complexity --all-files
 ```
 
 Ruff enforces annotations alongside formatting and lint rules. The type checker
@@ -279,3 +279,9 @@ uv build --all-packages
 Builds write a wheel and source distribution to ignored `dist/`. The engine wheel
 includes its `py.typed` marker. GitHub Actions runs checks and workspace builds on
 Windows and Linux.
+
+Dataset providers now live in independent projects under packages/datasets, with
+shared mechanics in packages/dataset-support. RPS learned-policy instances and
+their optional training live under apps/rock-paper-scissors/policies. The game
+CLI owns play only. See [policy ownership](docs/policy-training-ownership.md) and
+[dataset training](docs/dataset-training.md) for structure and public contracts.

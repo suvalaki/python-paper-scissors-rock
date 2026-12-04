@@ -12,8 +12,8 @@ from policy_support.artifacts.json_data import mapping, sequence
 from policy_training.checkpoints import load_checkpoint
 from policy_training.settings.learners import QLearningLearner, SarsaLearner
 from rock_paper_scissors.application import GameApplication
-from rock_paper_scissors.training.cli import main
-from rock_paper_scissors.training.experiments import OpponentExperiment
+from rps_policy_support.training.experiments import OpponentExperiment
+from rps_q_learning_policy.entrypoints import legacy_training as main
 
 
 @pytest.mark.parametrize(

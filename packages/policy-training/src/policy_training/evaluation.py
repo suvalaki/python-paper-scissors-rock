@@ -18,6 +18,7 @@ from policy_training.assembly import make_backend
 from policy_training.base import Opponent
 from policy_training.collection import SegmentDriver
 from policy_training.seeds import derived_seed
+from policy_training.settings.base import ExperimentBase
 from policy_training.settings.experiments import OpponentExperiment
 from policy_training.settings.opponents import ConfiguredOpponent
 from random_policy.settings import RandomPolicySettings
@@ -26,7 +27,7 @@ from skrl_policy_support.snapshots import BackendSnapshot
 
 class EvaluationParticipant(Protocol):
     def actor(
-        self, settings: OpponentExperiment, artifact: InferenceArtifact[str], seed: int
+        self, settings: ExperimentBase, artifact: InferenceArtifact[str], seed: int
     ) -> CollectionActor[str]: ...
     @property
     def identity(self) -> str: ...
@@ -37,7 +38,7 @@ class FrozenEvaluation(EvaluationParticipant):
 
     @override
     def actor(
-        self, settings: OpponentExperiment, artifact: InferenceArtifact[str], seed: int
+        self, settings: ExperimentBase, artifact: InferenceArtifact[str], seed: int
     ) -> CollectionActor[str]:
         policy = FrozenTablePolicy(artifact.table)
         return PolicyActor(Opponent(policy, (policy,)))
@@ -48,7 +49,7 @@ class AdaptiveEvaluation(EvaluationParticipant):
 
     @override
     def actor(
-        self, settings: OpponentExperiment, artifact: InferenceArtifact[str], seed: int
+        self, settings: ExperimentBase, artifact: InferenceArtifact[str], seed: int
     ) -> CollectionActor[str]:
         if settings.learner.seed is not None:
             raise ValueError(

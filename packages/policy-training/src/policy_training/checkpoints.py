@@ -12,7 +12,7 @@ from policy_support.artifacts.json_data import integer, mapping, sequence, text
 from policy_support.artifacts.tables import decode_table, encode_table, save_table
 from policy_support.artifacts.text import TextActions
 from policy_training.experiment import Experiment
-from policy_training.settings.experiments import ExperimentSettings, OpponentExperiment
+from policy_training.settings.experiments import ExperimentSettings, SelfPlayExperiment
 from policy_training.versions import current_versions, inference
 from skrl_policy_support.snapshots import BackendSnapshot
 
@@ -53,9 +53,9 @@ def load_checkpoint(path: Path) -> Experiment:
     settings = _CONFIG.validate_python(data["configuration"])
     next_segment = integer(data["next_segment"])
     positions = (
-        (settings.player,)
-        if isinstance(settings, OpponentExperiment)
-        else (PlayerId.FIRST, PlayerId.SECOND)
+        (PlayerId.FIRST, PlayerId.SECOND)
+        if isinstance(settings, SelfPlayExperiment)
+        else (settings.player,)
     )
     raw = sequence(data["learners"], len(positions))
     snapshots = tuple(

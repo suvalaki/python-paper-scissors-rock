@@ -17,14 +17,14 @@ from game_cli.settings import PlayArguments as MatrixPlayArguments
 from imitate_winner_policy.settings import ImitateWinnerPolicySettings
 from mirror_last_policy.settings import MirrorLastPolicySettings
 from outcome_conditioned_policy.settings import OutcomeConditionedPolicySettings
-from q_learning_policy.frozen_settings import FrozenQLearningPolicySettings
-from q_learning_policy.settings import QLearningPolicySettings
 from random_policy.settings import RandomPolicySettings
 from recency_weighted_policy.settings import RecencyWeightedPolicySettings
 from rock_paper_scissors.commands import PlayCommand
 from rock_paper_scissors.game import Gesture
-from sarsa_policy.frozen_settings import FrozenSarsaPolicySettings
-from sarsa_policy.settings import SarsaPolicySettings
+from rps_q_learning_policy.frozen_settings import RpsFrozenQLearningPolicySettings
+from rps_q_learning_policy.settings import RpsQLearningPolicySettings
+from rps_sarsa_policy.frozen_settings import RpsFrozenSarsaPolicySettings
+from rps_sarsa_policy.settings import RpsSarsaPolicySettings
 from transition_response_policy.settings import TransitionResponsePolicySettings
 from win_stay_lose_counter_policy.settings import WinStayLoseCounterPolicySettings
 from windowed_frequency_policy.settings import WindowedFrequencyPolicySettings
@@ -33,10 +33,10 @@ from windowed_frequency_policy.settings import WindowedFrequencyPolicySettings
 class PlayArguments(MatrixPlayArguments[Gesture]):
     """Adapt the existing named CLI subcommands into a single play request."""
 
-    frozen_q_learning: CliSubCommand[FrozenQLearningPolicySettings[Gesture]]
-    frozen_sarsa: CliSubCommand[FrozenSarsaPolicySettings[Gesture]]
-    q_learning: CliSubCommand[QLearningPolicySettings[Gesture]]
-    sarsa: CliSubCommand[SarsaPolicySettings[Gesture]]
+    frozen_q_learning: CliSubCommand[RpsFrozenQLearningPolicySettings]
+    frozen_sarsa: CliSubCommand[RpsFrozenSarsaPolicySettings]
+    q_learning: CliSubCommand[RpsQLearningPolicySettings]
+    sarsa: CliSubCommand[RpsSarsaPolicySettings]
     random: CliSubCommand[RandomPolicySettings[Gesture]]
     fixed: CliSubCommand[FixedPolicySettings[Gesture]]
     mirror_last: CliSubCommand[MirrorLastPolicySettings[Gesture]]

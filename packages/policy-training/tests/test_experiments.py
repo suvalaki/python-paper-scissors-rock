@@ -10,7 +10,7 @@ from policy_support.artifacts.text import TextActions
 from policy_training.checkpoints import export_primary, load_checkpoint, save_checkpoint
 from policy_training.experiment import Experiment
 from policy_training.settings.learners import QLearningLearner, SarsaLearner
-from rock_paper_scissors.training.experiments import (
+from rps_policy_support.training.experiments import (
     OpponentExperiment,
     SelfPlayExperiment,
 )

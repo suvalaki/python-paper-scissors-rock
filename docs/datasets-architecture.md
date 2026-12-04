@@ -1,9 +1,8 @@
 # Dataset providers and historical experience
 
-Status: D1-D3 implement shared support, fixed/random series, matrix trajectories,
-stock transforms, an isolated Yahoo loader and separate RPS bindings. Training
-consumption remains D4;
-persistent storage/caching is later work. This document
+Status: D1-D4 implement shared support, fixed/random series, matrix trajectories,
+stock transforms, an isolated Yahoo loader, separate RPS bindings and causal
+training consumption. Persistent storage/caching is later work. This document
 builds on [the engine architecture](../architecture.md), [the tabular plan](tabular-implementation-plan.md),
 the engine's [history capabilities](../packages/game-engine/src/game_engine/contracts/history/base.py),
 [policy support](../packages/policy-support/README.md), [game-pettingzoo](../packages/integrations/game-pettingzoo/README.md)
@@ -13,11 +12,11 @@ and [game-skrl](../packages/integrations/game-skrl/README.md).
 
 The application/library refactor now provides `packages/game-cli`,
 `packages/game-benchmarks` and `apps/rock-paper-scissors`. The application has
-[mirrored specialization scaffolds](../apps/rock-paper-scissors/datasets/README.md)
+[mirrored specializations](../apps/rock-paper-scissors/datasets/README.md)
 and [partition recipes](../apps/rock-paper-scissors/datasets/partitions.md).
 Fixed/random specializations now have registered settings/builders/tests.
 The trajectory specialization is implemented in D2; stock transforms and optional Yahoo composition are implemented in D3. No thresholds or action mapping has been selected. The approved market-loader
-implementation will reuse yfinance in its own optional distribution. The original D0 reader and
+implementation reuses yfinance in its own optional distribution. The original D0 reader and
 proposal below remain intact; the proposed integration section records that
 proposal's stage context. Generated artifact/cache storage is kept separate.
 
@@ -740,3 +739,15 @@ Exact ranges/counts/basis are explicit. No automatic repair, sorting, deduplicat
 or partial publication occurs. Imports/tests never download. Snapshot provenance
 retains exact prices and retrospective qualification; persistent caching stays
 with later storage backends. See the provider and loader READMEs for public APIs.
+
+## D4 implementation and policy ownership
+
+Training-owned action snapshots/cursors now consume the engine reader through the
+existing collector, with chronological cold-start partitions, safe boundary resume
+and held-out evaluation. Raw historical Q/SARSA replay remains unsupported. See
+[dataset training](dataset-training.md). Concrete training configuration and entry
+points live alongside RPS policy instances under apps/rock-paper-scissors/policies,
+with shared schemas in policy-support and a lightweight game-definition package.
+The game CLI owns no training module. Dataset bindings import rps_game_definition
+directly, so they no longer depend on the CLI app. See
+[policy training ownership](policy-training-ownership.md).

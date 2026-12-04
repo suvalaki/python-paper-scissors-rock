@@ -7,6 +7,8 @@ from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, CliSubCommand, SettingsConfigDict
 
 from policy_support.settings.counts import Count
+from policy_training.series.partitions import HeldOutPartition
+from policy_training.settings.dataset import DatasetExperiment
 from policy_training.settings.experiments import ExperimentSettings, OpponentExperiment
 
 
@@ -37,11 +39,14 @@ class TrainCommand(TrainingOutputs):
 class ResumeCommand(TrainingOutputs):
     source: Path
 
+    def require_experiment(self, settings: ExperimentSettings) -> None:
+        """Generic resume accepts either learner; policy owners may specialize."""
+        pass
 
-class EvaluationCommand(Command):
+
+class EvaluationFiles(Command):
     table: Path
     report: Path
-    experiment: OpponentExperiment
     seeds: tuple[Count, ...] = (101, 102, 103)
 
     @model_validator(mode="after")
@@ -51,12 +56,29 @@ class EvaluationCommand(Command):
         return self
 
 
+class EvaluationCommand(EvaluationFiles):
+    experiment: OpponentExperiment
+
+
 class FrozenEvaluationCommand(EvaluationCommand):
     """Evaluate without changing table values or exploration state."""
 
 
 class AdaptiveEvaluationCommand(EvaluationCommand):
     """Start each held-out session from the same table, then allow updates."""
+
+
+class DatasetEvaluationCommand(EvaluationFiles):
+    experiment: DatasetExperiment
+    partition: HeldOutPartition
+
+
+class DatasetFrozenEvaluationCommand(DatasetEvaluationCommand):
+    """Evaluate the selected held-out range without parameter updates."""
+
+
+class DatasetAdaptiveEvaluationCommand(DatasetEvaluationCommand):
+    """Start each held-out segment from the source artifact, then adapt locally."""
 
 
 class DiagnosticCommand(Command):
@@ -70,12 +92,15 @@ class TrainingSettings(BaseSettings):
     model_config = SettingsConfigDict(
         frozen=True,
         cli_kebab_case=True,
-        cli_enforce_required=True,
+        # Validate required fields after JSON objects and dotted options are merged.
+        cli_enforce_required=False,
         cli_exit_on_error=False,
-        cli_prog_name="matrix-train",
+        cli_prog_name="policy-train",
     )
     train: CliSubCommand[TrainCommand]
     resume: CliSubCommand[ResumeCommand]
     evaluate_frozen: CliSubCommand[FrozenEvaluationCommand]
     evaluate_adaptive: CliSubCommand[AdaptiveEvaluationCommand]
+    evaluate_dataset_frozen: CliSubCommand[DatasetFrozenEvaluationCommand]
+    evaluate_dataset_adaptive: CliSubCommand[DatasetAdaptiveEvaluationCommand]
     diagnose: CliSubCommand[DiagnosticCommand]

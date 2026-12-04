@@ -6,7 +6,7 @@ from typing import override
 
 from dataset_support.base import DatasetBuilder
 from dataset_support.models import DatasetArtifact
-from rock_paper_scissors.game import STANDARD_GAME, Gesture
+from rps_game_definition.game import STANDARD_GAME, Gesture
 from stock_close_actions.bands import DirectionBand
 from stock_close_actions.base import PriceSource
 from stock_close_actions.mapping import BijectiveChoiceMapping

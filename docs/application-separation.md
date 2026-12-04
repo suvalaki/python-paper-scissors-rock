@@ -4,8 +4,10 @@
 It targets the engine's finite symmetric zero-sum matrix contracts. It does not
 claim a UI or policy interface for arbitrary game environments.
 
-`apps/rock-paper-scissors` owns Gesture, STANDARD_GAME, concrete settings and
-policy commands. Launch it without supplying its standard matrix:
+The console/TUI app owns play assembly and presentation. The sibling
+`game-definition` project owns Gesture and STANDARD_GAME, while concrete learned
+policy packages own inference settings and optional training. Launch the game
+without supplying its standard matrix:
 
 ```console
 uv run --locked rock-paper-scissors play --rounds 3 fixed --choice rock
@@ -91,8 +93,10 @@ Python-module change keeps the library dependency direction intact.
 
 Shared policy-training requires explicit actions, rewards and opponent schedules.
 Its new generic commands are `policy-train` and `policy-training-benchmark`.
-The app owns `rock-paper-scissors-train`, `matrix-train` and
-`matrix-training-benchmark`, supplying the previous standard defaults. Explicit
+Concrete policy packages own training configuration and named entry points.
+The Q policy supplies `rock-paper-scissors-train`, `matrix-train` and
+`matrix-training-benchmark` as mixed-learner compatibility adapters outside the
+game CLI. Explicit
 custom action/reward settings continue to work. Existing complete checkpoint and
 inference-table schemas are preserved. No collector, update kernel or policy-owned
 update lifecycle was replaced.
@@ -110,9 +114,15 @@ not performance targets. See [the benchmark guide](../benchmarks/README.md).
 ## Dataset definitions
 
 Reusable providers/loaders remain independently packaged under
-`packages/datasets/`. Mirrored application specialization scaffolds are under
+`packages/datasets/`. Mirrored application specialization projects are under
 [apps/rock-paper-scissors/datasets](../apps/rock-paper-scissors/datasets/README.md).
-They name future settings/builders/tests and preserve typed classifiers/mappings,
-without implementing complete providers or choosing thresholds, action mappings
-or a market service. Maintained definitions and chronological partition recipes
+D1-D4 implement provider settings/builders/tests, stock classifiers/mappings,
+the independently selected Yahoo loader and causal training consumption.
+Thresholds and action assignments remain explicit configuration. Maintained definitions and chronological partition recipes
 are separate from generated data, raw snapshots and runtime caches.
+
+The later [policy ownership refinement](policy-training-ownership.md) extracts
+engine-only game-definition and policy-support projects. Inference settings and
+optional training live together per learned policy under the game policies folder.
+Dataset bindings import rps_game_definition directly. D1-D4 providers/consumers
+are implemented; persistent caching remains later storage work.

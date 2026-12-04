@@ -1,6 +1,8 @@
 # Partition recipes
 
-These are maintained plans for future consumers, not executable dataset providers.
+D4 implements chronological cold-start action consumption and complete equal-sized
+segments. These recipes also describe later context/feature-fitting extensions.
+See [dataset training](../../../docs/dataset-training.md).
 
 **Generated segments:** materialize independent complete segments using a declared,
 versioned seed derivation and disjoint named train, validation and test seed sets.

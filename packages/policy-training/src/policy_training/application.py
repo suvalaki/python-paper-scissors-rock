@@ -6,6 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from policy_support.artifacts.files import write_json
+from policy_support.artifacts.models import InferenceArtifact
 from policy_support.artifacts.tables import encode_table, load_table
 from policy_support.artifacts.text import TextActions
 from policy_training.checkpoints import export_primary, load_checkpoint, save_checkpoint
@@ -33,7 +34,9 @@ def train(command: TrainCommand) -> None:
 def resume(command: ResumeCommand) -> None:
     if command.source.resolve() in {command.table.resolve(), command.report.resolve()}:
         raise ValueError("resume inputs must not be replaced by a table/report")
-    _write_training(command, load_checkpoint(command.source))
+    experiment = load_checkpoint(command.source)
+    command.require_experiment(experiment.settings)
+    _write_training(command, experiment)
 
 
 def _write_training(command: TrainingOutputs, experiment: Experiment) -> None:
@@ -86,17 +89,7 @@ def evaluate_file(command: EvaluationCommand, behavior: EvaluationParticipant) -
         command.experiment.learner.options().limits,
     )
     results = evaluate(command.experiment, artifact, command.seeds, behavior)
-    source = encode_table(artifact, TextActions[str]())
-    source_identity = {
-        "algorithm": artifact.algorithm.value,
-        "parameters": asdict(artifact.parameters),
-        "producer_versions": asdict(artifact.versions),
-        "validated_table_sha256": sha256(
-            json.dumps(
-                source, allow_nan=False, sort_keys=True, separators=(",", ":")
-            ).encode()
-        ).hexdigest(),
-    }
+    source_identity = source_artifact_identity(artifact)
     _parents((command.report,))
     write_json(
         command.report,
@@ -109,3 +102,17 @@ def evaluate_file(command: EvaluationCommand, behavior: EvaluationParticipant) -
             "source_artifact": source_identity,
         },
     )
+
+
+def source_artifact_identity(artifact: InferenceArtifact[str]) -> dict[str, object]:
+    source = encode_table(artifact, TextActions[str]())
+    return {
+        "algorithm": artifact.algorithm.value,
+        "parameters": asdict(artifact.parameters),
+        "producer_versions": asdict(artifact.versions),
+        "validated_table_sha256": sha256(
+            json.dumps(
+                source, allow_nan=False, sort_keys=True, separators=(",", ":")
+            ).encode()
+        ).hexdigest(),
+    }

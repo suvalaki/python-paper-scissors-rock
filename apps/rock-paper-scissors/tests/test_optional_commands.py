@@ -11,8 +11,6 @@ from rock_paper_scissors import entrypoints
     "command,extra",
     [
         (entrypoints.tui, "tui"),
-        (entrypoints.training, "training"),
-        (entrypoints.training_benchmark, "training"),
         (entrypoints.benchmark, "benchmarks"),
         (entrypoints.diagnose, "benchmarks"),
         (entrypoints.profile, "benchmarks"),

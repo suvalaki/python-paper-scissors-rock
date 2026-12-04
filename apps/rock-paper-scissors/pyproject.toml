@@ -8,12 +8,13 @@ version = "0.1.0"
 description = "Rock-paper-scissors assembled from reusable matrix-game libraries."
 requires-python = ">=3.13"
 dependencies = [
+    "rps-game-definition>=0.1,<0.2",
     "game-cli>=0.1,<0.2",
     "game-engine>=0.1,<0.2",
     "pydantic-settings>=2.12,<3",
     "policy-support[settings]>=0.1,<0.2",
-    "sarsa-policy[settings]>=0.1,<0.2",
-    "q-learning-policy[settings]>=0.1,<0.2",
+    "rps-sarsa-policy>=0.1,<0.2",
+    "rps-q-learning-policy>=0.1,<0.2",
     "random-policy[settings]>=0.1,<0.2",
     "fixed-policy[settings]>=0.1,<0.2",
     "mirror-last-policy[settings]>=0.1,<0.2",
@@ -31,8 +32,8 @@ dependencies = [
 [project.optional-dependencies]
 tui = ["game-cli[tui]>=0.1,<0.2"]
 benchmarks = ["game-benchmarks>=0.1,<0.2", "pyperf>=2.11,<3"]
-training = ["policy-training>=0.1,<0.2"]
-learning = ["sarsa-policy[learning]>=0.1,<0.2", "q-learning-policy[learning]>=0.1,<0.2"]
+training = ["rps-sarsa-policy[training]>=0.1,<0.2", "rps-q-learning-policy[training]>=0.1,<0.2"]
+learning = ["rps-sarsa-policy[learning]>=0.1,<0.2", "rps-q-learning-policy[learning]>=0.1,<0.2"]
 
 [project.scripts]
 rock-paper-scissors = "rock_paper_scissors.cli:main"
@@ -42,14 +43,9 @@ rock-paper-scissors-benchmark = "rock_paper_scissors.entrypoints:benchmark"
 matrix-benchmark = "rock_paper_scissors.entrypoints:benchmark"
 matrix-diagnose = "rock_paper_scissors.entrypoints:diagnose"
 matrix-profile-play = "rock_paper_scissors.entrypoints:profile"
-rock-paper-scissors-train = "rock_paper_scissors.entrypoints:training"
-matrix-train = "rock_paper_scissors.entrypoints:training"
-matrix-training-benchmark = "rock_paper_scissors.entrypoints:training_benchmark"
 
 [tool.uv.sources]
 policy-support = { workspace = true }
-sarsa-policy = { workspace = true }
-q-learning-policy = { workspace = true }
 random-policy = { workspace = true }
 fixed-policy = { workspace = true }
 mirror-last-policy = { workspace = true }
@@ -66,7 +62,6 @@ context-matching-policy = { workspace = true }
 game-cli = { workspace = true }
 game-engine = { workspace = true }
 game-benchmarks = { workspace = true }
-policy-training = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/rock_paper_scissors"]

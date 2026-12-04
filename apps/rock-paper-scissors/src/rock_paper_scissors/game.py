@@ -1,26 +1,17 @@
-"""The supplied three-action symmetric matrix."""
+"""Compatibility imports of the shared game definition, with no CLI ownership."""
 
-from enum import StrEnum
-
-from game_engine.domain.choices import ChoiceCatalogue
-from game_engine.domain.specification import MatrixSpecification
-from game_engine.domain.state import MatrixObservation
-from game_engine.domain.transitions import Transition
-from game_engine.runtime.results import RuntimeEvent
-
-
-class Gesture(StrEnum):
-    ROCK = "rock"
-    PAPER = "paper"
-    SCISSORS = "scissors"
-
-
-STANDARD_GAME = MatrixSpecification(
-    ChoiceCatalogue(tuple(Gesture)),
-    ((0.0, -1.0, 1.0), (1.0, 0.0, -1.0), (-1.0, 1.0, 0.0)),
+from rps_game_definition.game import (
+    STANDARD_GAME as STANDARD_GAME,
 )
-
-
-type Observation = MatrixObservation[Gesture]
-type Record = Transition[Observation, Gesture]
-type Event = RuntimeEvent[Observation, Gesture]
+from rps_game_definition.game import (
+    Event as Event,
+)
+from rps_game_definition.game import (
+    Gesture as Gesture,
+)
+from rps_game_definition.game import (
+    Observation as Observation,
+)
+from rps_game_definition.game import (
+    Record as Record,
+)

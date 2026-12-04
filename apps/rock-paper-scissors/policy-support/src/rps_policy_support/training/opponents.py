@@ -4,8 +4,8 @@ from pydantic import Field
 
 from policy_training.settings.experiments import OpponentExperiment, RewardNumber
 from policy_training.settings.opponents import OpponentSettings
-from rock_paper_scissors.game import STANDARD_GAME
-from rock_paper_scissors.training.defaults import ACTIONS, standard_opponents
+from rps_game_definition.game import STANDARD_GAME
+from rps_policy_support.training.defaults import ACTIONS, standard_opponents
 
 
 class RpsOpponentExperiment(OpponentExperiment):

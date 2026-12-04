@@ -36,6 +36,7 @@ class Experiment:
     ) -> tuple[SegmentResult, ...]:
         require_count(segments, minimum=1, name="segments")
         self.require_boundary()
+        self.plan.require_segments(self.next_segment, segments)
         self.status = ExperimentStatus.ACTIVE
         results: list[SegmentResult] = []
         try:
@@ -85,6 +86,7 @@ class Experiment:
         ):
             raise ValueError("checkpoint counters do not match completed segments")
         candidate = cls(settings)
+        candidate.plan.require_segments(next_segment, 0)
         candidate.plan.restore(snapshots)
         candidate.next_segment = next_segment
         return candidate

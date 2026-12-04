@@ -8,7 +8,7 @@ from dataset_support.limits import DEFAULT_LIMITS, DatasetLimits
 from dataset_support.models import ActionPoint, DatasetArtifact
 from fixed_actions.builder import FixedActionsBuilder
 from fixed_actions.provenance import FixedProvenance
-from rock_paper_scissors.game import STANDARD_GAME, Gesture
+from rps_game_definition.game import STANDARD_GAME, Gesture
 
 
 @dataclass(frozen=True, slots=True)

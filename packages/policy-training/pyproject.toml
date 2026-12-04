@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Typed joint-action training, portable tables and safe-boundary resume."
 requires-python = ">=3.13"
 dependencies = [
+    "dataset-support[settings]>=0.1,<0.2",
     "game-engine>=0.1,<0.2", "game-cli>=0.1,<0.2", "policy-support[settings]>=0.1,<0.2",
     "game-pettingzoo>=0.1,<0.2", "game-skrl>=0.1,<0.2",
     "skrl-policy-support>=0.1,<0.2", "sarsa-policy[learning,settings]>=0.1,<0.2",

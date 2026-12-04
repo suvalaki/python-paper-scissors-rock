@@ -14,22 +14,22 @@ from game_engine.domain.choices import ChoiceCatalogue
 from imitate_winner_policy.settings import ImitateWinnerPolicySettings
 from mirror_last_policy.settings import MirrorLastPolicySettings
 from outcome_conditioned_policy.settings import OutcomeConditionedPolicySettings
-from q_learning_policy.frozen_settings import FrozenQLearningPolicySettings
-from q_learning_policy.settings import QLearningPolicySettings
 from random_policy.settings import RandomPolicySettings
 from recency_weighted_policy.settings import RecencyWeightedPolicySettings
 from rock_paper_scissors.game import Gesture
-from sarsa_policy.frozen_settings import FrozenSarsaPolicySettings
-from sarsa_policy.settings import SarsaPolicySettings
+from rps_q_learning_policy.frozen_settings import RpsFrozenQLearningPolicySettings
+from rps_q_learning_policy.settings import RpsQLearningPolicySettings
+from rps_sarsa_policy.frozen_settings import RpsFrozenSarsaPolicySettings
+from rps_sarsa_policy.settings import RpsSarsaPolicySettings
 from transition_response_policy.settings import TransitionResponsePolicySettings
 from win_stay_lose_counter_policy.settings import WinStayLoseCounterPolicySettings
 from windowed_frequency_policy.settings import WindowedFrequencyPolicySettings
 
 type OpponentSettings = Annotated[
-    FrozenQLearningPolicySettings[Gesture]
-    | FrozenSarsaPolicySettings[Gesture]
-    | QLearningPolicySettings[Gesture]
-    | SarsaPolicySettings[Gesture]
+    RpsFrozenQLearningPolicySettings
+    | RpsFrozenSarsaPolicySettings
+    | RpsQLearningPolicySettings
+    | RpsSarsaPolicySettings
     | RandomPolicySettings[Gesture]
     | FixedPolicySettings[Gesture]
     | MirrorLastPolicySettings[Gesture]

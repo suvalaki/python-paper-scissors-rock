@@ -16,8 +16,8 @@ explicitly registered with the workspace. Generated histories live elsewhere.
 
 Each package owns its named concrete settings, builder and focused tests;
 it delegates generation, loading and validation to its corresponding
-shared provider. Import the game from `rock_paper_scissors.game`; shared providers
-never import this app. The planned Yahoo loader reuses yfinance. Thresholds, basis and mappings remain
+shared provider. Import the game from `rps_game_definition.game`; shared providers
+never import this app. The independently selected Yahoo loader reuses yfinance. Thresholds, basis and mappings remain
 explicit configuration, with no implicit action assignment. Persistent caching
 belongs to later storage strategies (#52).
 

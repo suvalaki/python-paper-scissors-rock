@@ -9,8 +9,14 @@ from policy_training.base import BoundLearner
 from policy_training.plans.base import ParticipantsPlan
 from policy_training.plans.opponents import OpponentsPlan
 from policy_training.plans.self_play import SelfPlayPlan
+from policy_training.plans.series import SeriesPlan
 from policy_training.seeds import derived_seed
-from policy_training.settings.experiments import ExperimentSettings, OpponentExperiment
+from policy_training.settings.base import ExperimentBase
+from policy_training.settings.experiments import (
+    DatasetExperiment,
+    ExperimentSettings,
+    OpponentExperiment,
+)
 from policy_training.settings.learners import LearnerSettings
 from policy_training.settings.opponents import ConfiguredOpponent
 
@@ -19,7 +25,7 @@ if TYPE_CHECKING:
 
 
 def make_backend(
-    settings: ExperimentSettings,
+    settings: ExperimentBase,
     learner: LearnerSettings,
     player: PlayerId,
     seed: int | None = None,
@@ -36,6 +42,14 @@ def make_backend(
 
 def make_plan(settings: ExperimentSettings) -> ParticipantsPlan[str]:
     primary = make_backend(settings, settings.learner, settings.player)
+    if isinstance(settings, DatasetExperiment):
+        return SeriesPlan(
+            settings.source.series(),
+            settings.partitions.plan().train,
+            settings.rounds,
+            settings.player,
+            primary,
+        )
     if isinstance(settings, OpponentExperiment):
         return OpponentsPlan(
             settings.specification().catalogue,
