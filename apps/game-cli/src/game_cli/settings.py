@@ -19,6 +19,7 @@ from mirror_last_policy.settings import MirrorLastPolicySettings
 from outcome_conditioned_policy.settings import OutcomeConditionedPolicySettings
 from random_policy.settings import RandomPolicySettings
 from recency_weighted_policy.settings import RecencyWeightedPolicySettings
+from sarsa_policy.settings import SarsaPolicySettings
 from transition_response_policy.settings import TransitionResponsePolicySettings
 from win_stay_lose_counter_policy.settings import WinStayLoseCounterPolicySettings
 from windowed_frequency_policy.settings import WindowedFrequencyPolicySettings
@@ -27,6 +28,7 @@ from windowed_frequency_policy.settings import WindowedFrequencyPolicySettings
 class PlayArguments(MatchSettings):
     """Adapt the existing named CLI subcommands into a single play request."""
 
+    sarsa: CliSubCommand[SarsaPolicySettings[Gesture]]
     random: CliSubCommand[RandomPolicySettings[Gesture]]
     fixed: CliSubCommand[FixedPolicySettings[Gesture]]
     mirror_last: CliSubCommand[MirrorLastPolicySettings[Gesture]]
@@ -44,6 +46,7 @@ class PlayArguments(MatchSettings):
         opponents = tuple(
             opponent
             for opponent in (
+                self.sarsa,
                 self.random,
                 self.fixed,
                 self.mirror_last,

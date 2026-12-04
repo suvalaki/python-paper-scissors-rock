@@ -15,12 +15,14 @@ from mirror_last_policy.settings import MirrorLastPolicySettings
 from outcome_conditioned_policy.settings import OutcomeConditionedPolicySettings
 from random_policy.settings import RandomPolicySettings
 from recency_weighted_policy.settings import RecencyWeightedPolicySettings
+from sarsa_policy.settings import SarsaPolicySettings
 from transition_response_policy.settings import TransitionResponsePolicySettings
 from win_stay_lose_counter_policy.settings import WinStayLoseCounterPolicySettings
 from windowed_frequency_policy.settings import WindowedFrequencyPolicySettings
 
 type OpponentSettings = Annotated[
-    RandomPolicySettings[Gesture]
+    SarsaPolicySettings[Gesture]
+    | RandomPolicySettings[Gesture]
     | FixedPolicySettings[Gesture]
     | MirrorLastPolicySettings[Gesture]
     | CounterLastPolicySettings[Gesture]

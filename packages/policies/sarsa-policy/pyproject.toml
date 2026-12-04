@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sarsa-policy"
+version = "0.1.0"
+description = "Independently packaged adaptive SARSA and immutable table evaluation."
+requires-python = ">=3.13"
+dependencies = ["game-engine>=0.1,<0.2", "policy-support>=0.1,<0.2"]
+
+[project.optional-dependencies]
+settings = ["policy-support[settings]>=0.1,<0.2"]
+learning = ["skrl-policy-support>=0.1,<0.2"]
+
+[tool.uv.sources]
+game-engine = { workspace = true }
+policy-support = { workspace = true }
+skrl-policy-support = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sarsa_policy"]

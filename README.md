@@ -194,7 +194,8 @@ in [policy support](packages/policy-support/README.md#finite-history-foundation)
 The [PettingZoo adapter](integrations/game-pettingzoo/README.md) and
 [typed skrl bridge](integrations/game-skrl/README.md) now implement T1. Learner
 backends are now implemented in [skrl policy support](packages/skrl-policy-support/README.md).
-Concrete tabular policies and training remain planned.
+[SARSA](packages/policies/sarsa-policy/README.md) now has its own policy, settings,
+builder, frozen evaluator and CLI opponent. Q-learning and training follow next.
 
 ## Tests and quality checks
 

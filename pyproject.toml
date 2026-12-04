@@ -26,7 +26,7 @@ dev = [
     "xenon>=0.9,<1",
 ]
 
-learning = ["game-skrl", "skrl-policy-support"]
+learning = ["game-skrl", "skrl-policy-support", "sarsa-policy[learning]"]
 
 [tool.uv.workspace]
 members = [
@@ -43,6 +43,7 @@ exclude = ["packages/policies/*.md"]
 game-pettingzoo = { workspace = true }
 game-skrl = { workspace = true }
 skrl-policy-support = { workspace = true }
+sarsa-policy = { workspace = true }
 torch = { index = "pytorch-cpu" }
 game-engine = { workspace = true }
 random-policy = { workspace = true }
@@ -84,6 +85,7 @@ src = [
     "integrations/game-pettingzoo/src",
     "integrations/game-skrl/src",
     "packages/skrl-policy-support/src",
+    "packages/policies/sarsa-policy/src",
 ]
 
 [tool.ruff.lint]
@@ -127,10 +129,12 @@ include = [
     "integrations/game-pettingzoo/src",
     "integrations/game-skrl/src",
     "packages/skrl-policy-support/src",
+    "packages/policies/sarsa-policy/src",
     "apps/game-benchmarks/tests",
     "integrations/game-pettingzoo/tests",
     "integrations/game-skrl/tests",
     "packages/skrl-policy-support/tests",
+    "packages/policies/sarsa-policy/tests",
 ]
 
 [tool.ty.environment]
@@ -156,6 +160,7 @@ extra-paths = [
     "integrations/game-pettingzoo/src",
     "integrations/game-skrl/src",
     "packages/skrl-policy-support/src",
+    "packages/policies/sarsa-policy/src",
 ]
 
 [tool.ty.rules]
@@ -184,6 +189,7 @@ testpaths = [
     "integrations/game-pettingzoo/tests",
     "integrations/game-skrl/tests",
     "packages/skrl-policy-support/tests",
+    "packages/policies/sarsa-policy/tests",
 ]
 addopts = [
     "-ra",
@@ -218,6 +224,7 @@ source = [
     "game_pettingzoo",
     "game_skrl",
     "skrl_policy_support",
+    "sarsa_policy",
 ]
 relative_files = true
 
@@ -246,6 +253,7 @@ targets = [
     "integrations/game-pettingzoo/src",
     "integrations/game-skrl/src",
     "packages/skrl-policy-support/src",
+    "packages/policies/sarsa-policy/src",
 ]
 # Tests use pytest assertions; production source is scanned without exclusions.
 

@@ -8,7 +8,7 @@ through the existing decision and feedback boundaries. Phase 2A now targets skrl
 tabular SARSA and Q-learning through PettingZoo Parallel; Phase 2B retains the
 later supervised neural predictor. T0's framework-free contracts and finite-history
 encoder, T1's PettingZoo-to-skrl adapters and T2's learner backends are implemented;
-concrete policies and training remain planned. The [tabular implementation plan](docs/tabular-implementation-plan.md)
+T3's independent SARSA policy is implemented. Q-learning and training remain planned. The [tabular implementation plan](docs/tabular-implementation-plan.md)
 defines issue dependencies, test gates, and independent validator reviews.
 
 Implementation tracking: [roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11)
@@ -60,7 +60,7 @@ flowchart TB
         end
         subgraph Local["In-process policy libraries"]
             Builtins["Random, fixed, and history-aware policies"]
-            Tabular["Independent SARSA and Q-learning policies - planned"]
+            Tabular["SARSA policy; Q-learning follows next"]
             Backend["Optional skrl policy backend"]
             Predictor["Neural policy, model, encoder - later"]
         end
@@ -708,6 +708,29 @@ and update. Do not copy update kernels or mutate private library fields.
 `sarsa-policy` and `q-learning-policy` each own their settings, builder, concrete
 policy and dedicated tests, with the same layout as the existing policy projects.
 
+The [SARSA policy package](packages/policies/sarsa-policy/README.md) now composes
+these contracts. Framework-free shared lifecycle types distinguish idle, ready,
+chosen, ended and faulted states. Settings/builders remain policy-owned; a generic
+feedback-settings base lets the CLI register the combined capability explicitly.
+Frozen evaluation uses immutable canonical table data without importing a learner.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Ready: SessionStarted
+    Idle --> Faulted: Uncertain initialization
+    Ready --> Chosen: choose
+    Chosen --> Chosen: Repeat same observation
+    Chosen --> Ready: Continuing feedback
+    Chosen --> Ended: Terminal or cutoff feedback
+    Ready --> Idle: Confirmed cancellation
+    Chosen --> Idle: Confirmed cancellation
+    Ended --> Idle: SessionFinished
+    Ready --> Faulted: Missing committed feedback
+    Chosen --> Faulted: Uncertain update or missing feedback
+    Faulted --> Idle: Explicit reset or restore
+```
+
 The SARSA update samples a next action inside the library's policy call. Capture
 that prepared action and return **the same action** at the next decision. Calling
 the stock action method again can resample and break trajectory SARSA semantics.
@@ -1335,7 +1358,7 @@ workspace/
 |       |-- outcome-conditioned-policy/
 |       |-- transition-response-policy/
 |       |-- context-matching-policy/
-|       |-- sarsa-policy/                     # Planned; independent project and tests
+|       |-- sarsa-policy/                     # Implemented; independent project and tests
 |       |   |-- src/sarsa_policy/
 |       |   |   |-- policy.py
 |       |   |   |-- builder.py
@@ -1507,7 +1530,7 @@ architecture update.
 | [T0 - Finite-state contracts](https://github.com/suvalaki/python-tic-tac-toe/issues/33) | Implemented: framework-free state/history and learner contracts; factual final-round delivery | Encoder uniqueness/cardinality/startup; size bounds; typing; player perspectives; terminal, cutoff and failed-delivery behavior; clean contract validator |
 | [T1 - PettingZoo-to-skrl bridge](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | Implemented: standard Parallel API followed by the existing skrl wrapper | Conformance, direct/wrapped equivalence, stable spaces, final observations/flags, reset, seeds, tensor dtype/shape and platform isolation; clean integration validator |
 | [T2 - skrl learner adapters](https://github.com/suvalaki/python-tic-tac-toe/issues/34) | Implemented: shared backend adaptation, prepared-action protocol and owned RNG | Hand-calculated targets; exploratory SARSA action reuse; repeated requests; independent streams; state lifetime; failures and snapshots; clean algorithm validator |
-| [T3 - SARSA policy](https://github.com/suvalaki/python-tic-tac-toe/issues/35) | Independent sarsa-policy project and CLI composition | Settings/builders, both players, table/context retention, adaptive/frozen behavior, cancellation, invalid config and wheels; clean policy validator |
+| [T3 - SARSA policy](https://github.com/suvalaki/python-tic-tac-toe/issues/35) | Implemented: independent sarsa-policy project and CLI composition | Settings/builders, both players, table/context retention, adaptive/frozen behavior, cancellation, invalid config and wheels; clean policy validator |
 | [T4 - Q-learning policy](https://github.com/suvalaki/python-tic-tac-toe/issues/36) | Independent q-learning-policy project and CLI composition | Maximum versus sampled target, gamma=0 baseline, terminal/cutoff semantics, reset/retention, complete CLI sessions and isolation; clean policy validator |
 | [T5 - Training and artifacts](https://github.com/suvalaki/python-tic-tac-toe/issues/37) | Separate experiment application, portable tables, safe resume and evaluation | Train/export/reload/play; incompatible/non-finite artifacts; complete owned-state resume; frozen evaluation; seed reproducibility; measurements; clean end-to-end validator |
 | [Phase 2B - Predictor](https://github.com/suvalaki/python-tic-tac-toe/issues/8) | Later separate supervised predictor/training projects | Feature/label alignment, chronological split, schema compatibility, player-relative reward selection, artifact reload, held-out evaluation and gameplay; clean validator |

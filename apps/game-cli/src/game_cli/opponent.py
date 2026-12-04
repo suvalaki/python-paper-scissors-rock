@@ -8,7 +8,7 @@ from game_engine.contracts.feedback.base import FeedbackReceiver
 from game_engine.contracts.policies.base import Policy
 from game_engine.domain.choices import ChoiceCatalogue
 from game_engine.domain.feedback import PolicyFeedback
-from policy_support.settings.base import HistoryPolicySettings
+from policy_support.settings.base import FeedbackPolicySettings
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,7 +22,7 @@ def build_opponent(
     catalogue: ChoiceCatalogue[Gesture],
     seed: int | None,
 ) -> ConfiguredOpponent:
-    if isinstance(settings, HistoryPolicySettings):
+    if isinstance(settings, FeedbackPolicySettings):
         policy = settings.build(catalogue, seed)
         return ConfiguredOpponent(policy, (policy,))
     return ConfiguredOpponent(settings.build(catalogue, seed), ())

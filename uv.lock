@@ -23,6 +23,7 @@ members = [
     "policy-support",
     "random-policy",
     "recency-weighted-policy",
+    "sarsa-policy",
     "skrl-policy-support",
     "transition-response-policy",
     "win-stay-lose-counter-policy",
@@ -58,6 +59,7 @@ dev = [
 ]
 learning = [
     { name = "game-skrl", editable = "integrations/game-skrl" },
+    { name = "sarsa-policy", extras = ["learning"], editable = "packages/policies/sarsa-policy" },
     { name = "skrl-policy-support", editable = "packages/skrl-policy-support" },
 ]
 
@@ -507,9 +509,15 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "random-policy", extra = ["settings"] },
     { name = "recency-weighted-policy", extra = ["settings"] },
+    { name = "sarsa-policy", extra = ["settings"] },
     { name = "transition-response-policy", extra = ["settings"] },
     { name = "win-stay-lose-counter-policy", extra = ["settings"] },
     { name = "windowed-frequency-policy", extra = ["settings"] },
+]
+
+[package.optional-dependencies]
+learning = [
+    { name = "sarsa-policy", extra = ["learning"] },
 ]
 
 [package.metadata]
@@ -526,10 +534,13 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.12,<3" },
     { name = "random-policy", extras = ["settings"], editable = "packages/policies/random-policy" },
     { name = "recency-weighted-policy", extras = ["settings"], editable = "packages/policies/recency-weighted-policy" },
+    { name = "sarsa-policy", extras = ["learning"], marker = "extra == 'learning'", editable = "packages/policies/sarsa-policy" },
+    { name = "sarsa-policy", extras = ["settings"], editable = "packages/policies/sarsa-policy" },
     { name = "transition-response-policy", extras = ["settings"], editable = "packages/policies/transition-response-policy" },
     { name = "win-stay-lose-counter-policy", extras = ["settings"], editable = "packages/policies/win-stay-lose-counter-policy" },
     { name = "windowed-frequency-policy", extras = ["settings"], editable = "packages/policies/windowed-frequency-policy" },
 ]
+provides-extras = ["learning"]
 
 [[package]]
 name = "game-engine"
@@ -1508,6 +1519,32 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/4b/9d/18ba9730addfc7554c70d6f171fb8dc2c08e774d9fb2b98e7946ef845c59/ruff-0.17.6-py3-none-win_amd64.whl", hash = "sha256:9cd2fd9923e9806b8b6b67a3469e2258e84bd4d21e45d5a1a690afdfb9c8e57d", size = 10365847, upload-time = "2026-11-19T15:56:23.582Z" },
     { url = "https://files.pythonhosted.org/packages/70/8a/59c33e2a64a4f9672f7f842a0dc522915cfbbaffd13d37d0cec57d1c5c5d/ruff-0.17.6-py3-none-win_arm64.whl", hash = "sha256:d8b14e1473dc86ab9069cf7a2ba5041dc012f59110201844ed04cfddf07055a0", size = 9926224, upload-time = "2026-11-19T15:56:25.269Z" },
 ]
+
+[[package]]
+name = "sarsa-policy"
+version = "0.1.0"
+source = { editable = "packages/policies/sarsa-policy" }
+dependencies = [
+    { name = "game-engine" },
+    { name = "policy-support" },
+]
+
+[package.optional-dependencies]
+learning = [
+    { name = "skrl-policy-support" },
+]
+settings = [
+    { name = "policy-support", extra = ["settings"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "policy-support", editable = "packages/policy-support" },
+    { name = "policy-support", extras = ["settings"], marker = "extra == 'settings'", editable = "packages/policy-support" },
+    { name = "skrl-policy-support", marker = "extra == 'learning'", editable = "packages/skrl-policy-support" },
+]
+provides-extras = ["settings", "learning"]
 
 [[package]]
 name = "setuptools"

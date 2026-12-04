@@ -10,6 +10,7 @@ requires-python = ">=3.13"
 dependencies = [
     "game-engine>=0.1,<0.2",
     "policy-support[settings]>=0.1,<0.2",
+    "sarsa-policy[settings]>=0.1,<0.2",
     "random-policy[settings]>=0.1,<0.2",
     "fixed-policy[settings]>=0.1,<0.2",
     "mirror-last-policy[settings]>=0.1,<0.2",
@@ -25,12 +26,16 @@ dependencies = [
     "pydantic-settings>=2.12,<3",
 ]
 
+[project.optional-dependencies]
+learning = ["sarsa-policy[learning]>=0.1,<0.2"]
+
 [project.scripts]
 matrix-game = "game_cli.cli:main"
 
 [tool.uv.sources]
 game-engine = { workspace = true }
 policy-support = { workspace = true }
+sarsa-policy = { workspace = true }
 random-policy = { workspace = true }
 fixed-policy = { workspace = true }
 mirror-last-policy = { workspace = true }

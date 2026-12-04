@@ -38,6 +38,9 @@ class SkrlBackend[ActionT: Hashable](SessionBackend[ActionT]):
                 "backend needs matching metadata and a reserved terminal row"
             )
         shape = space.shape
+        for row in metadata.specification.rewards:
+            for value in row:
+                numeric_value(value, shape.precision)
         if (
             shape.state_count > 2**31
             or shape.entries * 8 + shape.payload_bytes > space.limits.max_bytes
