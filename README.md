@@ -191,8 +191,8 @@ The [tabular implementation plan](docs/tabular-implementation-plan.md) links eve
 stage to its issue, tests, quality/coverage/build checks and a fresh independent
 validator review. T0's framework-free contracts and history encoder are implemented
 in [policy support](packages/policy-support/README.md#finite-history-foundation).
-The [PettingZoo adapter](integrations/game-pettingzoo/README.md) and
-[typed skrl bridge](integrations/game-skrl/README.md) now implement T1. Learner
+The [PettingZoo adapter](packages/integrations/game-pettingzoo/README.md) and
+[typed skrl bridge](packages/integrations/game-skrl/README.md) now implement T1. Learner
 backends are now implemented in [skrl policy support](packages/skrl-policy-support/README.md).
 [SARSA](packages/policies/sarsa-policy/README.md) now has its own policy, settings,
 builder, frozen evaluator and CLI opponent. [Q-learning](packages/policies/q-learning-policy/README.md)

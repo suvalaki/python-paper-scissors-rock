@@ -59,7 +59,7 @@ dev = [
     { name = "xenon", specifier = ">=0.9,<1" },
 ]
 learning = [
-    { name = "game-skrl", editable = "integrations/game-skrl" },
+    { name = "game-skrl", editable = "packages/integrations/game-skrl" },
     { name = "q-learning-policy", extras = ["learning"], editable = "packages/policies/q-learning-policy" },
     { name = "sarsa-policy", extras = ["learning"], editable = "packages/policies/sarsa-policy" },
     { name = "skrl-policy-support", editable = "packages/skrl-policy-support" },
@@ -556,7 +556,7 @@ source = { editable = "packages/game-engine" }
 [[package]]
 name = "game-pettingzoo"
 version = "0.1.0"
-source = { editable = "integrations/game-pettingzoo" }
+source = { editable = "packages/integrations/game-pettingzoo" }
 dependencies = [
     { name = "game-engine" },
     { name = "gymnasium" },
@@ -577,7 +577,7 @@ requires-dist = [
 [[package]]
 name = "game-skrl"
 version = "0.1.0"
-source = { editable = "integrations/game-skrl" }
+source = { editable = "packages/integrations/game-skrl" }
 dependencies = [
     { name = "game-pettingzoo" },
     { name = "skrl", extra = ["torch"] },
@@ -587,7 +587,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "game-pettingzoo", editable = "integrations/game-pettingzoo" },
+    { name = "game-pettingzoo", editable = "packages/integrations/game-pettingzoo" },
     { name = "skrl", extras = ["torch"], specifier = "==2.1.2" },
     { name = "torch", specifier = "==2.15.0", index = "https://download.pytorch.org/whl/cpu" },
 ]

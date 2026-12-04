@@ -66,8 +66,8 @@ CPU learning development group; future projects are created in their scoped step
 | `packages/game-engine` | Minimal engine-neutral committed-round facts needed for accurate ending classification; no learner, encoder table, tensor or optimizer |
 | `packages/policy-support/src/policy_support/tabular` | Framework-free generic contracts, bounded encoders, state identities, metadata and artifact validation |
 | `packages/skrl-policy-support` | Shared concrete skrl agent/table adapters, action handoff and owned RNG handling; no concrete domain policy or environment driver |
-| `integrations/game-pettingzoo` | Standard Parallel environment with player-relative Discrete observations and stable action mappings |
-| `integrations/game-skrl` | Stock wrapper assembly, validated tensor boundary and typed bindings against framework-free contracts; no dependency on the concrete learner-support project |
+| `packages/integrations/game-pettingzoo` | Standard Parallel environment with player-relative Discrete observations and stable action mappings |
+| `packages/integrations/game-skrl` | Stock wrapper assembly, validated tensor boundary and typed bindings against framework-free contracts; no dependency on the concrete learner-support project |
 | `packages/policies/sarsa-policy` | Concrete SARSA policy, settings, builder, metadata, dedicated tests and optional learning dependencies |
 | `packages/policies/q-learning-policy` | Concrete Q-learning policy with the same project structure |
 | `training/tabular-training` | Experiment settings, one-driver collection, opponent schedules, evaluation and artifact lifecycle |
@@ -193,8 +193,8 @@ or concrete policy. Framework integration evidence remains a later-stage gate.
 ## T1 implementation boundary
 
 T1 provides the two optional integration projects, not a learner. See the
-[Parallel contract](../integrations/game-pettingzoo/README.md) and
-[typed skrl contract](../integrations/game-skrl/README.md) for reset seeds, tensor
+[Parallel contract](../packages/integrations/game-pettingzoo/README.md) and
+[typed skrl contract](../packages/integrations/game-skrl/README.md) for reset seeds, tensor
 representations, float32 rounding, exclusive ownership and quarantine recovery.
 Quality hooks and Windows/Linux CI select `--group learning`; baseline game
 distributions remain independent. T2 (#34) now adds the actual learner backends,

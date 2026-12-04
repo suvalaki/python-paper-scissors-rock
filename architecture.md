@@ -591,14 +591,14 @@ flowchart LR
     Agents --> Tables["Finite Q-tables"]
 ```
 
-`integrations/game-pettingzoo` translates our environment into standard
-PettingZoo Parallel reset/step results. `integrations/game-skrl` constructs the
+`packages/integrations/game-pettingzoo` translates our environment into standard
+PettingZoo Parallel reset/step results. `packages/integrations/game-skrl` constructs the
 existing `skrl.envs.wrappers.torch.wrap_env(..., wrapper="pettingzoo")` and binds
 its results to our typed per-player collection contracts. Reuse that stock
 wrapper; do not create another tensor-conversion implementation. These two
 adapters are separate from policy-owned value updates. They are now implemented;
-see the [Parallel API contract](integrations/game-pettingzoo/README.md) and
-[typed collection contract](integrations/game-skrl/README.md).
+see the [Parallel API contract](packages/integrations/game-pettingzoo/README.md) and
+[typed collection contract](packages/integrations/game-skrl/README.md).
 
 `SkrlCollection` returns immutable nominal states and completed learning samples.
 It validates CPU tensor shapes/dtypes, signed int32 IDs, finite float32 rewards,
@@ -1323,6 +1323,23 @@ workspace/
 |   |   |   |-- sample.py
 |   |   |   `-- validation.py
 |   |   `-- tests/
+|   |-- integrations/                             # Optional implemented T1 bridge
+|   |   |-- game-pettingzoo/
+|   |   |   |-- src/game_pettingzoo/
+|   |   |   |   |-- environment.py
+|   |   |   |   |-- lifecycle.py
+|   |   |   |   |-- players.py
+|   |   |   |   `-- spaces.py
+|   |   |   `-- tests/
+|   |   `-- game-skrl/
+|   |       |-- src/game_skrl/
+|   |       |   |-- base.py
+|   |       |   |-- assembly.py                   # Assemble stock PettingZooWrapper
+|   |       |   |-- environment.py                # Validated typed collection
+|   |       |   |-- preflight.py
+|   |       |   |-- reset.py
+|   |       |   `-- validation.py
+|   |       `-- tests/
 |   |-- skrl-policy-support/                  # Optional implemented T2 backend
 |   |   |-- src/skrl_policy_support/
 |   |   |   |-- base.py
@@ -1434,23 +1451,6 @@ workspace/
 |               |-- console.py
 |               |-- observed.py
 |               `-- plain.py
-|-- integrations/                             # Optional implemented T1 bridge
-|   |-- game-pettingzoo/
-|   |   |-- src/game_pettingzoo/
-|   |   |   |-- environment.py
-|   |   |   |-- lifecycle.py
-|   |   |   |-- players.py
-|   |   |   `-- spaces.py
-|   |   `-- tests/
-|   `-- game-skrl/
-|       |-- src/game_skrl/
-|       |   |-- base.py
-|       |   |-- assembly.py                   # Assemble stock PettingZooWrapper
-|       |   |-- environment.py                # Validated typed collection
-|       |   |-- preflight.py
-|       |   |-- reset.py
-|       |   `-- validation.py
-|       `-- tests/
 |-- training/
 |   |-- tabular-training/                     # Planned before neural prediction
 |   |   |-- src/tabular_training/
