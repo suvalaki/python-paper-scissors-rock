@@ -19,7 +19,7 @@ uv run --locked --group learning matrix-train diagnose --report out/diagnostics.
 uv run --locked matrix-game play --rounds 10 frozen-q-learning --path out/table.json
 ```
 
-Defaults are Q-learning, H=1, alpha=.1, gamma=.9, epsilon=.1, seed17, second player,
+Defaults are Q-learning, H=1, alpha=.1, gamma=.9, epsilon=.1, seed 17, second player,
 100 rounds per segment, alternating fixed-rock and mirror-last opponents. Pydantic
 Settings/CliApp parse all commands. `--experiment` accepts the typed JSON settings
 object; `POLICY_TRAIN_` environment fields are also supported. Explicit settings
@@ -71,7 +71,9 @@ shape/precision, objective/discount, values/visits, algorithm/parameters and pro
 versions. Finite values, exact integral matrix identity, shape/memory budgets and
 terminal rows are validated before learner allocation. Unknown fields, duplicate
 JSON keys, incompatible identities, malformed/deep input and oversized files are
-rejected. Tables with zero or one terminal row round-trip; skrl learners require
+rejected. Structural JSON nesting is capped at 64 levels before decoding,
+independently of interpreter recursion settings; brackets in strings are ignored.
+Tables with zero or one terminal row round-trip; skrl learners require
 the reserved row. No pickle is used. Frozen loaders live in policy support; their
 builders/settings live in each concrete policy package and import no learner.
 
@@ -87,8 +89,8 @@ matrix environments, so counters must equal completed segments times round limit
 Writes use atomic replacement per file. The checkpoint is authoritative; table
 and report files are independent outputs, not an all-files transaction. A later
 write failure can leave the new valid checkpoint beside an older table/report.
-Use distinct paths. File reads are capped at128MiB, and table/visit allocation
-defaults to64MiB; neither cap is a performance target.
+Use distinct paths. File reads are capped at 128 MiB, and table/visit allocation
+defaults to 64 MiB; neither cap is a performance target.
 
 ## Evaluation and measurements
 

@@ -11,6 +11,7 @@ from game_engine.domain.specification import MatrixSpecification
 from policy_support.artifacts.files import read_json, write_json
 from policy_support.artifacts.json_data import mapping
 from policy_support.artifacts.models import InferenceArtifact, LearnerVersions
+from policy_support.artifacts.nesting import MAX_JSON_DEPTH, require_bounded_nesting
 from policy_support.artifacts.tables import (
     TABLE_FIELDS,
     decode_table,
@@ -135,3 +136,31 @@ def test_failed_serialization_preserves_previous_file(tmp_path: Path) -> None:
         write_json(path, {"invalid": float("inf")})
     assert path.read_bytes() == original
     assert list(tmp_path.iterdir()) == [path]
+    with pytest.raises(ValueError, match="size"):
+        write_json(path, {"large": "x" * 100}, max_bytes=16)
+    assert path.read_bytes() == original
+
+
+def test_writer_reader_exact_byte_budget_matches_on_every_platform(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "exact.json"
+    write_json(path, {"ok": 1}, max_bytes=9)
+    assert path.read_bytes() == b'{"ok":1}\n'
+    assert read_json(path, max_bytes=9) == {"ok": 1}
+    with pytest.raises(ValueError, match="size"):
+        write_json(path, {"ok": 1}, max_bytes=8)
+    assert path.read_bytes() == b'{"ok":1}\n'
+
+
+def test_explicit_nesting_limit_ignores_escaped_string_contents(tmp_path: Path) -> None:
+    path = tmp_path / "depth.json"
+    path.write_text("[" * MAX_JSON_DEPTH + "0" + "]" * MAX_JSON_DEPTH)
+    assert isinstance(read_json(path), list)
+    path.write_text("[" * (MAX_JSON_DEPTH + 1) + "0" + "]" * (MAX_JSON_DEPTH + 1))
+    with pytest.raises(ValueError, match="nesting"):
+        read_json(path)
+    text = '[{\\"' * 1000
+    path.write_text(json.dumps({"text": text}))
+    assert read_json(path) == {"text": text}
+    require_bounded_nesting(json.dumps({"escaped": '\\\\\\"\\u005b'}))

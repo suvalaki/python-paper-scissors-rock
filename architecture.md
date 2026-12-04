@@ -977,6 +977,15 @@ action series does not itself contain valid joint transitions, and arbitrary
 logged behavior cannot silently become on-policy SARSA data. The generic storage
 reader can carry declared record types without coupling the engine to providers.
 
+The accepted provider layout keeps each reusable implementation in its own
+project under `packages/datasets/`. A game can expose a separately packaged typed
+specialization under `apps/rock-paper-scissors/datasets/` with a distinct name,
+concrete settings/builder, action catalogue, mappings and application defaults.
+Specializations compose provider algorithms, validation and caching. Stock-based
+actions use injected finite category classifiers and typed category-to-action
+mappings; three choices is not a provider invariant. These providers and offline
+learning adapters remain separate implementation milestones, not part of T5.
+
 ### 5.5 Later neural predictor
 
 After the tabular milestones, the supervised learning objective is prediction of the opponent's next
