@@ -26,7 +26,7 @@ dev = [
     "xenon>=0.9,<1",
 ]
 
-learning = ["game-skrl", "skrl-policy-support", "sarsa-policy[learning]", "q-learning-policy[learning]"]
+learning = ["policy-training", "game-skrl", "skrl-policy-support", "sarsa-policy[learning]", "q-learning-policy[learning]"]
 
 [tool.uv.workspace]
 members = [
@@ -36,10 +36,12 @@ members = [
     "packages/policies/*",
     "apps/*",
     "packages/integrations/*",
+    "packages/policy-training",
 ]
 exclude = ["packages/policies/*.md", "packages/integrations/*.md"]
 
 [tool.uv.sources]
+policy-training = { workspace = true }
 game-pettingzoo = { workspace = true }
 game-skrl = { workspace = true }
 skrl-policy-support = { workspace = true }
@@ -88,6 +90,7 @@ src = [
     "packages/skrl-policy-support/src",
     "packages/policies/sarsa-policy/src",
     "packages/policies/q-learning-policy/src",
+    "packages/policy-training/src",
 ]
 
 [tool.ruff.lint]
@@ -133,12 +136,14 @@ include = [
     "packages/skrl-policy-support/src",
     "packages/policies/sarsa-policy/src",
     "packages/policies/q-learning-policy/src",
+    "packages/policy-training/src",
     "apps/game-benchmarks/tests",
     "packages/integrations/game-pettingzoo/tests",
     "packages/integrations/game-skrl/tests",
     "packages/skrl-policy-support/tests",
     "packages/policies/sarsa-policy/tests",
     "packages/policies/q-learning-policy/tests",
+    "packages/policy-training/tests",
 ]
 
 [tool.ty.environment]
@@ -166,6 +171,7 @@ extra-paths = [
     "packages/skrl-policy-support/src",
     "packages/policies/sarsa-policy/src",
     "packages/policies/q-learning-policy/src",
+    "packages/policy-training/src",
 ]
 
 [tool.ty.rules]
@@ -196,6 +202,7 @@ testpaths = [
     "packages/skrl-policy-support/tests",
     "packages/policies/sarsa-policy/tests",
     "packages/policies/q-learning-policy/tests",
+    "packages/policy-training/tests",
 ]
 addopts = [
     "-ra",
@@ -232,6 +239,7 @@ source = [
     "skrl_policy_support",
     "sarsa_policy",
     "q_learning_policy",
+    "policy_training",
 ]
 relative_files = true
 
@@ -262,6 +270,7 @@ targets = [
     "packages/skrl-policy-support/src",
     "packages/policies/sarsa-policy/src",
     "packages/policies/q-learning-policy/src",
+    "packages/policy-training/src",
 ]
 # Tests use pytest assertions; production source is scanned without exclusions.
 

@@ -40,7 +40,8 @@ packages/policies/
   transition-response-policy/
   context-matching-policy/
   README.md              # Policy catalogue, progression, and usage
-packages/policy-support/  # Shared lifecycle, memory, and matrix-response primitives
+packages/policy-support/  # Shared lifecycle, memory, encoding and portable table data
+packages/policy-training/ # Separate experiment, checkpoint and evaluation application
 apps/game-cli/           # Playable terminal application
 apps/game-benchmarks/    # Optional pyperf benchmarks and callback diagnostics
 benchmarks/              # Workload documentation and versioned evidence
@@ -196,8 +197,8 @@ The [PettingZoo adapter](packages/integrations/game-pettingzoo/README.md) and
 backends are now implemented in [skrl policy support](packages/skrl-policy-support/README.md).
 [SARSA](packages/policies/sarsa-policy/README.md) now has its own policy, settings,
 builder, frozen evaluator and CLI opponent. [Q-learning](packages/policies/q-learning-policy/README.md)
-now provides the matching independent package and CLI command. T5 training and
-portable artifacts follow next.
+now provides the matching independent package and CLI command. T5 now adds [policy-training](packages/policy-training/README.md), portable
+JSON tables, exact boundary checkpoints, held-out evaluation and measurement commands.
 
 ## Tests and quality checks
 

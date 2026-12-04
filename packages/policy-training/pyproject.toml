@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "policy-training"
+version = "0.1.0"
+description = "Typed joint-action training, portable tables and safe-boundary resume."
+requires-python = ">=3.13"
+dependencies = [
+    "game-engine>=0.1,<0.2", "game-cli>=0.1,<0.2", "policy-support[settings]>=0.1,<0.2",
+    "game-pettingzoo>=0.1,<0.2", "game-skrl>=0.1,<0.2",
+    "skrl-policy-support>=0.1,<0.2", "sarsa-policy[learning,settings]>=0.1,<0.2",
+    "q-learning-policy[learning,settings]>=0.1,<0.2", "game-benchmarks>=0.1,<0.2",
+    "random-policy[settings]>=0.1,<0.2", "fixed-policy[settings]>=0.1,<0.2",
+    "mirror-last-policy[settings]>=0.1,<0.2", "counter-last-policy[settings]>=0.1,<0.2",
+    "win-stay-lose-counter-policy[settings]>=0.1,<0.2", "imitate-winner-policy[settings]>=0.1,<0.2",
+    "cumulative-frequency-policy[settings]>=0.1,<0.2", "windowed-frequency-policy[settings]>=0.1,<0.2",
+    "recency-weighted-policy[settings]>=0.1,<0.2", "outcome-conditioned-policy[settings]>=0.1,<0.2",
+    "transition-response-policy[settings]>=0.1,<0.2", "context-matching-policy[settings]>=0.1,<0.2",
+]
+
+[project.scripts]
+matrix-train = "policy_training.cli:main"
+matrix-training-benchmark = "policy_training.benchmark:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/policy_training"]
+
+[tool.uv.sources]
+game-engine = { workspace = true }
+game-cli = { workspace = true }
+policy-support = { workspace = true }
+game-pettingzoo = { workspace = true }
+game-skrl = { workspace = true }
+skrl-policy-support = { workspace = true }
+sarsa-policy = { workspace = true }
+q-learning-policy = { workspace = true }
+game-benchmarks = { workspace = true }
+random-policy = { workspace = true }
+fixed-policy = { workspace = true }
+mirror-last-policy = { workspace = true }
+counter-last-policy = { workspace = true }
+win-stay-lose-counter-policy = { workspace = true }
+imitate-winner-policy = { workspace = true }
+cumulative-frequency-policy = { workspace = true }
+windowed-frequency-policy = { workspace = true }
+recency-weighted-policy = { workspace = true }
+outcome-conditioned-policy = { workspace = true }
+transition-response-policy = { workspace = true }
+context-matching-policy = { workspace = true }

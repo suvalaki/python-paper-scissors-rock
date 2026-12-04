@@ -33,8 +33,8 @@ for another compatible game. Reset includes the initial random stream.
 `policy.frozen()` returns a
 `FrozenSarsaPolicy` over immutable table data, with deterministic catalogue-first
 greedy ties and no parameter/visit updates. Frozen evaluation and settings import
-without skrl/Torch. Portable file loading/CLI frozen-table commands follow in T5;
-programmatic frozen evaluation is available now.
+without skrl/Torch. Portable JSON loading and the `frozen-sarsa --path` command are provided in T5.
+Frozen-file settings/builders remain in this package.
 
 Required feedback must correspond to a chosen decision. Missing committed feedback
 or uncertain update/decision failures quarantine the policy; session cleanup cannot
@@ -66,3 +66,6 @@ the session first supplies its full specification.
 Run the complete configured quality gate with `uv run --locked --group learning
 pre-commit run --all-files`. See the [catalogue](../README.md) and
 [backend lifecycle](../../skrl-policy-support/README.md).
+
+See [policy-training](../../policy-training/README.md) for export, validation,
+checkpoint, evaluation and measurement commands.

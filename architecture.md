@@ -9,7 +9,7 @@ tabular SARSA and Q-learning through PettingZoo Parallel; Phase 2B retains the
 later supervised neural predictor. T0's framework-free contracts and finite-history
 encoder, T1's PettingZoo-to-skrl adapters and T2's learner backends are implemented;
 T3's independent SARSA and T4's Q-learning policies are implemented. T5 training
-and portable artifacts remain planned. The [tabular implementation plan](docs/tabular-implementation-plan.md)
+and portable artifacts are implemented and under review. The [tabular implementation plan](docs/tabular-implementation-plan.md)
 defines issue dependencies, test gates, and independent validator reviews.
 
 Implementation tracking: [roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11)
@@ -63,6 +63,7 @@ flowchart TB
             Builtins["Random, fixed, and history-aware policies"]
             Tabular["Independent SARSA and Q-learning policies"]
             Backend["Optional skrl policy backend"]
+            Support["Shared framework-free policy support"]
             Predictor["Neural policy, model, encoder - later"]
         end
     end
@@ -71,7 +72,7 @@ flowchart TB
         Hosted["Policy and private state"]
     end
     subgraph Learning["Learning applications - separate execution"]
-        Training["Tabular collector and experiment runner - planned"]
+        Training["Tabular collector and experiment runner"]
         NeuralTraining["Later supervised neural trainer"]
         Bridge["Core to PettingZoo Parallel"]
         SkrlBridge["Stock skrl PettingZoo wrapper and typed adapter"]
@@ -99,6 +100,7 @@ flowchart TB
     Channel <-->|"Local IPC"| Host
     Host --> Hosted
     Training --> SkrlBridge
+    Bridge --> Support
     SkrlBridge --> Bridge
     Bridge --> Environment
     Training --> Backend
@@ -159,6 +161,7 @@ flowchart LR
     Fixed --> Engine
     Bridge["PettingZoo bridge"] --> Engine
     Bridge --> PZ["PettingZoo dependency"]
+    Bridge --> Support
     SkrlBridge["game-skrl integration"] --> Bridge
     SkrlBridge --> Skrl["skrl and PyTorch"]
     SkrlBridge --> Support
@@ -189,6 +192,43 @@ in `packages/skrl-policy-support`. Selecting an adaptive tabular policy may load
 skrl/Torch, while the engine and baseline CLI remain independently installable.
 All concrete policy classes, settings and builders stay in their own policy
 projects; neither support library imports a concrete policy.
+
+### 1.4 Engine, policy support and training ownership
+
+The engine defines the public contracts that a participant must satisfy.
+`policy-support` provides reusable policy implementation mechanics; a policy can
+implement the engine contracts directly without using that library. Keeping a
+separate distribution is an organizational choice, rather than a requirement
+imposed by standard-library dependency size.
+
+| Package | Owns | Does not own |
+|---|---|---|
+| `game-engine` | Game specification, canonical state, reward evaluation, transitions, gameplay policy/feedback contracts, runtime, match history, callbacks and middleware | Private policy encoders, value tables, optimizers or experiment schedules |
+| `policy-support` | Shared policy lifecycles, private memory primitives, response selection, finite-history encoders, framework-free table data/metadata, learner capability contracts and portable inference-table validation | Canonical game state, a second match runtime, concrete policy algorithms or a training driver |
+| `skrl-policy-support` | Concrete skrl model/agent assembly, required value updates, exploratory action handoff, owned RNG and backend snapshots | Environment advancement, experiment scheduling or concrete policy configuration |
+| Each project under `packages/policies/` | One named policy, its settings/builder, and its adaptive/frozen components where applicable | Other concrete policies or experiment orchestration |
+| `packages/policy-training` | One-driver collection, experiment settings, reconstructible opponent schedules, training checkpoints, held-out evaluation and measurement commands | A second update formula, gameplay optimizer calls or policy inference prerequisites |
+
+Similar representations have distinct lifetimes and meanings. Engine history is
+the completed match log; policy memory is an algorithm's private bounded context
+or sufficient statistics. Environment state is the canonical public game state;
+a tabular state ID encodes a declared player-relative history. Rules evaluate one
+committed action pair; best-response selection maximizes expected reward against
+an opponent distribution using that same specification.
+
+The engine validates match progress. Policy support validates delivery into private
+policy state, including prepared-action identity and missing feedback. Shared
+`validate_start` and `completed_sample` helpers serve both history and table policy
+bases. Their lifecycles remain separate because rule policies reset private memory,
+whereas learned policies retain values, distinguish segment endings and quarantine
+uncertain updates. Neither reimplements environment reward or score calculation.
+
+Dependencies flow from training and concrete policies toward support and then the
+engine. The engine imports no support, policy, trainer or numeric framework.
+`policy-support` imports no concrete policy, trainer, skrl or Torch; its optional
+settings namespace uses Pydantic Settings. The optional backend depends on pure
+support, and training depends on the backend and environment integrations. Frozen
+table loading and gameplay therefore do not require the training application.
 
 ## 2. Contracts and structured data
 
@@ -833,7 +873,7 @@ tracking an unbounded development branch.
 
 ### 5.4 Training, export and evaluation
 
-The separate `training/tabular-training` application owns Pydantic Settings /
+The separate `packages/policy-training` application owns Pydantic Settings /
 `CliApp` commands, experiment assembly, one-driver collection, opponent schedules,
 evaluation and artifact destinations. Online adaptation stays policy-owned and
 uses the same reusable backend; the game runtime does not import the trainer.
@@ -862,6 +902,80 @@ live environment and transient opponent state.
 Use existing callback instrumentation and pyperf to attribute policy decision,
 encoding, learner update, collection, startup and memory costs. No numerical
 performance targets have been set; record evidence and optimize only when justified.
+
+#### 5.4.1 Implemented training boundary
+
+The [policy-training application](packages/policy-training/README.md) composes
+named reconstructed-opponent and owned-self-play plans. Its collector verifies
+learner player, exact game specification and history/table shape before choosing.
+It is a one-shot environment owner. Both choices use the same completed snapshot;
+one stock-wrapped joint step is followed by one required delivery to each actor.
+Backend actors update directly; policy actors use feedback, never both paths.
+Faults quarantine all owned learners and attempt closure even if another cleanup
+operation fails. A failed experiment cannot checkpoint or automatically replay.
+
+`policy_support.artifacts` is framework-free. Inference schema v1 records full
+compatibility data, parameters and producer versions with finite canonical table
+values and visits. It supports declared zero/one terminal-row layouts; skrl
+backends require the reserved row. Readers reject unknown/duplicate fields,
+incompatible identities, excessive input size/nesting and allocation overruns.
+Concrete policy packages own frozen-file settings/builders. Frozen gameplay loads
+these data without importing policy-training, skrl, Torch or environment adapters.
+
+Training checkpoints add every persistent learner's CPU RNG state, counters, full
+experiment/opponent configuration and next segment index. Exact resume requires
+matching trainer/producer versions. Restore builds and validates a new local
+experiment before exposing it; self-play restores both learners. Reconstructed
+opponents start fresh from domain-separated recorded seeds. Atomic replacement
+applies per file, with the checkpoint authoritative; multiple output files are
+not a transaction. Only completed healthy segment boundaries are supported.
+
+Frozen/adaptive evaluation verifies source algorithm/parameters and metadata,
+reports source producer identity and canonical table hash, and uses distinct held-out
+seeds. Explicit random-opponent seed overrides and adaptive learner overrides are
+rejected when they would defeat held-out streams. Player/game-specific artifacts
+are trained independently. Reports separate realized returns and observed
+state/action visitation from claims about convergence.
+
+Existing callback middleware instruments decisions, action-to-tensor encoding,
+joint collection including history encoding, required updates, feedback and
+cleanup. Measurement requires exact expected counts, closed spans and healthy
+observers. Native pyperf owns warmup/calibration/workers/results; complete fresh
+experiments are measured separately with/without callbacks. CLI startup has a
+fresh-process benchmark. Separate memory diagnostics report Python retention/peak
+and declared Q/visit/RNG bytes, excluding native allocator/process overhead.
+
+```mermaid
+sequenceDiagram
+    participant App as Policy-training app
+    participant Driver as One-shot collector
+    participant Bridge as PettingZoo-to-skrl
+    participant Core as Core environment
+    participant Backends as Owned learner backends
+    participant Files as Validated data artifacts
+    App->>Driver: Create segment with bound actors
+    Driver->>Bridge: Reset with derived segment seed
+    Bridge->>Core: Reset fresh context
+    Driver->>Backends: Begin compatible player/game/history
+    loop Completed joint rounds
+        Driver->>Backends: Prepare both actions from prior snapshot
+        Driver->>Bridge: Step both actions once
+        Bridge->>Core: Commit one joint transition
+        Core-->>Driver: Real final views and boundary facts
+        Driver->>Backends: Required sample delivery once each
+    end
+    Driver->>Backends: Finish segment context
+    Driver->>Bridge: Close
+    App->>Backends: Snapshot all persistent owners
+    App->>Files: Atomic checkpoint then inference/report exports
+    Note over App,Files: Restore validates a new experiment without mid-segment replay
+```
+
+Live joint-action collection is the implemented training path. Dataset providers
+and historical experience loading are under separate design review. A single-side
+action series does not itself contain valid joint transitions, and arbitrary
+logged behavior cannot silently become on-policy SARSA data. The generic storage
+reader can carry declared record types without coupling the engine to providers.
 
 ### 5.5 Later neural predictor
 
@@ -1340,6 +1454,23 @@ workspace/
 |   |       |   |-- reset.py
 |   |       |   `-- validation.py
 |   |       `-- tests/
+|   |-- policy-training/                     # T5 experiment application
+|   |   |-- pyproject.toml
+|   |   |-- README.md
+|   |   |-- src/policy_training/
+|   |   |   |-- actors/                      # Typed learner/policy delivery
+|   |   |   |-- plans/                       # Reconstructed opponents or self-play
+|   |   |   |-- settings/                    # Learners, opponents, experiments, commands
+|   |   |   |-- collection.py
+|   |   |   |-- experiment.py
+|   |   |   |-- checkpoints.py
+|   |   |   |-- evaluation.py
+|   |   |   |-- diagnostics.py
+|   |   |   |-- benchmark_worker.py
+|   |   |   `-- cli.py
+|   |   `-- tests/
+|   |-- next-move-training/                  # Later Phase 2B, not implemented
+|   |   `-- src/next_move_training/
 |   |-- skrl-policy-support/                  # Optional implemented T2 backend
 |   |   |-- src/skrl_policy_support/
 |   |   |   |-- base.py
@@ -1451,25 +1582,6 @@ workspace/
 |               |-- console.py
 |               |-- observed.py
 |               `-- plain.py
-|-- training/
-|   |-- tabular-training/                     # Planned before neural prediction
-|   |   |-- src/tabular_training/
-|   |   |   |-- __main__.py
-|   |   |   |-- settings.py
-|   |   |   |-- assembly.py
-|   |   |   |-- collection.py
-|   |   |   |-- evaluation.py
-|   |   |   `-- artifacts.py
-|   |   `-- tests/
-|   `-- next-move-training/
-|       `-- src/next_move_training/
-|           |-- __main__.py
-|           |-- settings.py
-|           |-- assembly.py
-|           |-- trajectories.py
-|           |-- datasets.py
-|           |-- trainer.py
-|           `-- evaluation.py
 |-- benchmarks/
 |   |-- README.md
 |   |-- optimization.md

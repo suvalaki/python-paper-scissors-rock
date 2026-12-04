@@ -10,7 +10,7 @@ Shared implementation primitives for independently packaged matrix-game policies
 - `settings/`: optional generic settings contract and count validation.
 - `tabular/`: framework-free finite-history encoding, nominal state IDs, numeric
   payload budgets, typed learner/prepared-decision/snapshot contracts, continuing
-  objective and compatibility metadata. Concrete learners are a later stage.
+  objective and compatibility metadata. Concrete learners live in the optional skrl-policy-support project.
 
 This library depends only on the game engine and Python's standard library.
 Pydantic Settings is available through the optional `settings` extra and is not
@@ -53,10 +53,26 @@ Allocation limits are construction guards rather than compatibility identity.
 `TableData`, added with T2, holds immutable typed values and visit counts for
 safe snapshots and later frozen inference. It validates layout, finite numeric
 values and the reserved terminal row, canonicalizing values to declared precision.
-Serialization and learner algorithms remain outside this package.
+Portable inference-table serialization/validation lives in `artifacts/`;
+learner algorithms and training checkpoint/schedule files remain outside this package.
 
 The generic contracts in `tabular.contracts.base` combine action preparation,
 committed-sample updates and typed snapshots without erasing state/action/snapshot
 relationships. `LearningSample` requires explicit boundary facts.
 `ContinuingDiscountedReward.bootstrap_discount` retains the configured discount
 on a round-limit cutoff and returns zero for true environment termination.
+
+## Ownership and portable artifacts
+
+The engine owns public game/policy/feedback contracts and canonical state. This
+library owns optional reusable policy implementation mechanics; it does not run
+the game or maintain another canonical score. Both environment integrations reuse
+the same finite-history encoder and learning data contracts here. Integrations
+import support, never the reverse. See the [ownership rationale](../../architecture.md#14-engine-policy-support-and-training-ownership).
+
+`artifacts/` provides bounded strict JSON inference tables, typed action codecs,
+full compatibility validation, finite numeric data and atomic replacement. It
+imports no Pydantic, Torch, skrl, integration or training module. Frozen table
+builders/settings stay in each concrete policy package. The separate
+[policy-training](../policy-training/README.md) application owns experiment
+execution, exact-boundary RNG/schedule checkpoints, evaluation and measurements.

@@ -25,6 +25,9 @@ class Operation(StrEnum):
     ROUND = "round"
     SESSION = "session"
     CLEANUP = "cleanup"
+    ACTION_ENCODING = "action_encoding"
+    COLLECTION = "collection"
+    LEARNER_UPDATE = "learner_update"
 
 
 @dataclass(frozen=True, slots=True)

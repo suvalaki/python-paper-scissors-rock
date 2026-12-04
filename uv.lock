@@ -21,6 +21,7 @@ members = [
     "mirror-last-policy",
     "outcome-conditioned-policy",
     "policy-support",
+    "policy-training",
     "q-learning-policy",
     "random-policy",
     "recency-weighted-policy",
@@ -60,6 +61,7 @@ dev = [
 ]
 learning = [
     { name = "game-skrl", editable = "packages/integrations/game-skrl" },
+    { name = "policy-training", editable = "packages/policy-training" },
     { name = "q-learning-policy", extras = ["learning"], editable = "packages/policies/q-learning-policy" },
     { name = "sarsa-policy", extras = ["learning"], editable = "packages/policies/sarsa-policy" },
     { name = "skrl-policy-support", editable = "packages/skrl-policy-support" },
@@ -1110,6 +1112,59 @@ requires-dist = [
     { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
 ]
 provides-extras = ["settings"]
+
+[[package]]
+name = "policy-training"
+version = "0.1.0"
+source = { editable = "packages/policy-training" }
+dependencies = [
+    { name = "context-matching-policy", extra = ["settings"] },
+    { name = "counter-last-policy", extra = ["settings"] },
+    { name = "cumulative-frequency-policy", extra = ["settings"] },
+    { name = "fixed-policy", extra = ["settings"] },
+    { name = "game-benchmarks" },
+    { name = "game-cli" },
+    { name = "game-engine" },
+    { name = "game-pettingzoo" },
+    { name = "game-skrl" },
+    { name = "imitate-winner-policy", extra = ["settings"] },
+    { name = "mirror-last-policy", extra = ["settings"] },
+    { name = "outcome-conditioned-policy", extra = ["settings"] },
+    { name = "policy-support", extra = ["settings"] },
+    { name = "q-learning-policy", extra = ["learning", "settings"] },
+    { name = "random-policy", extra = ["settings"] },
+    { name = "recency-weighted-policy", extra = ["settings"] },
+    { name = "sarsa-policy", extra = ["learning", "settings"] },
+    { name = "skrl-policy-support" },
+    { name = "transition-response-policy", extra = ["settings"] },
+    { name = "win-stay-lose-counter-policy", extra = ["settings"] },
+    { name = "windowed-frequency-policy", extra = ["settings"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "context-matching-policy", extras = ["settings"], editable = "packages/policies/context-matching-policy" },
+    { name = "counter-last-policy", extras = ["settings"], editable = "packages/policies/counter-last-policy" },
+    { name = "cumulative-frequency-policy", extras = ["settings"], editable = "packages/policies/cumulative-frequency-policy" },
+    { name = "fixed-policy", extras = ["settings"], editable = "packages/policies/fixed-policy" },
+    { name = "game-benchmarks", editable = "apps/game-benchmarks" },
+    { name = "game-cli", editable = "apps/game-cli" },
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "game-pettingzoo", editable = "packages/integrations/game-pettingzoo" },
+    { name = "game-skrl", editable = "packages/integrations/game-skrl" },
+    { name = "imitate-winner-policy", extras = ["settings"], editable = "packages/policies/imitate-winner-policy" },
+    { name = "mirror-last-policy", extras = ["settings"], editable = "packages/policies/mirror-last-policy" },
+    { name = "outcome-conditioned-policy", extras = ["settings"], editable = "packages/policies/outcome-conditioned-policy" },
+    { name = "policy-support", extras = ["settings"], editable = "packages/policy-support" },
+    { name = "q-learning-policy", extras = ["learning", "settings"], editable = "packages/policies/q-learning-policy" },
+    { name = "random-policy", extras = ["settings"], editable = "packages/policies/random-policy" },
+    { name = "recency-weighted-policy", extras = ["settings"], editable = "packages/policies/recency-weighted-policy" },
+    { name = "sarsa-policy", extras = ["learning", "settings"], editable = "packages/policies/sarsa-policy" },
+    { name = "skrl-policy-support", editable = "packages/skrl-policy-support" },
+    { name = "transition-response-policy", extras = ["settings"], editable = "packages/policies/transition-response-policy" },
+    { name = "win-stay-lose-counter-policy", extras = ["settings"], editable = "packages/policies/win-stay-lose-counter-policy" },
+    { name = "windowed-frequency-policy", extras = ["settings"], editable = "packages/policies/windowed-frequency-policy" },
+]
 
 [[package]]
 name = "pre-commit"

@@ -34,8 +34,8 @@ Missing committed feedback or uncertain update failures quarantine the policy
 until explicit reset/restore. Confirmed cancellation adds no synthetic update.
 
 `policy.frozen()` returns an explicit greedy `FrozenQLearningPolicy` over immutable
-`TableData`. It does not update values/visits or import Torch/skrl. File artifacts
-and frozen-file CLI loading follow in T5; programmatic frozen evaluation is ready.
+`TableData`. It does not update values/visits or import Torch/skrl. T5 provides portable JSON artifacts and the `frozen-q-learning --path` CLI command.
+Frozen file settings/builders remain in this package; the training app is optional.
 
 ## Settings and console
 
@@ -58,3 +58,6 @@ Run `uv run --locked --group learning pre-commit run --all-files` for configured
 tests/coverage and quality checks. See the [catalogue](../README.md),
 [SARSA progression](../sarsa-policy/README.md) and
 [shared backend](../../skrl-policy-support/README.md).
+
+See [policy-training](../../policy-training/README.md) for export, validation,
+checkpoint, evaluation and measurement commands.
