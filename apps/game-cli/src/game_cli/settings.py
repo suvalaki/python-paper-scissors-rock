@@ -17,6 +17,7 @@ from game_cli.game import Gesture
 from imitate_winner_policy.settings import ImitateWinnerPolicySettings
 from mirror_last_policy.settings import MirrorLastPolicySettings
 from outcome_conditioned_policy.settings import OutcomeConditionedPolicySettings
+from q_learning_policy.settings import QLearningPolicySettings
 from random_policy.settings import RandomPolicySettings
 from recency_weighted_policy.settings import RecencyWeightedPolicySettings
 from sarsa_policy.settings import SarsaPolicySettings
@@ -28,6 +29,7 @@ from windowed_frequency_policy.settings import WindowedFrequencyPolicySettings
 class PlayArguments(MatchSettings):
     """Adapt the existing named CLI subcommands into a single play request."""
 
+    q_learning: CliSubCommand[QLearningPolicySettings[Gesture]]
     sarsa: CliSubCommand[SarsaPolicySettings[Gesture]]
     random: CliSubCommand[RandomPolicySettings[Gesture]]
     fixed: CliSubCommand[FixedPolicySettings[Gesture]]
@@ -46,6 +48,7 @@ class PlayArguments(MatchSettings):
         opponents = tuple(
             opponent
             for opponent in (
+                self.q_learning,
                 self.sarsa,
                 self.random,
                 self.fixed,

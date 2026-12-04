@@ -2,7 +2,7 @@
 
 Status: T0's framework-free foundation and T1's PettingZoo-to-skrl bridge are
 implemented and under review. T2 implements the typed skrl learner backends; T3 implements the independent SARSA
-policy. Q-learning and training remain planned.
+policy, followed by T4's independent Q-learning policy. T5 training/artifacts remain planned.
 Tracking: [architecture decision #31](https://github.com/suvalaki/python-tic-tac-toe/issues/31)
 and [workspace roadmap #11](https://github.com/suvalaki/python-tic-tac-toe/issues/11).
 The [architecture](../architecture.md#52-pettingzoo-to-skrl-integration) defines
@@ -48,7 +48,7 @@ and does not assemble independent single-agent learners automatically.
 | T1: PettingZoo-to-skrl bridge | [#7](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | Implemented: `game-pettingzoo` plus `game-skrl`, reusing the stock Parallel wrapper | PettingZoo conformance, direct/wrapped reward and transition equivalence, stable spaces, correct final observations/flags, reset/seeding, dtype/shape validation and both players; clean integration validator |
 | T2: skrl backend lifecycle | [#34](https://github.com/suvalaki/python-tic-tac-toe/issues/34) | Implemented: typed skrl model/agent adapters, prepared-action handoff, owned RNG context and snapshots | Hand-calculated update targets, exploratory SARSA action continuity, per-learner RNG under interleaving, single-update delivery, terminal/cutoff handling, faults and dependency isolation; clean algorithm/lifecycle validator |
 | T3: SARSA policy | [#35](https://github.com/suvalaki/python-tic-tac-toe/issues/35) | Implemented: independent `sarsa-policy` project, adaptive/frozen components, policy-owned configuration and CLI assembly | Public builder/settings, retained values versus fresh context, repeated decisions, cancelled/failed sessions, both player positions, arbitrary catalogues and isolated wheel; clean policy validator |
-| T4: Q-learning policy | [#36](https://github.com/suvalaki/python-tic-tac-toe/issues/36) | Independent `q-learning-policy` project using the same validated infrastructure | A numerical case distinguishing Q-learning's maximum target from SARSA's exploratory action, gamma=0 baseline, reset/retention, configuration, CLI, and wheel isolation; clean policy validator |
+| T4: Q-learning policy | [#36](https://github.com/suvalaki/python-tic-tac-toe/issues/36) | Implemented: independent `q-learning-policy` project using the same validated infrastructure | A numerical case distinguishing Q-learning's maximum target from SARSA's exploratory action, gamma=0 baseline, reset/retention, configuration, CLI, and wheel isolation; clean policy validator |
 | T5: training and artifacts | [#37](https://github.com/suvalaki/python-tic-tac-toe/issues/37) | Separate tabular training app, validated portable tables, safe-boundary checkpointing and evaluation | End-to-end collect/train/export/reload/play, frozen-table immutability, invalid artifacts, seeded resume at segment boundaries, multi-seed evaluation and callback/pyperf evidence; clean end-to-end validator |
 | Phase 2B: neural prediction | [#8](https://github.com/suvalaki/python-tic-tac-toe/issues/8) | Later supervised next-move predictor in its own policy and training projects | Chronological label alignment, encoder sharing, artifact compatibility, prediction/reward evaluation and gameplay; fresh validator review |
 
@@ -201,4 +201,5 @@ distributions remain independent. T2 (#34) now adds the actual learner backends,
 including SARSA action handoff, owned exploration streams and value updates.
 See [skrl policy support](../packages/skrl-policy-support/README.md). T3 (#35) is
 implemented: the independently packaged adaptive and frozen SARSA policy.
-T4 (#36), the Q-learning policy, follows after its validation gate.
+T4 (#36), the Q-learning policy, is now implemented. T5 (#37) follows with the
+separate training application, portable table artifacts and evaluation evidence.

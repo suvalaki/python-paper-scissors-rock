@@ -195,7 +195,9 @@ The [PettingZoo adapter](integrations/game-pettingzoo/README.md) and
 [typed skrl bridge](integrations/game-skrl/README.md) now implement T1. Learner
 backends are now implemented in [skrl policy support](packages/skrl-policy-support/README.md).
 [SARSA](packages/policies/sarsa-policy/README.md) now has its own policy, settings,
-builder, frozen evaluator and CLI opponent. Q-learning and training follow next.
+builder, frozen evaluator and CLI opponent. [Q-learning](packages/policies/q-learning-policy/README.md)
+now provides the matching independent package and CLI command. T5 training and
+portable artifacts follow next.
 
 ## Tests and quality checks
 

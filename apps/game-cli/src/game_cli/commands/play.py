@@ -13,6 +13,7 @@ from game_cli.game import Gesture
 from imitate_winner_policy.settings import ImitateWinnerPolicySettings
 from mirror_last_policy.settings import MirrorLastPolicySettings
 from outcome_conditioned_policy.settings import OutcomeConditionedPolicySettings
+from q_learning_policy.settings import QLearningPolicySettings
 from random_policy.settings import RandomPolicySettings
 from recency_weighted_policy.settings import RecencyWeightedPolicySettings
 from sarsa_policy.settings import SarsaPolicySettings
@@ -21,7 +22,8 @@ from win_stay_lose_counter_policy.settings import WinStayLoseCounterPolicySettin
 from windowed_frequency_policy.settings import WindowedFrequencyPolicySettings
 
 type OpponentSettings = Annotated[
-    SarsaPolicySettings[Gesture]
+    QLearningPolicySettings[Gesture]
+    | SarsaPolicySettings[Gesture]
     | RandomPolicySettings[Gesture]
     | FixedPolicySettings[Gesture]
     | MirrorLastPolicySettings[Gesture]

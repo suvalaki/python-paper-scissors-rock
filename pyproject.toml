@@ -26,7 +26,7 @@ dev = [
     "xenon>=0.9,<1",
 ]
 
-learning = ["game-skrl", "skrl-policy-support", "sarsa-policy[learning]"]
+learning = ["game-skrl", "skrl-policy-support", "sarsa-policy[learning]", "q-learning-policy[learning]"]
 
 [tool.uv.workspace]
 members = [
@@ -44,6 +44,7 @@ game-pettingzoo = { workspace = true }
 game-skrl = { workspace = true }
 skrl-policy-support = { workspace = true }
 sarsa-policy = { workspace = true }
+q-learning-policy = { workspace = true }
 torch = { index = "pytorch-cpu" }
 game-engine = { workspace = true }
 random-policy = { workspace = true }
@@ -86,6 +87,7 @@ src = [
     "integrations/game-skrl/src",
     "packages/skrl-policy-support/src",
     "packages/policies/sarsa-policy/src",
+    "packages/policies/q-learning-policy/src",
 ]
 
 [tool.ruff.lint]
@@ -130,11 +132,13 @@ include = [
     "integrations/game-skrl/src",
     "packages/skrl-policy-support/src",
     "packages/policies/sarsa-policy/src",
+    "packages/policies/q-learning-policy/src",
     "apps/game-benchmarks/tests",
     "integrations/game-pettingzoo/tests",
     "integrations/game-skrl/tests",
     "packages/skrl-policy-support/tests",
     "packages/policies/sarsa-policy/tests",
+    "packages/policies/q-learning-policy/tests",
 ]
 
 [tool.ty.environment]
@@ -161,6 +165,7 @@ extra-paths = [
     "integrations/game-skrl/src",
     "packages/skrl-policy-support/src",
     "packages/policies/sarsa-policy/src",
+    "packages/policies/q-learning-policy/src",
 ]
 
 [tool.ty.rules]
@@ -190,6 +195,7 @@ testpaths = [
     "integrations/game-skrl/tests",
     "packages/skrl-policy-support/tests",
     "packages/policies/sarsa-policy/tests",
+    "packages/policies/q-learning-policy/tests",
 ]
 addopts = [
     "-ra",
@@ -225,6 +231,7 @@ source = [
     "game_skrl",
     "skrl_policy_support",
     "sarsa_policy",
+    "q_learning_policy",
 ]
 relative_files = true
 
@@ -254,6 +261,7 @@ targets = [
     "integrations/game-skrl/src",
     "packages/skrl-policy-support/src",
     "packages/policies/sarsa-policy/src",
+    "packages/policies/q-learning-policy/src",
 ]
 # Tests use pytest assertions; production source is scanned without exclusions.
 

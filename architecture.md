@@ -8,7 +8,8 @@ through the existing decision and feedback boundaries. Phase 2A now targets skrl
 tabular SARSA and Q-learning through PettingZoo Parallel; Phase 2B retains the
 later supervised neural predictor. T0's framework-free contracts and finite-history
 encoder, T1's PettingZoo-to-skrl adapters and T2's learner backends are implemented;
-T3's independent SARSA policy is implemented. Q-learning and training remain planned. The [tabular implementation plan](docs/tabular-implementation-plan.md)
+T3's independent SARSA and T4's Q-learning policies are implemented. T5 training
+and portable artifacts remain planned. The [tabular implementation plan](docs/tabular-implementation-plan.md)
 defines issue dependencies, test gates, and independent validator reviews.
 
 Implementation tracking: [roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11)
@@ -60,7 +61,7 @@ flowchart TB
         end
         subgraph Local["In-process policy libraries"]
             Builtins["Random, fixed, and history-aware policies"]
-            Tabular["SARSA policy; Q-learning follows next"]
+            Tabular["Independent SARSA and Q-learning policies"]
             Backend["Optional skrl policy backend"]
             Predictor["Neural policy, model, encoder - later"]
         end
@@ -1364,7 +1365,7 @@ workspace/
 |       |   |   |-- builder.py
 |       |   |   `-- settings.py
 |       |   `-- tests/
-|       |-- q-learning-policy/                # Planned; same source/settings/test layout
+|       |-- q-learning-policy/                # Implemented; same source/settings/test layout
 |       |-- README.md                          # Policy catalogue and progression
 |       `-- next-move-policy/                  # Planned prediction stage
 |           `-- src/next_move_policy/
@@ -1531,7 +1532,7 @@ architecture update.
 | [T1 - PettingZoo-to-skrl bridge](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | Implemented: standard Parallel API followed by the existing skrl wrapper | Conformance, direct/wrapped equivalence, stable spaces, final observations/flags, reset, seeds, tensor dtype/shape and platform isolation; clean integration validator |
 | [T2 - skrl learner adapters](https://github.com/suvalaki/python-tic-tac-toe/issues/34) | Implemented: shared backend adaptation, prepared-action protocol and owned RNG | Hand-calculated targets; exploratory SARSA action reuse; repeated requests; independent streams; state lifetime; failures and snapshots; clean algorithm validator |
 | [T3 - SARSA policy](https://github.com/suvalaki/python-tic-tac-toe/issues/35) | Implemented: independent sarsa-policy project and CLI composition | Settings/builders, both players, table/context retention, adaptive/frozen behavior, cancellation, invalid config and wheels; clean policy validator |
-| [T4 - Q-learning policy](https://github.com/suvalaki/python-tic-tac-toe/issues/36) | Independent q-learning-policy project and CLI composition | Maximum versus sampled target, gamma=0 baseline, terminal/cutoff semantics, reset/retention, complete CLI sessions and isolation; clean policy validator |
+| [T4 - Q-learning policy](https://github.com/suvalaki/python-tic-tac-toe/issues/36) | Implemented: independent q-learning-policy project and CLI composition | Maximum versus sampled target, gamma=0 baseline, terminal/cutoff semantics, reset/retention, complete CLI sessions and isolation; clean policy validator |
 | [T5 - Training and artifacts](https://github.com/suvalaki/python-tic-tac-toe/issues/37) | Separate experiment application, portable tables, safe resume and evaluation | Train/export/reload/play; incompatible/non-finite artifacts; complete owned-state resume; frozen evaluation; seed reproducibility; measurements; clean end-to-end validator |
 | [Phase 2B - Predictor](https://github.com/suvalaki/python-tic-tac-toe/issues/8) | Later separate supervised predictor/training projects | Feature/label alignment, chronological split, schema compatibility, player-relative reward selection, artifact reload, held-out evaluation and gameplay; clean validator |
 

@@ -59,18 +59,18 @@ sequences of joint moves, accounting for both players' behavior.
 
 These counters adapt to observations without learning future-return value
 functions or training model parameters. The next progression is finite-history tabular values using skrl:
-SARSA is implemented in its own project, followed by Q-learning in its own stage. Larger-state approximate methods follow later.
+SARSA and Q-learning are implemented in independent projects. Larger-state approximate methods follow later.
 
 ## Finite-history value policies
 
-`sarsa-policy` is implemented and selectable as `sarsa`; Q-learning remains the
-next implementation stage. See the
+`sarsa-policy` and `q-learning-policy` are implemented and selectable as `sarsa`
+and `q-learning`. Training and portable file artifacts follow in T5. See the
 [architecture and implementation plan](../../docs/tabular-implementation-plan.md).
 
 | Project | Value update / status | Issue |
 |---|---|---|
 | [sarsa-policy](sarsa-policy/README.md) / `sarsa` | Implemented: skrl tabular SARSA, using the next action actually prepared for play | [#35](https://github.com/suvalaki/python-tic-tac-toe/issues/35) |
-| `packages/policies/q-learning-policy/` | skrl tabular Q-learning, using the maximum next-state value | [#36](https://github.com/suvalaki/python-tic-tac-toe/issues/36) |
+| [q-learning-policy](q-learning-policy/README.md) / `q-learning` | Implemented: skrl tabular Q-learning, using the maximum next-state value | [#36](https://github.com/suvalaki/python-tic-tac-toe/issues/36) |
 
 Each project owns its `policy.py`, `builder.py`, `settings.py`, metadata, typing marker
 and tests. Framework-free encoding/contracts extend `policy-support`; optional
@@ -214,8 +214,8 @@ uv run --locked --group learning pre-commit run --all-files
 uv build --all-packages
 ```
 
-SARSA adds explicit adaptive and frozen components. Adaptive construction selects
+Both value policies add explicit adaptive and frozen components. Adaptive construction selects
 the optional learning extra; settings and frozen table evaluation remain independent
-of Torch/skrl. Unlike the ten rule policies, it retains learned values across
-sessions and does not force an opening catalogue action. Both phases use the
+of Torch/skrl. Unlike the ten rule policies, they retain learned values across
+sessions and do not force an opening catalogue action. Both phases use the
 same fixed-history encoding and player-relative payoff convention.
