@@ -1,12 +1,11 @@
-# Rock-paper-scissors seeded random actions
+# Rock-paper-scissors seeded-random-actions
 
-Scaffold for `rps-seeded-random-actions` / `rps_seeded_random_actions`.
-Future `RpsSeededRandomActionsSettings` and `RpsSeededRandomActionsBuilder`
-specialize `SeededRandomActionsBuilder[Gesture]` using the app's ordered catalogue.
-Declare an explicit finite count, master seed and named stream/segment plan.
-No source of global RNG state or automatic downloads belongs here.
+Independent distribution `rps-seeded-random-actions`, import `rps_seeded_random_actions`.
+`RpsSeededRandomActionsSettings` composes the matching provider settings under `provider`;
+`RpsSeededRandomActionsBuilder` binds the application's `Gesture` and `STANDARD_GAME.catalogue`.
+Generation, validation and provenance delegate to the reusable provider.
 
-Delegate generation and caching to the independent shared provider. Register the
-specialization with its own manifest/settings/builder/tests only when implemented.
-Test ordered typed actions, seed replay, disjoint partition streams and delegation.
-Generated sequences and caches use configured artifact/cache roots.
+The finite count and required seed are required. Nested environment fields use
+`RPS_RANDOM_ACTIONS_PROVIDER__...`.
+Tests cover delegation, concrete actions and environment settings. No caching,
+CLI command, training integration or default action/seed is added here.

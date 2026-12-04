@@ -1,8 +1,8 @@
 # Dataset providers and historical experience
 
-Status: proposal for review, with a small framework-free reader scaffold. No
-complete provider, online source, training integration or installable distribution
-is introduced. Existing training work continues independently. This document
+Status: D1 implements shared support, finite fixed/random providers and their
+separate RPS bindings. Remaining provider and training sections describe D2-D4;
+persistent storage/caching is later work. This document
 builds on [the engine architecture](../architecture.md), [the tabular plan](tabular-implementation-plan.md),
 the engine's [history capabilities](../packages/game-engine/src/game_engine/contracts/history/base.py),
 [policy support](../packages/policy-support/README.md), [game-pettingzoo](../packages/integrations/game-pettingzoo/README.md)
@@ -14,8 +14,8 @@ The application/library refactor now provides `packages/game-cli`,
 `packages/game-benchmarks` and `apps/rock-paper-scissors`. The application has
 [mirrored specialization scaffolds](../apps/rock-paper-scissors/datasets/README.md)
 and [partition recipes](../apps/rock-paper-scissors/datasets/partitions.md).
-These remain maintained definitions and future settings/builder/test boundaries,
-not implemented providers or registered dataset distributions. No thresholds or action mapping has been selected. The approved market-loader
+Fixed/random specializations now have registered settings/builders/tests.
+Trajectory and stock specializations remain the next implementation stages. No thresholds or action mapping has been selected. The approved market-loader
 implementation will reuse yfinance in its own optional distribution. The original D0 reader and
 proposal below remain intact; the proposed integration section records that
 proposal's stage context. Generated artifact/cache storage is kept separate.
@@ -79,7 +79,8 @@ application specialization packages use explicit names such as
 `rps-stock-close-actions` / `rps_stock_close_actions`, with
 `RpsStockCloseActionsSettings` and `RpsStockCloseActionsBuilder`. Each concrete
 specialization gets its own manifest/settings/builder/tests when implemented;
-no package manifests or game-specific code are added in this proposal. An
+D1 registers the fixed/random manifests and concrete bindings; remaining
+providers are still planned. An
 application composition that only supplies settings still reuses the same generic
 provider and does not invent a second generator implementation.
 
@@ -184,14 +185,15 @@ reconstructible nonadaptive/frozen policies. Cache-hit reads run no policies.
 
 ## Proposed typed contracts
 
-The **only implemented public addition** is
+The initial public reader is
 `dataset_support.FrozenHistory[RecordT]`, an immutable tuple-backed implementation
 of the existing `HistoryReader[RecordT]`. It has no append. `snapshot()` returns
 all records in order and `tail()` has exactly the engine's zero/positive/invalid
 limit semantics. Individual records must themselves be immutable; the generic
 reader does not deep-freeze arbitrary user objects.
 
-The following are design sketches, not promised importable APIs. Future shared
+D1 implements the artifact, extent, action point and builder contracts below.
+`MaterializedRound` remains D2 work. Other future sketches are not importable APIs. Future shared
 protocols go into `dataset_support/base.py`; concrete readers/cache strategies
 each get their own module. Avoid a second storage API: artifacts carry an engine
 reader and materializers receive an engine writer only during construction.

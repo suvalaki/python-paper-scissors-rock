@@ -11,6 +11,8 @@ members = [
     "context-matching-policy",
     "counter-last-policy",
     "cumulative-frequency-policy",
+    "dataset-support",
+    "fixed-actions",
     "fixed-policy",
     "game-benchmarks",
     "game-cli",
@@ -26,7 +28,10 @@ members = [
     "random-policy",
     "recency-weighted-policy",
     "rock-paper-scissors",
+    "rps-fixed-actions",
+    "rps-seeded-random-actions",
     "sarsa-policy",
+    "seeded-random-actions",
     "skrl-policy-support",
     "transition-response-policy",
     "win-stay-lose-counter-policy",
@@ -34,6 +39,13 @@ members = [
 ]
 
 [manifest.dependency-groups]
+datasets = [
+    { name = "dataset-support", extras = ["settings"], editable = "packages/dataset-support" },
+    { name = "fixed-actions", extras = ["settings"], editable = "packages/datasets/fixed-actions" },
+    { name = "rps-fixed-actions", editable = "apps/rock-paper-scissors/datasets/fixed-actions" },
+    { name = "rps-seeded-random-actions", editable = "apps/rock-paper-scissors/datasets/seeded-random-actions" },
+    { name = "seeded-random-actions", extras = ["settings"], editable = "packages/datasets/seeded-random-actions" },
+]
 dev = [
     { name = "bandit", extras = ["toml"], specifier = ">=1.8,<2" },
     { name = "context-matching-policy", editable = "packages/policies/context-matching-policy" },
@@ -423,6 +435,26 @@ requires-dist = [
 provides-extras = ["settings"]
 
 [[package]]
+name = "dataset-support"
+version = "0.1.0"
+source = { editable = "packages/dataset-support" }
+dependencies = [
+    { name = "game-engine" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
+]
+provides-extras = ["settings"]
+
+[[package]]
 name = "distlib"
 version = "0.4.4"
 source = { registry = "https://pypi.org/simple" }
@@ -448,6 +480,28 @@ sdist = { url = "https://files.pythonhosted.org/packages/b2/de/99f4266dc2b97503f
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d7/4f/6429bb372197194e65bb33885cd112c7008c2b9cf7496285874aa274e506/filelock-4.3.2-py3-none-any.whl", hash = "sha256:02a8801bc6b2a80921bf3d7895c63084d53bae2a3c86783adce5ae2b89a1825b", size = 244905, upload-time = "2026-11-27T22:58:31.01Z" },
 ]
+
+[[package]]
+name = "fixed-actions"
+version = "0.1.0"
+source = { editable = "packages/datasets/fixed-actions" }
+dependencies = [
+    { name = "dataset-support" },
+    { name = "game-engine" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "dataset-support", extra = ["settings"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "dataset-support", editable = "packages/dataset-support" },
+    { name = "dataset-support", extras = ["settings"], marker = "extra == 'settings'", editable = "packages/dataset-support" },
+    { name = "game-engine", editable = "packages/game-engine" },
+]
+provides-extras = ["settings"]
 
 [[package]]
 name = "fixed-policy"
@@ -1648,6 +1702,44 @@ requires-dist = [
 provides-extras = ["tui", "benchmarks", "training", "learning"]
 
 [[package]]
+name = "rps-fixed-actions"
+version = "0.1.0"
+source = { editable = "apps/rock-paper-scissors/datasets/fixed-actions" }
+dependencies = [
+    { name = "dataset-support" },
+    { name = "fixed-actions", extra = ["settings"] },
+    { name = "game-engine" },
+    { name = "rock-paper-scissors" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "dataset-support", specifier = ">=0.1,<0.2" },
+    { name = "fixed-actions", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "game-engine", specifier = ">=0.1,<0.2" },
+    { name = "rock-paper-scissors", specifier = ">=0.1,<0.2" },
+]
+
+[[package]]
+name = "rps-seeded-random-actions"
+version = "0.1.0"
+source = { editable = "apps/rock-paper-scissors/datasets/seeded-random-actions" }
+dependencies = [
+    { name = "dataset-support" },
+    { name = "game-engine" },
+    { name = "rock-paper-scissors" },
+    { name = "seeded-random-actions", extra = ["settings"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "dataset-support", specifier = ">=0.1,<0.2" },
+    { name = "game-engine", specifier = ">=0.1,<0.2" },
+    { name = "rock-paper-scissors", specifier = ">=0.1,<0.2" },
+    { name = "seeded-random-actions", extras = ["settings"], specifier = ">=0.1,<0.2" },
+]
+
+[[package]]
 name = "ruff"
 version = "0.17.6"
 source = { registry = "https://pypi.org/simple" }
@@ -1697,6 +1789,28 @@ requires-dist = [
     { name = "skrl-policy-support", marker = "extra == 'learning'", editable = "packages/skrl-policy-support" },
 ]
 provides-extras = ["settings", "learning"]
+
+[[package]]
+name = "seeded-random-actions"
+version = "0.1.0"
+source = { editable = "packages/datasets/seeded-random-actions" }
+dependencies = [
+    { name = "dataset-support" },
+    { name = "game-engine" },
+]
+
+[package.optional-dependencies]
+settings = [
+    { name = "dataset-support", extra = ["settings"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "dataset-support", editable = "packages/dataset-support" },
+    { name = "dataset-support", extras = ["settings"], marker = "extra == 'settings'", editable = "packages/dataset-support" },
+    { name = "game-engine", editable = "packages/game-engine" },
+]
+provides-extras = ["settings"]
 
 [[package]]
 name = "setuptools"

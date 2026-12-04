@@ -1,13 +1,11 @@
-# Rock-paper-scissors fixed actions
+# Rock-paper-scissors fixed-actions
 
-Scaffold for independent `rps-fixed-actions` / `rps_fixed_actions`.
-Future `RpsFixedActionsSettings` and `RpsFixedActionsBuilder` bind the reusable
-`FixedActionsBuilder[Gesture]` to `rock_paper_scissors.game.STANDARD_GAME.catalogue`.
-Settings declare a required Gesture, finite count and schema identity. No default
-choice is selected here; a future application default must be explicit.
+Independent distribution `rps-fixed-actions`, import `rps_fixed_actions`.
+`RpsFixedActionsSettings` composes the matching provider settings under `provider`;
+`RpsFixedActionsBuilder` binds the application's `Gesture` and `STANDARD_GAME.catalogue`.
+Generation, validation and provenance delegate to the reusable provider.
 
-The builder delegates repetition and cache validation to `fixed-actions`. Add its
-manifest, settings, builder, typing marker and tests together when implemented.
-Tests must verify exact extent, incompatible actions and delegation without a
-second repetition algorithm. Use the app's partition recipes and separate artifact
-storage; this directory holds maintained definitions only.
+The finite count and required choice are required. Nested environment fields use
+`RPS_FIXED_ACTIONS_PROVIDER__...`.
+Tests cover delegation, concrete actions and environment settings. No caching,
+CLI command, training integration or default action/seed is added here.

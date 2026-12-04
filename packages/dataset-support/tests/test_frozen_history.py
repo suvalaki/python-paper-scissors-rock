@@ -4,8 +4,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, cast
 
 import pytest
-from dataset_support import FrozenHistory
 
+from dataset_support import FrozenHistory
 from game_engine.history.memory import InMemoryHistory
 
 if TYPE_CHECKING:

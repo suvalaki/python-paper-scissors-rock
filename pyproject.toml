@@ -27,10 +27,18 @@ dev = [
     "xenon>=0.9,<1",
 ]
 
+datasets = ["dataset-support[settings]", "fixed-actions[settings]", "seeded-random-actions[settings]", "rps-fixed-actions", "rps-seeded-random-actions"]
+
 learning = ["rock-paper-scissors[training]", "policy-training", "game-skrl", "skrl-policy-support", "sarsa-policy[learning]", "q-learning-policy[learning]"]
 
 [tool.uv.workspace]
 members = [
+    "packages/dataset-support",
+    "packages/datasets/fixed-actions",
+    "packages/datasets/seeded-random-actions",
+    "apps/rock-paper-scissors/datasets/fixed-actions",
+    "apps/rock-paper-scissors/datasets/seeded-random-actions",
+
     "packages/game-engine",
     "packages/game-cli",
     "packages/game-benchmarks",
@@ -44,6 +52,12 @@ members = [
 exclude = ["packages/policies/*.md", "packages/integrations/*.md"]
 
 [tool.uv.sources]
+dataset-support = { workspace = true }
+fixed-actions = { workspace = true }
+seeded-random-actions = { workspace = true }
+rps-fixed-actions = { workspace = true }
+rps-seeded-random-actions = { workspace = true }
+
 policy-training = { workspace = true }
 game-pettingzoo = { workspace = true }
 game-skrl = { workspace = true }
@@ -73,6 +87,12 @@ game-benchmarks = { workspace = true }
 target-version = "py313"
 line-length = 88
 src = [
+    "packages/dataset-support/src",
+    "packages/datasets/fixed-actions/src",
+    "packages/datasets/seeded-random-actions/src",
+    "apps/rock-paper-scissors/datasets/fixed-actions/src",
+    "apps/rock-paper-scissors/datasets/seeded-random-actions/src",
+
     "packages/game-engine/src",
     "packages/policies/random-policy/src",
     "packages/policies/fixed-policy/src",
@@ -104,6 +124,17 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "ANN", "RUF", "TC"]
 [tool.ty.src]
 # Intentional failures under package examples are checked explicitly by pytest.
 include = [
+    "packages/dataset-support/src",
+    "packages/datasets/fixed-actions/src",
+    "packages/datasets/seeded-random-actions/src",
+    "apps/rock-paper-scissors/datasets/fixed-actions/src",
+    "apps/rock-paper-scissors/datasets/seeded-random-actions/src",
+    "packages/dataset-support/tests",
+    "packages/datasets/fixed-actions/tests",
+    "packages/datasets/seeded-random-actions/tests",
+    "apps/rock-paper-scissors/datasets/fixed-actions/tests",
+    "apps/rock-paper-scissors/datasets/seeded-random-actions/tests",
+
     "packages/game-engine/src",
     "packages/game-engine/tests",
     "packages/policies/random-policy/src",
@@ -155,6 +186,12 @@ include = [
 
 [tool.ty.environment]
 extra-paths = [
+    "packages/dataset-support/src",
+    "packages/datasets/fixed-actions/src",
+    "packages/datasets/seeded-random-actions/src",
+    "apps/rock-paper-scissors/datasets/fixed-actions/src",
+    "apps/rock-paper-scissors/datasets/seeded-random-actions/src",
+
     "typings",
     "tests",
     "packages/game-engine/src",
@@ -188,6 +225,12 @@ all = "error"
 [tool.pytest.ini_options]
 pythonpath = ["tests"]
 testpaths = [
+    "packages/dataset-support/tests",
+    "packages/datasets/fixed-actions/tests",
+    "packages/datasets/seeded-random-actions/tests",
+    "apps/rock-paper-scissors/datasets/fixed-actions/tests",
+    "apps/rock-paper-scissors/datasets/seeded-random-actions/tests",
+
     "packages/game-engine/tests",
     "packages/policies/random-policy/tests",
     "packages/policies/fixed-policy/tests",
@@ -227,6 +270,12 @@ addopts = [
 [tool.coverage.run]
 branch = true
 source = [
+    "dataset_support",
+    "fixed_actions",
+    "seeded_random_actions",
+    "rps_fixed_actions",
+    "rps_seeded_random_actions",
+
     "game_engine",
     "random_policy",
     "fixed_policy",
@@ -259,6 +308,12 @@ precision = 2
 
 [tool.bandit]
 targets = [
+    "packages/dataset-support/src",
+    "packages/datasets/fixed-actions/src",
+    "packages/datasets/seeded-random-actions/src",
+    "apps/rock-paper-scissors/datasets/fixed-actions/src",
+    "apps/rock-paper-scissors/datasets/seeded-random-actions/src",
+
     "packages/game-engine/src",
     "packages/policies/random-policy/src",
     "packages/policies/fixed-policy/src",
