@@ -23,6 +23,7 @@ members = [
     "policy-support",
     "random-policy",
     "recency-weighted-policy",
+    "skrl-policy-support",
     "transition-response-policy",
     "win-stay-lose-counter-policy",
     "windowed-frequency-policy",
@@ -55,7 +56,10 @@ dev = [
     { name = "windowed-frequency-policy", editable = "packages/policies/windowed-frequency-policy" },
     { name = "xenon", specifier = ">=0.9,<1" },
 ]
-learning = [{ name = "game-skrl", editable = "integrations/game-skrl" }]
+learning = [
+    { name = "game-skrl", editable = "integrations/game-skrl" },
+    { name = "skrl-policy-support", editable = "packages/skrl-policy-support" },
+]
 
 [[package]]
 name = "absl-py"
@@ -1542,6 +1546,28 @@ wheels = [
 torch = [
     { name = "torch", version = "2.15.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
     { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
+]
+
+[[package]]
+name = "skrl-policy-support"
+version = "0.1.0"
+source = { editable = "packages/skrl-policy-support" }
+dependencies = [
+    { name = "game-engine" },
+    { name = "gymnasium" },
+    { name = "policy-support" },
+    { name = "skrl", extra = ["torch"] },
+    { name = "torch", version = "2.15.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
+    { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "game-engine", editable = "packages/game-engine" },
+    { name = "gymnasium", specifier = "==1.4.0" },
+    { name = "policy-support", editable = "packages/policy-support" },
+    { name = "skrl", extras = ["torch"], specifier = "==2.1.2" },
+    { name = "torch", specifier = "==2.15.0", index = "https://download.pytorch.org/whl/cpu" },
 ]
 
 [[package]]

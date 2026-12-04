@@ -7,7 +7,7 @@ and a recorded decision to retain the scalar baseline. The
 through the existing decision and feedback boundaries. Phase 2A now targets skrl
 tabular SARSA and Q-learning through PettingZoo Parallel; Phase 2B retains the
 later supervised neural predictor. T0's framework-free contracts and finite-history
-encoder and T1's PettingZoo-to-skrl adapters are implemented; learner backends,
+encoder, T1's PettingZoo-to-skrl adapters and T2's learner backends are implemented;
 concrete policies and training remain planned. The [tabular implementation plan](docs/tabular-implementation-plan.md)
 defines issue dependencies, test gates, and independent validator reviews.
 
@@ -61,7 +61,7 @@ flowchart TB
         subgraph Local["In-process policy libraries"]
             Builtins["Random, fixed, and history-aware policies"]
             Tabular["Independent SARSA and Q-learning policies - planned"]
-            Backend["Optional skrl policy backend - planned"]
+            Backend["Optional skrl policy backend"]
             Predictor["Neural policy, model, encoder - later"]
         end
     end
@@ -72,8 +72,8 @@ flowchart TB
     subgraph Learning["Learning applications - separate execution"]
         Training["Tabular collector and experiment runner - planned"]
         NeuralTraining["Later supervised neural trainer"]
-        Bridge["Core to PettingZoo Parallel - planned"]
-        SkrlBridge["Stock skrl PettingZoo wrapper and typed adapter - planned"]
+        Bridge["Core to PettingZoo Parallel"]
+        SkrlBridge["Stock skrl PettingZoo wrapper and typed adapter"]
         Artifact["Value table or model artifact and metadata"]
     end
     Person <-->|"Terminal I/O"| Terminal
@@ -702,7 +702,8 @@ float32 can represent it. Reject unsupported magnitudes or use an explicitly
 configured normalization strategy, while reporting original game rewards.
 
 `packages/skrl-policy-support` owns common backend adaptation, not concrete
-policies. Use public skrl model/agent calls to construct tables, record transitions
+policies. The implemented [backend contract](packages/skrl-policy-support/README.md)
+uses public skrl model/agent calls to construct tables, record transitions
 and update. Do not copy update kernels or mutate private library fields.
 `sarsa-policy` and `q-learning-policy` each own their settings, builder, concrete
 policy and dedicated tests, with the same layout as the existing policy projects.
@@ -1298,17 +1299,19 @@ workspace/
 |   |   |   |-- sample.py
 |   |   |   `-- validation.py
 |   |   `-- tests/
-|   |-- skrl-policy-support/                  # Planned optional learner backend
+|   |-- skrl-policy-support/                  # Optional implemented T2 backend
 |   |   |-- src/skrl_policy_support/
 |   |   |   |-- base.py
 |   |   |   |-- sarsa.py
 |   |   |   |-- q_learning.py
-|   |   |   |-- actions/
-|   |   |   |   |-- base.py
-|   |   |   |   |-- sarsa_handoff.py
-|   |   |   |   `-- q_after_update.py
-|   |   |   |-- rng.py
-|   |   |   |-- library_io.py
+|   |   |   |-- algorithms/                  # Named update/handoff adapters
+|   |   |   |   |-- sarsa.py
+|   |   |   |   `-- q_learning.py
+|   |   |   |-- backend.py
+|   |   |   |-- lifecycle.py
+|   |   |   |-- model.py
+|   |   |   |-- parameters.py
+|   |   |   |-- library.py
 |   |   |   `-- snapshots.py
 |   |   `-- tests/
 |   `-- policies/
@@ -1503,7 +1506,7 @@ architecture update.
 | [5 - Optimize if required](https://github.com/suvalaki/python-tic-tac-toe/issues/6) | Evidence-backed correction of a measured budget miss, or a recorded decision to retain the baseline | Full behavioural regression checks; differential comparison with scalar reference; same-workload before/after reports; account for dependency, startup, memory, and packaged-size cost |
 | [T0 - Finite-state contracts](https://github.com/suvalaki/python-tic-tac-toe/issues/33) | Implemented: framework-free state/history and learner contracts; factual final-round delivery | Encoder uniqueness/cardinality/startup; size bounds; typing; player perspectives; terminal, cutoff and failed-delivery behavior; clean contract validator |
 | [T1 - PettingZoo-to-skrl bridge](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | Implemented: standard Parallel API followed by the existing skrl wrapper | Conformance, direct/wrapped equivalence, stable spaces, final observations/flags, reset, seeds, tensor dtype/shape and platform isolation; clean integration validator |
-| [T2 - skrl learner adapters](https://github.com/suvalaki/python-tic-tac-toe/issues/34) | Shared backend adaptation, prepared-action protocol and owned RNG | Hand-calculated targets; exploratory SARSA action reuse; repeated requests; independent streams; state lifetime; failures and snapshots; clean algorithm validator |
+| [T2 - skrl learner adapters](https://github.com/suvalaki/python-tic-tac-toe/issues/34) | Implemented: shared backend adaptation, prepared-action protocol and owned RNG | Hand-calculated targets; exploratory SARSA action reuse; repeated requests; independent streams; state lifetime; failures and snapshots; clean algorithm validator |
 | [T3 - SARSA policy](https://github.com/suvalaki/python-tic-tac-toe/issues/35) | Independent sarsa-policy project and CLI composition | Settings/builders, both players, table/context retention, adaptive/frozen behavior, cancellation, invalid config and wheels; clean policy validator |
 | [T4 - Q-learning policy](https://github.com/suvalaki/python-tic-tac-toe/issues/36) | Independent q-learning-policy project and CLI composition | Maximum versus sampled target, gamma=0 baseline, terminal/cutoff semantics, reset/retention, complete CLI sessions and isolation; clean policy validator |
 | [T5 - Training and artifacts](https://github.com/suvalaki/python-tic-tac-toe/issues/37) | Separate experiment application, portable tables, safe resume and evaluation | Train/export/reload/play; incompatible/non-finite artifacts; complete owned-state resume; frozen evaluation; seed reproducibility; measurements; clean end-to-end validator |

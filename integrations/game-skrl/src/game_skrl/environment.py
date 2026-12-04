@@ -133,7 +133,9 @@ class SkrlCollection[ActionT: Hashable](TensorCollection[ActionT]):
         first = tensor(values.first, dtypes=(torch.int32,), shape=(1, 2))
         second = tensor(values.second, dtypes=(torch.int32,), shape=(1, 2))
         expected = torch.tensor(
-            [[self._states.first.index, self._states.second.index]], dtype=torch.int32
+            [[self._states.first.index, self._states.second.index]],
+            dtype=torch.int32,
+            device="cpu",
         )
         if not torch.equal(first, expected) or not torch.equal(second, expected):
             raise ValueError("stock global state differs from completed public history")

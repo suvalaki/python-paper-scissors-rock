@@ -1,8 +1,8 @@
 # skrl tabular learning implementation plan
 
 Status: T0's framework-free foundation and T1's PettingZoo-to-skrl bridge are
-implemented and under review. Learner backends, concrete policies and training
-remain planned.
+implemented and under review. T2 implements the typed skrl learner backends; concrete
+policies and training remain planned.
 Tracking: [architecture decision #31](https://github.com/suvalaki/python-tic-tac-toe/issues/31)
 and [workspace roadmap #11](https://github.com/suvalaki/python-tic-tac-toe/issues/11).
 The [architecture](../architecture.md#52-pettingzoo-to-skrl-integration) defines
@@ -46,7 +46,7 @@ and does not assemble independent single-agent learners automatically.
 |---|---|---|---|
 | T0: finite-state contracts | [#33](https://github.com/suvalaki/python-tic-tac-toe/issues/33) | Generic encoder/learner/action contracts, bounded joint-history IDs and minimal factual round-boundary delivery | Exhaustive small encoders and startup lengths, typing fixtures, size preflight, both perspectives, true ending/cutoff/failure regressions; clean contract validator |
 | T1: PettingZoo-to-skrl bridge | [#7](https://github.com/suvalaki/python-tic-tac-toe/issues/7) | Implemented: `game-pettingzoo` plus `game-skrl`, reusing the stock Parallel wrapper | PettingZoo conformance, direct/wrapped reward and transition equivalence, stable spaces, correct final observations/flags, reset/seeding, dtype/shape validation and both players; clean integration validator |
-| T2: skrl backend lifecycle | [#34](https://github.com/suvalaki/python-tic-tac-toe/issues/34) | Shared typed skrl model/agent adapters, prepared-action handoff, owned RNG context and snapshots | Hand-calculated update targets, exploratory SARSA action continuity, per-learner RNG under interleaving, single-update delivery, terminal/cutoff handling, faults and dependency isolation; clean algorithm/lifecycle validator |
+| T2: skrl backend lifecycle | [#34](https://github.com/suvalaki/python-tic-tac-toe/issues/34) | Implemented: typed skrl model/agent adapters, prepared-action handoff, owned RNG context and snapshots | Hand-calculated update targets, exploratory SARSA action continuity, per-learner RNG under interleaving, single-update delivery, terminal/cutoff handling, faults and dependency isolation; clean algorithm/lifecycle validator |
 | T3: SARSA policy | [#35](https://github.com/suvalaki/python-tic-tac-toe/issues/35) | Independent `sarsa-policy` project, adaptive/frozen components, policy-owned configuration and CLI assembly | Public builder/settings, retained values versus fresh context, repeated decisions, cancelled/failed sessions, both player positions, arbitrary catalogues and isolated wheel; clean policy validator |
 | T4: Q-learning policy | [#36](https://github.com/suvalaki/python-tic-tac-toe/issues/36) | Independent `q-learning-policy` project using the same validated infrastructure | A numerical case distinguishing Q-learning's maximum target from SARSA's exploratory action, gamma=0 baseline, reset/retention, configuration, CLI, and wheel isolation; clean policy validator |
 | T5: training and artifacts | [#37](https://github.com/suvalaki/python-tic-tac-toe/issues/37) | Separate tabular training app, validated portable tables, safe-boundary checkpointing and evaluation | End-to-end collect/train/export/reload/play, frozen-table immutability, invalid artifacts, seeded resume at segment boundaries, multi-seed evaluation and callback/pyperf evidence; clean end-to-end validator |
@@ -197,5 +197,7 @@ T1 provides the two optional integration projects, not a learner. See the
 [typed skrl contract](../integrations/game-skrl/README.md) for reset seeds, tensor
 representations, float32 rounding, exclusive ownership and quarantine recovery.
 Quality hooks and Windows/Linux CI select `--group learning`; baseline game
-distributions remain independent. T2 (#34) next adds the actual learner backends,
+distributions remain independent. T2 (#34) now adds the actual learner backends,
 including SARSA action handoff, owned exploration streams and value updates.
+See [skrl policy support](../packages/skrl-policy-support/README.md). T3 (#35) is
+next: the independently packaged adaptive and frozen SARSA policy.

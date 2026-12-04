@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "skrl-policy-support"
+version = "0.1.0"
+description = "Typed owned lifecycle adapters around published skrl tabular agents."
+requires-python = ">=3.13"
+dependencies = ["game-engine>=0.1,<0.2", "policy-support>=0.1,<0.2", "skrl[torch]==2.1.2", "torch==2.15.0", "gymnasium==1.4.0"]
+
+[tool.uv.sources]
+game-engine = { workspace = true }
+policy-support = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/skrl_policy_support"]

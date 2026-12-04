@@ -50,7 +50,10 @@ numeric backend additionally validates its index and representable-value ranges.
 `TableMetadata` compares exact specification values/tolerance, catalogue order,
 player convention, encoder schema, layout, precision and continuing objective.
 Allocation limits are construction guards rather than compatibility identity.
-This foundation introduces no value storage, serialization or learner algorithm.
+`TableData`, added with T2, holds immutable typed values and visit counts for
+safe snapshots and later frozen inference. It validates layout, finite numeric
+values and the reserved terminal row, canonicalizing values to declared precision.
+Serialization and learner algorithms remain outside this package.
 
 The generic contracts in `tabular.contracts.base` combine action preparation,
 committed-sample updates and typed snapshots without erasing state/action/snapshot

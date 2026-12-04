@@ -193,7 +193,8 @@ validator review. T0's framework-free contracts and history encoder are implemen
 in [policy support](packages/policy-support/README.md#finite-history-foundation).
 The [PettingZoo adapter](integrations/game-pettingzoo/README.md) and
 [typed skrl bridge](integrations/game-skrl/README.md) now implement T1. Learner
-backends, concrete tabular policies and training remain planned.
+backends are now implemented in [skrl policy support](packages/skrl-policy-support/README.md).
+Concrete tabular policies and training remain planned.
 
 ## Tests and quality checks
 
