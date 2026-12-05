@@ -21,7 +21,7 @@ from rps_sarsa_policy.frozen_settings import RpsFrozenSarsaPolicySettings
 
 def test_packaged_defaults_are_complete_and_fresh() -> None:
     library = RpsPolicyLibrary()
-    assert len(library.entries) == 16
+    assert len(library.entries) == 18
     assert {
         "fixed-rock",
         "fixed-paper",
@@ -29,6 +29,8 @@ def test_packaged_defaults_are_complete_and_fresh() -> None:
         "random",
         "sarsa-standard",
         "q-learning-standard",
+        "ppo-pretrained",
+        "dqn-pretrained",
     } <= {entry.id for entry in library.entries}
     first = library.prepare("mirror-last", PlayerId.SECOND, 2)
     second = library.prepare("mirror-last", PlayerId.SECOND, 2)
@@ -167,7 +169,7 @@ def test_missing_artifact_stays_visible_but_unavailable(
 
 
 def test_startup_does_not_import_learning_or_training_modules() -> None:
-    code = "from rock_paper_scissors.library import RpsPolicyLibrary; import sys; library=RpsPolicyLibrary(); assert len(library.entries)==16; assert not {'torch','skrl','policy_training'} & sys.modules.keys()"
+    code = "from rock_paper_scissors.library import RpsPolicyLibrary; import sys; library=RpsPolicyLibrary(); assert len(library.entries)==18; assert not {'torch','skrl','policy_training'} & sys.modules.keys()"
     result = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, check=False
     )

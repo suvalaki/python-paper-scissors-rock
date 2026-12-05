@@ -10,7 +10,7 @@ requires-python = ">=3.13"
 dependencies = ["rps-policy-support>=0.1,<0.2", "rps-game-definition>=0.1,<0.2", "q-learning-policy[settings]>=0.1,<0.2"]
 
 [project.optional-dependencies]
-training = ["rps-policy-support[training]>=0.1,<0.2", "policy-training>=0.1,<0.2", "pydantic-settings>=2.12,<3"]
+training = ["rps-policy-support[training]>=0.1,<0.2", "policy-training[tabular]>=0.1,<0.2", "pydantic-settings>=2.12,<3"]
 learning = ["q-learning-policy[learning]>=0.1,<0.2"]
 
 [project.scripts]

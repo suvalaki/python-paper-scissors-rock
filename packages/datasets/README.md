@@ -20,3 +20,9 @@ does not pretend to append. One-sided actions become game experience only throug
 an explicitly assembled materializer with a declared opponent, game and initial
 state. Dataset imports and tests do not fetch external data or advance a shared
 live environment.
+
+`daily-market-news` adds causal daily bars and dated issuer announcements through
+the same history contracts. The separately packaged `aapl-market-news` instance
+supplies CSVs, source provenance and exchange/publication conventions. Both stay
+independent of tensor backends and training code. The ticker task and neural
+policies consume these datasets through the existing shared trainer.

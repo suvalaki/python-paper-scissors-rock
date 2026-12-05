@@ -1,0 +1,236 @@
+{
+  "run": "market-mlp",
+  "seed": 42,
+  "window": 8,
+  "model": {
+    "kind": "numeric-mlp",
+    "numeric_dim": 6,
+    "vocab_size": 4096,
+    "action_count": 3,
+    "width": 32,
+    "calendar_feature": 5
+  },
+  "config": {
+    "episodes": 20,
+    "seed": 42,
+    "learning_rate": 0.001,
+    "update_epochs": 3,
+    "minibatch_size": 64,
+    "discount": 0.0,
+    "clip_ratio": 0.2,
+    "entropy_weight": 0.01,
+    "value_weight": 0.5
+  },
+  "splits": {
+    "train": {
+      "first": "2015-02-18",
+      "last": "2016-07-12",
+      "targets": 353,
+      "decisions_with_interval_news": 42,
+      "decisions_with_lookback_news": 182
+    },
+    "validation": {
+      "first": "2016-07-13",
+      "last": "2016-10-27",
+      "targets": 76,
+      "decisions_with_interval_news": 15,
+      "decisions_with_lookback_news": 46
+    },
+    "test": {
+      "first": "2016-10-28",
+      "last": "2017-02-16",
+      "targets": 76,
+      "decisions_with_interval_news": 12,
+      "decisions_with_lookback_news": 52
+    },
+    "ticker": "AAPL",
+    "flat_threshold": 0.005,
+    "sessions_sha256": "63a6c548f0fd10b85c4c8f35d58ed34a89ef834de5c07be55c1f0a28cedfbe70"
+  },
+  "training": {
+    "majority_action": 0,
+    "steps": 7060,
+    "episodes": 20,
+    "mean_reward": -0.3104815864022663
+  },
+  "validation_seed": 10000042,
+  "validation": {
+    "samples": 76,
+    "policy": {
+      "correct": 23,
+      "total_reward": -30.0,
+      "accuracy": 0.3026315789473684,
+      "mean_reward": -0.39473684210526316,
+      "action_counts": [
+        28,
+        0,
+        48
+      ],
+      "confusion": [
+        [
+          8,
+          0,
+          11
+        ],
+        [
+          10,
+          0,
+          22
+        ],
+        [
+          10,
+          0,
+          15
+        ]
+      ]
+    },
+    "majority": {
+      "correct": 19,
+      "total_reward": -38.0,
+      "accuracy": 0.25,
+      "mean_reward": -0.5,
+      "action_counts": [
+        76,
+        0,
+        0
+      ],
+      "confusion": [
+        [
+          19,
+          0,
+          0
+        ],
+        [
+          32,
+          0,
+          0
+        ],
+        [
+          25,
+          0,
+          0
+        ]
+      ]
+    },
+    "persistence": {
+      "correct": 26,
+      "total_reward": -24.0,
+      "accuracy": 0.34210526315789475,
+      "mean_reward": -0.3157894736842105,
+      "action_counts": [
+        18,
+        33,
+        25
+      ],
+      "confusion": [
+        [
+          6,
+          7,
+          6
+        ],
+        [
+          7,
+          13,
+          12
+        ],
+        [
+          5,
+          13,
+          7
+        ]
+      ]
+    }
+  },
+  "test_seed": 20000042,
+  "test": {
+    "samples": 76,
+    "policy": {
+      "correct": 21,
+      "total_reward": -34.0,
+      "accuracy": 0.27631578947368424,
+      "mean_reward": -0.4473684210526316,
+      "action_counts": [
+        27,
+        0,
+        49
+      ],
+      "confusion": [
+        [
+          2,
+          0,
+          11
+        ],
+        [
+          18,
+          0,
+          19
+        ],
+        [
+          7,
+          0,
+          19
+        ]
+      ]
+    },
+    "majority": {
+      "correct": 13,
+      "total_reward": -50.0,
+      "accuracy": 0.17105263157894737,
+      "mean_reward": -0.6578947368421053,
+      "action_counts": [
+        76,
+        0,
+        0
+      ],
+      "confusion": [
+        [
+          13,
+          0,
+          0
+        ],
+        [
+          37,
+          0,
+          0
+        ],
+        [
+          26,
+          0,
+          0
+        ]
+      ]
+    },
+    "persistence": {
+      "correct": 29,
+      "total_reward": -18.0,
+      "accuracy": 0.3815789473684211,
+      "mean_reward": -0.23684210526315788,
+      "action_counts": [
+        14,
+        36,
+        26
+      ],
+      "confusion": [
+        [
+          3,
+          8,
+          2
+        ],
+        [
+          5,
+          17,
+          15
+        ],
+        [
+          6,
+          11,
+          9
+        ]
+      ]
+    }
+  },
+  "test_without_news": null,
+  "checkpoint_sha256": "86777cbfc78c50113f887393410b14163d673bce3494cb7651ccbf98a276d4a0",
+  "torch_version": "2.15.0+cpu",
+  "algorithm": "ppo"
+}

@@ -23,9 +23,24 @@ Shared record shapes and finite readers live in [dataset-support](../packages/da
 
 Persistent provider caches, prior-history initialization, adaptive trajectory generation with restored policy state, and offline learning from logged rewards remain outside the implemented path.
 
+## Price history and news
+
+`daily-market-news` publishes typed daily `MarketSession` histories with file
+digests, ticker, time zones and news availability provenance. The separate
+`aapl-market-news` dataset packages the historical sample; neither provider
+imports a policy, trainer or tensor framework. Date-only announcements become
+eligible after the entire publisher-local date ends and join one eligible
+trading interval. Empty periods remain empty.
+
+The ticker task consumes these records for chronological forecasts; it owns
+feature windows, target dates and rewards. Model packages own encoders, and the
+existing trainer owns fitting and evaluation. See the
+[neural boundaries](deep-learning-architecture.md) and
+[source notes](../packages/datasets/aapl-market-news/src/aapl_market_news/fixtures/README.md).
+
 ## Input and dependency boundaries
 
-`policy_training.series.base.ActionRecord[ActionT]` describes the minimum
+`dataset_support.series.base.ActionRecord[ActionT]` describes the minimum
 one-sided record: ordinal and actual action. An engine `HistoryReader` of fixed,
 random or stock records satisfies it. `ActionSeries.from_history` checks finite
 extent, contiguous ordinals, catalogue membership and a declared action codec,
@@ -70,6 +85,17 @@ flowchart LR
 ```
 
 </div>
+
+## Playback in the existing application
+
+Portable action snapshots, their codec, source digest and chronological
+partitions now live in `dataset-support.series`, below both play and training.
+`game_cli.playback` consumes those schemas without importing the trainer. The
+existing RPS Play and Watch commands and TUI setup screens accept a file,
+partition and offset, clamp the match to the remaining records and advance the
+cursor only after matching committed feedback. The engine computes new rewards
+against the actual live choice. Playback does not replay logged rewards or
+perform DQN experience replay.
 
 ## Cursor and commitment
 

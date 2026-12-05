@@ -1,0 +1,210 @@
+{
+  "algorithm": "dqn",
+  "run": "rps-dqn",
+  "seed": 42,
+  "window": 8,
+  "model": {
+    "run": "rps-dqn",
+    "width": 32,
+    "majority_action": 0,
+    "test_seed": 20000042,
+    "sessions_sha256": null
+  },
+  "config": {
+    "episodes": 20,
+    "seed": 42,
+    "learning_rate": 0.001,
+    "discount": 0.9,
+    "capacity": 2048,
+    "batch_size": 32,
+    "update_interval": 4,
+    "target_interval": 96,
+    "epsilon_end": 0.1,
+    "epsilon_decay_steps": 800
+  },
+  "splits": null,
+  "training": {
+    "majority_action": 0,
+    "steps": 1280,
+    "episodes": 20,
+    "mean_reward": 0.57578125
+  },
+  "validation_seed": 10000042,
+  "validation": {
+    "samples": 64,
+    "policy": {
+      "correct": 63,
+      "total_reward": 62.0,
+      "accuracy": 0.984375,
+      "mean_reward": 0.96875,
+      "action_counts": [
+        22,
+        21,
+        21
+      ],
+      "confusion": [
+        [
+          21,
+          0,
+          0
+        ],
+        [
+          0,
+          21,
+          0
+        ],
+        [
+          1,
+          0,
+          21
+        ]
+      ]
+    },
+    "majority": {
+      "correct": 21,
+      "total_reward": -1.0,
+      "accuracy": 0.328125,
+      "mean_reward": -0.015625,
+      "action_counts": [
+        64,
+        0,
+        0
+      ],
+      "confusion": [
+        [
+          21,
+          0,
+          0
+        ],
+        [
+          21,
+          0,
+          0
+        ],
+        [
+          22,
+          0,
+          0
+        ]
+      ]
+    },
+    "persistence": {
+      "correct": 0,
+      "total_reward": -1.0,
+      "accuracy": 0.0,
+      "mean_reward": -0.015625,
+      "action_counts": [
+        22,
+        21,
+        21
+      ],
+      "confusion": [
+        [
+          0,
+          0,
+          21
+        ],
+        [
+          21,
+          0,
+          0
+        ],
+        [
+          1,
+          21,
+          0
+        ]
+      ]
+    }
+  },
+  "test_seed": 20000042,
+  "test": {
+    "samples": 64,
+    "policy": {
+      "correct": 63,
+      "total_reward": 63.0,
+      "accuracy": 0.984375,
+      "mean_reward": 0.984375,
+      "action_counts": [
+        22,
+        21,
+        21
+      ],
+      "confusion": [
+        [
+          21,
+          0,
+          0
+        ],
+        [
+          1,
+          21,
+          0
+        ],
+        [
+          0,
+          0,
+          21
+        ]
+      ]
+    },
+    "majority": {
+      "correct": 21,
+      "total_reward": 0.0,
+      "accuracy": 0.328125,
+      "mean_reward": 0.0,
+      "action_counts": [
+        64,
+        0,
+        0
+      ],
+      "confusion": [
+        [
+          21,
+          0,
+          0
+        ],
+        [
+          22,
+          0,
+          0
+        ],
+        [
+          21,
+          0,
+          0
+        ]
+      ]
+    },
+    "persistence": {
+      "correct": 0,
+      "total_reward": 0.0,
+      "accuracy": 0.0,
+      "mean_reward": 0.0,
+      "action_counts": [
+        22,
+        21,
+        21
+      ],
+      "confusion": [
+        [
+          0,
+          0,
+          21
+        ],
+        [
+          22,
+          0,
+          0
+        ],
+        [
+          0,
+          21,
+          0
+        ]
+      ]
+    }
+  },
+  "checkpoint_sha256": "f6247ab041d89b513e471d832e82f0613133b686329b95a06e73df2f99e4822c",
+  "torch_version": "2.15.0+cpu"
+}

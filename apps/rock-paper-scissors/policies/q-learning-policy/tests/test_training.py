@@ -58,10 +58,13 @@ def test_base_install_reports_its_own_optional_dependency(
 def test_owned_dataset_and_self_play_commands(tmp_path: Path) -> None:
     from dataset_support import FrozenHistory
     from dataset_support.models import ActionPoint
+    from dataset_support.series.partition_settings import (
+        PartitionSettings,
+        SliceSettings,
+    )
+    from dataset_support.series.settings import ActionSeriesSettings
+    from dataset_support.series.source import SourceReference
     from policy_support.artifacts.text import TextActions
-    from policy_training.series.source import SourceReference
-    from policy_training.settings.partitions import PartitionSettings, SliceSettings
-    from policy_training.settings.series import ActionSeriesSettings
     from rps_game_definition.game import STANDARD_GAME, Gesture
     from rps_q_learning_policy.training.experiments import (
         RpsQLearningDatasetExperiment,

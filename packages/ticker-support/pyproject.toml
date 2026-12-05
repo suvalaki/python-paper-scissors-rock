@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ticker-support"
+version = "0.1.0"
+description = "Chronological ticker-direction episodes and evaluation splits."
+requires-python = ">=3.13"
+dependencies = ["daily-market-news>=0.1,<0.2", "stock-close-actions>=0.1,<0.2"]
+
+[project.optional-dependencies]
+training = ["policy-training[neural]>=0.1,<0.2"]
+[tool.hatch.build.targets.wheel]
+packages = ["src/ticker_support"]

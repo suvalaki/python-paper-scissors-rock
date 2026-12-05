@@ -1,38 +1,14 @@
 """Participant construction and learner assembly preserve domain relationships."""
 
 from collections.abc import Hashable
-from dataclasses import dataclass
 from typing import Protocol, override
 
-from game_engine.contracts.feedback.base import FeedbackReceiver
-from game_engine.contracts.policies.base import Policy
-from game_engine.domain.choices import ChoiceCatalogue
-from game_engine.domain.feedback import PolicyFeedback
-from game_engine.domain.state import MatrixObservation
 from policy_support.tabular.contracts.segments import BackendFactory, SegmentBackend
 from policy_support.tabular.metadata import TableMetadata
 from policy_support.tabular.space import HistorySpace
+from policy_training.opponents import Opponent as Opponent
+from policy_training.opponents import OpponentFactory as OpponentFactory
 from skrl_policy_support.snapshots import BackendSnapshot
-
-
-@dataclass(frozen=True, slots=True)
-class Opponent[ActionT: Hashable]:
-    policy: Policy[MatrixObservation[ActionT], ActionT]
-    receivers: tuple[
-        FeedbackReceiver[PolicyFeedback[MatrixObservation[ActionT], ActionT]], ...
-    ] = ()
-
-    def receive(
-        self, feedback: PolicyFeedback[MatrixObservation[ActionT], ActionT]
-    ) -> None:
-        for receiver in self.receivers:
-            receiver.receive(feedback)
-
-
-class OpponentFactory[ActionT: Hashable](Protocol):
-    def build(
-        self, catalogue: ChoiceCatalogue[ActionT], seed: int
-    ) -> Opponent[ActionT]: ...
 
 
 class BoundLearner[ActionT: Hashable](

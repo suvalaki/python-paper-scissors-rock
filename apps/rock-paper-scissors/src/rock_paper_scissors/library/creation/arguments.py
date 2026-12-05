@@ -12,6 +12,7 @@ from rock_paper_scissors.library.manifest_settings.counter_last import (
 from rock_paper_scissors.library.manifest_settings.cumulative_frequency import (
     ManifestCumulativeFrequencySettings,
 )
+from rock_paper_scissors.library.manifest_settings.dqn import ManifestDqnSettings
 from rock_paper_scissors.library.manifest_settings.fixed import ManifestFixedSettings
 from rock_paper_scissors.library.manifest_settings.frozen_q_learning import (
     ManifestFrozenQLearningSettings,
@@ -28,6 +29,7 @@ from rock_paper_scissors.library.manifest_settings.mirror_last import (
 from rock_paper_scissors.library.manifest_settings.outcome_conditioned import (
     ManifestOutcomeConditionedSettings,
 )
+from rock_paper_scissors.library.manifest_settings.ppo import ManifestPpoSettings
 from rock_paper_scissors.library.manifest_settings.q_learning import (
     ManifestQLearningSettings,
 )
@@ -51,6 +53,8 @@ from rock_paper_scissors.library.manifest_settings.windowed_frequency import (
 class PolicyArguments(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     fixed: CliSubCommand[ManifestFixedSettings]
+    ppo_pretrained: CliSubCommand[ManifestPpoSettings]
+    dqn_pretrained: CliSubCommand[ManifestDqnSettings]
     random: CliSubCommand[ManifestRandomSettings]
     mirror_last: CliSubCommand[ManifestMirrorLastSettings]
     counter_last: CliSubCommand[ManifestCounterLastSettings]
@@ -72,6 +76,8 @@ class PolicyArguments(BaseModel):
             item
             for item in (
                 self.fixed,
+                self.ppo_pretrained,
+                self.dqn_pretrained,
                 self.random,
                 self.mirror_last,
                 self.counter_last,

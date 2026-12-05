@@ -8,10 +8,11 @@ from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, VerticalScroll
 from textual.screen import Screen
-from textual.widgets import Button, Footer, Header, Input, Label, Static
+from textual.widgets import Button, Checkbox, Footer, Header, Input, Label, Static
 
 from game_cli.tui.pace_input import PaceInput
 from game_cli.tui.shell.base import ApplicationNavigator
+from game_cli.tui.shell.opponent_source import OpponentSource
 from game_cli.tui.shell.policy_picker import PolicyPicker
 from game_cli.tui.shell.setup_fields import MatchSetupFields
 from game_cli.tui.shell.watch_setup_values import WatchSetupValues
@@ -42,6 +43,7 @@ class WatchSetupScreen[ActionT: Hashable, DefinitionT](Screen[None]):
                 second = identity
         self.first = PolicyPicker(entries, first, "first-policy")
         self.second = PolicyPicker(entries, second, "second-policy")
+        self.opponent = OpponentSource(self.second)
         self.fields = MatchSetupFields("Watch until stopped")
         self.message = Static(
             "Choose two policies to watch compete.", id="setup-message", markup=False
@@ -51,11 +53,11 @@ class WatchSetupScreen[ActionT: Hashable, DefinitionT](Screen[None]):
     def compose(self) -> ComposeResult:
         yield Header()
         with VerticalScroll():
-            yield Label("Watch policies compete", classes="page-title")
+            yield Label("Watch", classes="page-title")
             yield Label("First player policy")
             yield self.first
-            yield Label("Second player policy")
-            yield self.second
+            yield Label("Second player")
+            yield self.opponent
             yield self.fields
             yield Label("Seconds between rounds · log slider: 0.01 → 1 → 100")
             yield PaceInput(0.3, input_id="pace", id="setup-pace")
@@ -64,6 +66,15 @@ class WatchSetupScreen[ActionT: Hashable, DefinitionT](Screen[None]):
             yield Button("Watch (F5)", id="watch-pair", variant="primary")
             yield Button("Back (Esc)", id="back")
         yield Footer()
+
+    @on(Checkbox.Changed, "#use-dataset")
+    def opponent_changed(self, event: Checkbox.Changed) -> None:
+        self.fields.set_recorded(event.value)
+        self.message.update(
+            "Watch the first policy face recorded moves in order."
+            if event.value
+            else "Choose two policies to watch compete."
+        )
 
     @on(Button.Pressed, "#watch-pair")
     def action_watch_pair(self) -> None:
@@ -75,12 +86,21 @@ class WatchSetupScreen[ActionT: Hashable, DefinitionT](Screen[None]):
                     "pace_seconds": self.query_one("#pace", Input).value,
                 }
             )
-            match = self.controller.service.watch_match(
-                self.first.value,
-                self.second.value,
-                self.fields.duration(values),
-                watch.seed,
-            )
+            recording = self.opponent.recording()
+            if recording is None:
+                match = self.controller.service.watch_match(
+                    self.first.value,
+                    self.second.value,
+                    self.fields.duration(values),
+                    watch.seed,
+                )
+            else:
+                match = self.controller.service.recorded_match(
+                    recording,
+                    self.first.value,
+                    self.fields.round_limit(values),
+                    watch.seed,
+                )
             self.controller.start_match(match, watch.pace_seconds)
         except (OSError, ValueError) as error:
             self.message.update(f"Cannot watch: {error}")

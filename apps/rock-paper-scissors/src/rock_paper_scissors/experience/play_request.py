@@ -1,9 +1,9 @@
 """Select a library recipe or construct a typed opponent for this match."""
 
 from pathlib import Path
-from typing import override
+from typing import Self, override
 
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict, Field, model_validator
 from pydantic_settings import (
     CliPositionalArg,
     CliSuppress,
@@ -13,19 +13,20 @@ from pydantic_settings import (
 
 from rock_paper_scissors.commands import OpponentSettings, PlayCommand
 from rock_paper_scissors.experience.command_base import ExperienceCommand
-from rock_paper_scissors.experience.duration import DurationArguments
+from rock_paper_scissors.experience.dataset_playback import DatasetArguments
 from rock_paper_scissors.experience.play_compatibility_base import CompatibilityPlay
 from rock_paper_scissors.experience.results import MatchResult
 from rock_paper_scissors.experience.service import RpsExperience
 from rock_paper_scissors.library.creation.identity import PolicyKind
 
 
-class PlayRequest(DurationArguments, ExperienceCommand):
+class PlayRequest(DatasetArguments, ExperienceCommand):
     """Play as a human against a named library opponent or an inline configuration.
 
     Examples: play fixed-rock --rounds 5; play "Always rock" --forever;
     play --policy fixed -- --choice paper;
     play --policy sarsa -- --history 2 --epsilon 0.1.
+    Recorded opponent: play --dataset docs/examples/fixed-rock.json --partition test.
     Use policies list to find opponents. Quote display names containing spaces.
     Put match options before -- and policy options after it.
     Policy help: play --policy sarsa -- --help.
@@ -50,8 +51,22 @@ class PlayRequest(DurationArguments, ExperienceCommand):
     configured_policy: CliSuppress[OpponentSettings | None] = None
     legacy: CliSuppress[CompatibilityPlay | None] = None
 
+    @model_validator(mode="after")
+    def exclusive_opponent(self) -> Self:
+        if self.dataset is not None and (
+            self.opponent is not None or self.policy is not None
+        ):
+            raise ValueError(
+                "choose one opponent: a named policy, --policy, or --dataset"
+            )
+        return self
+
     @override
     def resolve(self, service: RpsExperience) -> MatchResult:
+        if self.dataset is not None:
+            return MatchResult(
+                service.recorded_match(self, None, self.playback_rounds, self.seed)
+            )
         if self.legacy is not None:
             return self.legacy.resolve(service)
         if self.remaining:

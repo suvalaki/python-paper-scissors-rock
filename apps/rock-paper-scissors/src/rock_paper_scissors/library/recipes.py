@@ -6,8 +6,11 @@ from rock_paper_scissors.commands import OpponentSettings
 from rock_paper_scissors.library.configured_recipe import ConfiguredRecipe
 from rock_paper_scissors.library.frozen_recipe import FrozenRecipe
 from rock_paper_scissors.library.learning_dependencies import LearningDependencies
+from rock_paper_scissors.library.neural_dependencies import NeuralDependencies
 from rock_paper_scissors.library.ready_dependencies import ReadyDependencies
+from rps_dqn_policy.settings import RpsDqnPolicySettings
 from rps_game_definition.game import STANDARD_GAME, Gesture
+from rps_ppo_policy.settings import RpsPpoPolicySettings
 from rps_q_learning_policy.frozen_settings import RpsFrozenQLearningPolicySettings
 from rps_q_learning_policy.settings import RpsQLearningPolicySettings
 from rps_sarsa_policy.frozen_settings import RpsFrozenSarsaPolicySettings
@@ -25,4 +28,12 @@ def recipe(settings: OpponentSettings) -> PolicyRecipe[Gesture]:
     if isinstance(settings, RpsQLearningPolicySettings):
         settings.options().space(STANDARD_GAME.catalogue)
         return ConfiguredRecipe(settings, LearningDependencies("rps-q-learning-policy"))
+    if isinstance(settings, RpsPpoPolicySettings):
+        return ConfiguredRecipe(
+            settings, NeuralDependencies("torch_ppo_backend", "rps-ppo-policy")
+        )
+    if isinstance(settings, RpsDqnPolicySettings):
+        return ConfiguredRecipe(
+            settings, NeuralDependencies("torch_dqn_backend", "rps-dqn-policy")
+        )
     return ConfiguredRecipe(settings, ReadyDependencies())

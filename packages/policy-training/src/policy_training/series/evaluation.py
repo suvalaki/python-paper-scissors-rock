@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from dataset_support.series.partitions import HeldOutPartition, SeriesSlice
+from dataset_support.series.source import ActionSeries
 from game_engine.domain.identities import PlayerId
 from game_engine.domain.players import PlayerPair
 from game_engine.environments.matrix import MatrixEnvironment
@@ -14,8 +16,6 @@ from policy_training.collection import SegmentDriver
 from policy_training.evaluation import EvaluationParticipant
 from policy_training.seeds import derived_seed
 from policy_training.series.actor import SeriesActor
-from policy_training.series.partitions import HeldOutPartition, SeriesSlice
-from policy_training.series.source import ActionSeries
 from policy_training.settings.dataset import DatasetExperiment
 
 if TYPE_CHECKING:

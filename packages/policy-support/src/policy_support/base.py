@@ -35,7 +35,7 @@ class HistoryPolicy[ActionT: Hashable](
         if self._current is None or observation != self._current:
             raise ValueError("choose requires the current active session observation")
         if self._latest is None:
-            return self._catalogue.actions[0]
+            return self._opening(observation.specification)
         return self._select(observation.specification)
 
     @override
@@ -78,6 +78,10 @@ class HistoryPolicy[ActionT: Hashable](
         ):
             raise ValueError("session finish must match the current policy progress")
         self._current = None
+
+    def _opening(self, specification: MatrixSpecification[ActionT]) -> ActionT:
+        """Choose from the empty history at the start of a session."""
+        return self._catalogue.actions[0]
 
     def _reset(self) -> None:
         """Reset concrete memory at session start."""

@@ -10,9 +10,10 @@ requires-python = ">=3.13"
 dependencies = ["game-engine>=0.1,<0.2"]
 
 [project.optional-dependencies]
-settings = ["pydantic-settings>=2.12,<3"]
+settings = ["policy-support>=0.1,<0.2", "pydantic-settings>=2.12,<3"]
 
 [tool.uv.sources]
+policy-support = { workspace = true }
 game-engine = { workspace = true }
 
 [tool.hatch.build.targets.wheel]

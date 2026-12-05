@@ -1,6 +1,6 @@
 # Policy library
 
-Every policy has its own project directly under this directory. Each project
+Every reusable policy family has its own project directly under this directory. Each project
 owns its implementation, builder, optional settings, package metadata, and tests.
 The engine imports none of these projects. The console app selects an opponent
 through one concrete settings value and registers its feedback receiver during
@@ -19,7 +19,7 @@ The ten history-aware projects follow below. Their shared lifecycle, memory, and
 response primitives live in [policy-support](../policy-support/) outside this
 catalogue. No policy project imports another concrete policy project.
 
-All policy projects use the same layout:
+Rule and tabular policy projects use this layout:
 
 ```text
 <policy-name>-policy/
@@ -67,7 +67,12 @@ sequences of joint moves, accounting for both players' behavior.
 
 These counters adapt to observations without learning future-return value
 functions or training model parameters. The next progression is finite-history tabular values using skrl:
-SARSA and Q-learning are implemented in independent projects. Larger-state approximate methods follow later.
+SARSA and Q-learning are implemented in independent projects. Approximate
+[actor-critic](actor-critic-policy/) and [deep-Q](deep-q-policy/) families expose
+lightweight configuration and lazy factories here; numerical implementations
+live in [dedicated backends](../backends/README.md). Named weights and domain
+bindings live with [RPS](../../apps/rock-paper-scissors/policies/) and
+[ticker support](../ticker-support/policies/).
 
 ## Finite-history value policies
 

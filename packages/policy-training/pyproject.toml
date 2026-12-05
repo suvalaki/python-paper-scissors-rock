@@ -9,16 +9,41 @@ description = "Typed joint-action training, portable tables and safe-boundary re
 requires-python = ">=3.13"
 dependencies = [
     "dataset-support[settings]>=0.1,<0.2",
-    "game-engine>=0.1,<0.2", "game-cli>=0.1,<0.2", "policy-support[settings]>=0.1,<0.2",
-    "game-pettingzoo>=0.1,<0.2", "game-skrl>=0.1,<0.2",
-    "skrl-policy-support>=0.1,<0.2", "sarsa-policy[learning,settings]>=0.1,<0.2",
-    "q-learning-policy[learning,settings]>=0.1,<0.2", "game-benchmarks>=0.1,<0.2",
-    "random-policy[settings]>=0.1,<0.2", "fixed-policy[settings]>=0.1,<0.2",
-    "mirror-last-policy[settings]>=0.1,<0.2", "counter-last-policy[settings]>=0.1,<0.2",
-    "win-stay-lose-counter-policy[settings]>=0.1,<0.2", "imitate-winner-policy[settings]>=0.1,<0.2",
-    "cumulative-frequency-policy[settings]>=0.1,<0.2", "windowed-frequency-policy[settings]>=0.1,<0.2",
-    "recency-weighted-policy[settings]>=0.1,<0.2", "outcome-conditioned-policy[settings]>=0.1,<0.2",
-    "transition-response-policy[settings]>=0.1,<0.2", "context-matching-policy[settings]>=0.1,<0.2",
+    "game-engine>=0.1,<0.2",
+    "game-cli>=0.1,<0.2",
+    "policy-support[settings]>=0.1,<0.2",
+    "sarsa-policy[settings]>=0.1,<0.2",
+    "q-learning-policy[settings]>=0.1,<0.2",
+    "game-benchmarks>=0.1,<0.2",
+    "random-policy[settings]>=0.1,<0.2",
+    "fixed-policy[settings]>=0.1,<0.2",
+    "mirror-last-policy[settings]>=0.1,<0.2",
+    "counter-last-policy[settings]>=0.1,<0.2",
+    "win-stay-lose-counter-policy[settings]>=0.1,<0.2",
+    "imitate-winner-policy[settings]>=0.1,<0.2",
+    "cumulative-frequency-policy[settings]>=0.1,<0.2",
+    "windowed-frequency-policy[settings]>=0.1,<0.2",
+    "recency-weighted-policy[settings]>=0.1,<0.2",
+    "outcome-conditioned-policy[settings]>=0.1,<0.2",
+    "transition-response-policy[settings]>=0.1,<0.2",
+    "context-matching-policy[settings]>=0.1,<0.2",
+]
+
+[project.optional-dependencies]
+neural = [
+    "actor-critic-policy[torch]>=0.1,<0.2",
+    "deep-q-policy[torch]>=0.1,<0.2",
+    "numpy==2.5.5",
+    "gymnasium==1.4.0",
+    "pettingzoo==1.28.0",
+    "game-pettingzoo>=0.1,<0.2",
+]
+tabular = [
+    "game-skrl>=0.1,<0.2",
+    "skrl-policy-support>=0.1,<0.2",
+    "sarsa-policy[learning]>=0.1,<0.2",
+    "q-learning-policy[learning]>=0.1,<0.2",
+    "game-pettingzoo>=0.1,<0.2",
 ]
 
 [project.scripts]

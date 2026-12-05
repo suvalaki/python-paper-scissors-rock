@@ -1,0 +1,29 @@
+schema_version = 1
+
+[[policies]]
+id = "market-mlp"
+label = "AAPL price history MLP"
+[policies.configuration]
+kind = "numeric-mlp"
+width = 32
+
+[[policies]]
+id = "market-transformer"
+label = "AAPL Fourier price transformer"
+[policies.configuration]
+kind = "numeric-transformer"
+width = 32
+
+[[policies]]
+id = "market-news"
+label = "AAPL price and news fusion"
+[policies.configuration]
+kind = "news-fusion"
+width = 32
+
+[[policies]]
+id = "market-two-tower"
+label = "AAPL price and news towers"
+[policies.configuration]
+kind = "two-tower"
+width = 32

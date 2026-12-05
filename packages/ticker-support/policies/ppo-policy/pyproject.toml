@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aapl-ppo-policy"
+version = "0.1.0"
+description = "Named PPO policies for the AAPL direction task."
+requires-python = ">=3.13"
+dependencies = ["actor-critic-policy>=0.1,<0.2", "pydantic>=2.12,<3"]
+
+[project.optional-dependencies]
+training = ["actor-critic-policy[torch]>=0.1,<0.2", "aapl-market-news>=0.1,<0.2", "ticker-support[training]>=0.1,<0.2", "policy-training[neural]>=0.1,<0.2"]
+learning = ["actor-critic-policy[torch]>=0.1,<0.2"]
+
+[project.entry-points."policy_training.neural.tasks"]
+market-mlp = "aapl_ppo_policy.training_task:build_task"
+market-transformer = "aapl_ppo_policy.training_task:build_task"
+market-news = "aapl_ppo_policy.training_task:build_task"
+market-two-tower = "aapl_ppo_policy.training_task:build_task"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aapl_ppo_policy"]

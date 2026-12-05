@@ -14,10 +14,16 @@ resolution-markers = [
 
 [manifest]
 members = [
+    "aapl-dqn-policy",
+    "aapl-market-news",
+    "aapl-ppo-policy",
+    "actor-critic-policy",
     "context-matching-policy",
     "counter-last-policy",
     "cumulative-frequency-policy",
+    "daily-market-news",
     "dataset-support",
+    "deep-q-policy",
     "fixed-actions",
     "fixed-policy",
     "game-benchmarks",
@@ -27,6 +33,7 @@ members = [
     "game-skrl",
     "imitate-winner-policy",
     "mirror-last-policy",
+    "neural-policy-support",
     "outcome-conditioned-policy",
     "policy-support",
     "policy-training",
@@ -35,10 +42,12 @@ members = [
     "random-policy",
     "recency-weighted-policy",
     "rock-paper-scissors",
+    "rps-dqn-policy",
     "rps-fixed-actions",
     "rps-game-definition",
     "rps-policy-support",
     "rps-policy-trajectories",
+    "rps-ppo-policy",
     "rps-q-learning-policy",
     "rps-sarsa-policy",
     "rps-seeded-random-actions",
@@ -47,6 +56,10 @@ members = [
     "seeded-random-actions",
     "skrl-policy-support",
     "stock-close-actions",
+    "ticker-support",
+    "torch-dqn-backend",
+    "torch-policy-backend",
+    "torch-ppo-backend",
     "transition-response-policy",
     "win-stay-lose-counter-policy",
     "windowed-frequency-policy",
@@ -55,6 +68,8 @@ members = [
 
 [manifest.dependency-groups]
 datasets = [
+    { name = "aapl-market-news", editable = "packages/datasets/aapl-market-news" },
+    { name = "daily-market-news", editable = "packages/datasets/daily-market-news" },
     { name = "dataset-support", extras = ["settings"], editable = "packages/dataset-support" },
     { name = "fixed-actions", extras = ["settings"], editable = "packages/datasets/fixed-actions" },
     { name = "policy-trajectories", extras = ["settings"], editable = "packages/datasets/policy-trajectories" },
@@ -93,9 +108,14 @@ dev = [
     { name = "xenon", specifier = ">=0.9,<1" },
 ]
 learning = [
+    { name = "aapl-dqn-policy", extras = ["training"], editable = "packages/ticker-support/policies/dqn-policy" },
+    { name = "aapl-ppo-policy", extras = ["training"], editable = "packages/ticker-support/policies/ppo-policy" },
     { name = "game-skrl", editable = "packages/integrations/game-skrl" },
     { name = "policy-training", editable = "packages/policy-training" },
+    { name = "policy-training", extras = ["tabular", "neural"], editable = "packages/policy-training" },
     { name = "q-learning-policy", extras = ["learning"], editable = "packages/policies/q-learning-policy" },
+    { name = "rps-dqn-policy", extras = ["training"], editable = "apps/rock-paper-scissors/policies/dqn-policy" },
+    { name = "rps-ppo-policy", extras = ["training"], editable = "apps/rock-paper-scissors/policies/ppo-policy" },
     { name = "rps-q-learning-policy", extras = ["training"], editable = "apps/rock-paper-scissors/policies/q-learning-policy" },
     { name = "rps-sarsa-policy", extras = ["training"], editable = "apps/rock-paper-scissors/policies/sarsa-policy" },
     { name = "sarsa-policy", extras = ["learning"], editable = "packages/policies/sarsa-policy" },
@@ -107,6 +127,85 @@ market-data = [
 ]
 
 [[package]]
+name = "aapl-dqn-policy"
+version = "0.1.0"
+source = { editable = "packages/ticker-support/policies/dqn-policy" }
+dependencies = [
+    { name = "deep-q-policy" },
+    { name = "pydantic" },
+]
+
+[package.optional-dependencies]
+learning = [
+    { name = "deep-q-policy", extra = ["torch"] },
+]
+training = [
+    { name = "aapl-market-news" },
+    { name = "deep-q-policy", extra = ["torch"] },
+    { name = "policy-training", extra = ["neural"] },
+    { name = "ticker-support", extra = ["training"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aapl-market-news", marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "deep-q-policy", specifier = ">=0.1,<0.2" },
+    { name = "deep-q-policy", extras = ["torch"], marker = "extra == 'learning'", specifier = ">=0.1,<0.2" },
+    { name = "deep-q-policy", extras = ["torch"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "policy-training", extras = ["neural"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "pydantic", specifier = ">=2.12,<3" },
+    { name = "ticker-support", extras = ["training"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+]
+provides-extras = ["training", "learning"]
+
+[[package]]
+name = "aapl-market-news"
+version = "0.1.0"
+source = { editable = "packages/datasets/aapl-market-news" }
+dependencies = [
+    { name = "daily-market-news" },
+    { name = "pydantic-settings" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "daily-market-news", editable = "packages/datasets/daily-market-news" },
+    { name = "pydantic-settings", specifier = ">=2.12,<3" },
+]
+
+[[package]]
+name = "aapl-ppo-policy"
+version = "0.1.0"
+source = { editable = "packages/ticker-support/policies/ppo-policy" }
+dependencies = [
+    { name = "actor-critic-policy" },
+    { name = "pydantic" },
+]
+
+[package.optional-dependencies]
+learning = [
+    { name = "actor-critic-policy", extra = ["torch"] },
+]
+training = [
+    { name = "aapl-market-news" },
+    { name = "actor-critic-policy", extra = ["torch"] },
+    { name = "policy-training", extra = ["neural"] },
+    { name = "ticker-support", extra = ["training"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aapl-market-news", marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "actor-critic-policy", specifier = ">=0.1,<0.2" },
+    { name = "actor-critic-policy", extras = ["torch"], marker = "extra == 'learning'", specifier = ">=0.1,<0.2" },
+    { name = "actor-critic-policy", extras = ["torch"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "policy-training", extras = ["neural"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "pydantic", specifier = ">=2.12,<3" },
+    { name = "ticker-support", extras = ["training"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+]
+provides-extras = ["training", "learning"]
+
+[[package]]
 name = "absl-py"
 version = "2.5.1"
 source = { registry = "https://pypi.org/simple" }
@@ -114,6 +213,26 @@ sdist = { url = "https://files.pythonhosted.org/packages/1f/1d/58e2b5a6e4d703ccb
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b3/7d/01e62f59e4166af1be6238d9f2b7f3453630c51b8044b412d05b5606532a/absl_py-2.5.1-py3-none-any.whl", hash = "sha256:721200f2f0e9960f2ca9dc3a2a706b201f5f75d812c158f059cbbe29eeafbdb8", size = 137673, upload-time = "2026-10-09T08:38:56.629Z" },
 ]
+
+[[package]]
+name = "actor-critic-policy"
+version = "0.1.0"
+source = { editable = "packages/policies/actor-critic-policy" }
+dependencies = [
+    { name = "neural-policy-support" },
+]
+
+[package.optional-dependencies]
+torch = [
+    { name = "torch-ppo-backend" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "neural-policy-support", editable = "packages/neural-policy-support" },
+    { name = "torch-ppo-backend", marker = "extra == 'torch'", editable = "packages/backends/torch-ppo-backend" },
+]
+provides-extras = ["torch"]
 
 [[package]]
 name = "annotated-types"
@@ -587,6 +706,21 @@ wheels = [
 ]
 
 [[package]]
+name = "daily-market-news"
+version = "0.1.0"
+source = { editable = "packages/datasets/daily-market-news" }
+dependencies = [
+    { name = "dataset-support" },
+    { name = "tzdata", marker = "sys_platform == 'win32'" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "dataset-support", editable = "packages/dataset-support" },
+    { name = "tzdata", marker = "sys_platform == 'win32'", specifier = ">=2024.1" },
+]
+
+[[package]]
 name = "dataset-support"
 version = "0.1.0"
 source = { editable = "packages/dataset-support" }
@@ -596,15 +730,37 @@ dependencies = [
 
 [package.optional-dependencies]
 settings = [
+    { name = "policy-support" },
     { name = "pydantic-settings" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "game-engine", editable = "packages/game-engine" },
+    { name = "policy-support", marker = "extra == 'settings'", editable = "packages/policy-support" },
     { name = "pydantic-settings", marker = "extra == 'settings'", specifier = ">=2.12,<3" },
 ]
 provides-extras = ["settings"]
+
+[[package]]
+name = "deep-q-policy"
+version = "0.1.0"
+source = { editable = "packages/policies/deep-q-policy" }
+dependencies = [
+    { name = "neural-policy-support" },
+]
+
+[package.optional-dependencies]
+torch = [
+    { name = "torch-dqn-backend" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "neural-policy-support", editable = "packages/neural-policy-support" },
+    { name = "torch-dqn-backend", marker = "extra == 'torch'", editable = "packages/backends/torch-dqn-backend" },
+]
+provides-extras = ["torch"]
 
 [[package]]
 name = "distlib"
@@ -728,6 +884,7 @@ name = "game-cli"
 version = "0.1.0"
 source = { editable = "packages/game-cli" }
 dependencies = [
+    { name = "dataset-support", extra = ["settings"] },
     { name = "game-engine" },
     { name = "policy-support" },
     { name = "pydantic-settings" },
@@ -740,6 +897,7 @@ tui = [
 
 [package.metadata]
 requires-dist = [
+    { name = "dataset-support", extras = ["settings"], editable = "packages/dataset-support" },
     { name = "game-engine", editable = "packages/game-engine" },
     { name = "policy-support", editable = "packages/policy-support" },
     { name = "pydantic-settings", specifier = ">=2.12,<3" },
@@ -1220,6 +1378,11 @@ wheels = [
 ]
 
 [[package]]
+name = "neural-policy-support"
+version = "0.1.0"
+source = { editable = "packages/neural-policy-support" }
+
+[[package]]
 name = "nodeenv"
 version = "1.12.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1512,47 +1675,70 @@ dependencies = [
     { name = "game-benchmarks" },
     { name = "game-cli" },
     { name = "game-engine" },
-    { name = "game-pettingzoo" },
-    { name = "game-skrl" },
     { name = "imitate-winner-policy", extra = ["settings"] },
     { name = "mirror-last-policy", extra = ["settings"] },
     { name = "outcome-conditioned-policy", extra = ["settings"] },
     { name = "policy-support", extra = ["settings"] },
-    { name = "q-learning-policy", extra = ["learning", "settings"] },
+    { name = "q-learning-policy", extra = ["settings"] },
     { name = "random-policy", extra = ["settings"] },
     { name = "recency-weighted-policy", extra = ["settings"] },
-    { name = "sarsa-policy", extra = ["learning", "settings"] },
-    { name = "skrl-policy-support" },
+    { name = "sarsa-policy", extra = ["settings"] },
     { name = "transition-response-policy", extra = ["settings"] },
     { name = "win-stay-lose-counter-policy", extra = ["settings"] },
     { name = "windowed-frequency-policy", extra = ["settings"] },
 ]
 
+[package.optional-dependencies]
+neural = [
+    { name = "actor-critic-policy", extra = ["torch"] },
+    { name = "deep-q-policy", extra = ["torch"] },
+    { name = "game-pettingzoo" },
+    { name = "gymnasium" },
+    { name = "numpy" },
+    { name = "pettingzoo" },
+]
+tabular = [
+    { name = "game-pettingzoo" },
+    { name = "game-skrl" },
+    { name = "q-learning-policy", extra = ["learning"] },
+    { name = "sarsa-policy", extra = ["learning"] },
+    { name = "skrl-policy-support" },
+]
+
 [package.metadata]
 requires-dist = [
+    { name = "actor-critic-policy", extras = ["torch"], marker = "extra == 'neural'", editable = "packages/policies/actor-critic-policy" },
     { name = "context-matching-policy", extras = ["settings"], editable = "packages/policies/context-matching-policy" },
     { name = "counter-last-policy", extras = ["settings"], editable = "packages/policies/counter-last-policy" },
     { name = "cumulative-frequency-policy", extras = ["settings"], editable = "packages/policies/cumulative-frequency-policy" },
     { name = "dataset-support", extras = ["settings"], editable = "packages/dataset-support" },
+    { name = "deep-q-policy", extras = ["torch"], marker = "extra == 'neural'", editable = "packages/policies/deep-q-policy" },
     { name = "fixed-policy", extras = ["settings"], editable = "packages/policies/fixed-policy" },
     { name = "game-benchmarks", editable = "packages/game-benchmarks" },
     { name = "game-cli", editable = "packages/game-cli" },
     { name = "game-engine", editable = "packages/game-engine" },
-    { name = "game-pettingzoo", editable = "packages/integrations/game-pettingzoo" },
-    { name = "game-skrl", editable = "packages/integrations/game-skrl" },
+    { name = "game-pettingzoo", marker = "extra == 'neural'", editable = "packages/integrations/game-pettingzoo" },
+    { name = "game-pettingzoo", marker = "extra == 'tabular'", editable = "packages/integrations/game-pettingzoo" },
+    { name = "game-skrl", marker = "extra == 'tabular'", editable = "packages/integrations/game-skrl" },
+    { name = "gymnasium", marker = "extra == 'neural'", specifier = "==1.4.0" },
     { name = "imitate-winner-policy", extras = ["settings"], editable = "packages/policies/imitate-winner-policy" },
     { name = "mirror-last-policy", extras = ["settings"], editable = "packages/policies/mirror-last-policy" },
+    { name = "numpy", marker = "extra == 'neural'", specifier = "==2.5.5" },
     { name = "outcome-conditioned-policy", extras = ["settings"], editable = "packages/policies/outcome-conditioned-policy" },
+    { name = "pettingzoo", marker = "extra == 'neural'", specifier = "==1.28.0" },
     { name = "policy-support", extras = ["settings"], editable = "packages/policy-support" },
-    { name = "q-learning-policy", extras = ["learning", "settings"], editable = "packages/policies/q-learning-policy" },
+    { name = "q-learning-policy", extras = ["learning"], marker = "extra == 'tabular'", editable = "packages/policies/q-learning-policy" },
+    { name = "q-learning-policy", extras = ["settings"], editable = "packages/policies/q-learning-policy" },
     { name = "random-policy", extras = ["settings"], editable = "packages/policies/random-policy" },
     { name = "recency-weighted-policy", extras = ["settings"], editable = "packages/policies/recency-weighted-policy" },
-    { name = "sarsa-policy", extras = ["learning", "settings"], editable = "packages/policies/sarsa-policy" },
-    { name = "skrl-policy-support", editable = "packages/skrl-policy-support" },
+    { name = "sarsa-policy", extras = ["learning"], marker = "extra == 'tabular'", editable = "packages/policies/sarsa-policy" },
+    { name = "sarsa-policy", extras = ["settings"], editable = "packages/policies/sarsa-policy" },
+    { name = "skrl-policy-support", marker = "extra == 'tabular'", editable = "packages/skrl-policy-support" },
     { name = "transition-response-policy", extras = ["settings"], editable = "packages/policies/transition-response-policy" },
     { name = "win-stay-lose-counter-policy", extras = ["settings"], editable = "packages/policies/win-stay-lose-counter-policy" },
     { name = "windowed-frequency-policy", extras = ["settings"], editable = "packages/policies/windowed-frequency-policy" },
 ]
+provides-extras = ["neural", "tabular"]
 
 [[package]]
 name = "policy-trajectories"
@@ -2051,7 +2237,9 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "random-policy", extra = ["settings"] },
     { name = "recency-weighted-policy", extra = ["settings"] },
+    { name = "rps-dqn-policy" },
     { name = "rps-game-definition" },
+    { name = "rps-ppo-policy" },
     { name = "rps-q-learning-policy" },
     { name = "rps-sarsa-policy" },
     { name = "tomlkit" },
@@ -2066,6 +2254,8 @@ benchmarks = [
     { name = "pyperf" },
 ]
 learning = [
+    { name = "rps-dqn-policy", extra = ["learning"] },
+    { name = "rps-ppo-policy", extra = ["learning"] },
     { name = "rps-q-learning-policy", extra = ["learning"] },
     { name = "rps-sarsa-policy", extra = ["learning"] },
 ]
@@ -2095,7 +2285,11 @@ requires-dist = [
     { name = "pyperf", marker = "extra == 'benchmarks'", specifier = ">=2.11,<3" },
     { name = "random-policy", extras = ["settings"], editable = "packages/policies/random-policy" },
     { name = "recency-weighted-policy", extras = ["settings"], editable = "packages/policies/recency-weighted-policy" },
+    { name = "rps-dqn-policy", editable = "apps/rock-paper-scissors/policies/dqn-policy" },
+    { name = "rps-dqn-policy", extras = ["learning"], marker = "extra == 'learning'", editable = "apps/rock-paper-scissors/policies/dqn-policy" },
     { name = "rps-game-definition", editable = "apps/rock-paper-scissors/game-definition" },
+    { name = "rps-ppo-policy", editable = "apps/rock-paper-scissors/policies/ppo-policy" },
+    { name = "rps-ppo-policy", extras = ["learning"], marker = "extra == 'learning'", editable = "apps/rock-paper-scissors/policies/ppo-policy" },
     { name = "rps-q-learning-policy", editable = "apps/rock-paper-scissors/policies/q-learning-policy" },
     { name = "rps-q-learning-policy", extras = ["learning"], marker = "extra == 'learning'", editable = "apps/rock-paper-scissors/policies/q-learning-policy" },
     { name = "rps-q-learning-policy", extras = ["training"], marker = "extra == 'training'", editable = "apps/rock-paper-scissors/policies/q-learning-policy" },
@@ -2108,6 +2302,38 @@ requires-dist = [
     { name = "windowed-frequency-policy", extras = ["settings"], editable = "packages/policies/windowed-frequency-policy" },
 ]
 provides-extras = ["tui", "benchmarks", "training", "learning"]
+
+[[package]]
+name = "rps-dqn-policy"
+version = "0.1.0"
+source = { editable = "apps/rock-paper-scissors/policies/dqn-policy" }
+dependencies = [
+    { name = "policy-support", extra = ["settings"] },
+    { name = "rps-game-definition" },
+    { name = "rps-policy-support" },
+]
+
+[package.optional-dependencies]
+learning = [
+    { name = "deep-q-policy", extra = ["torch"] },
+    { name = "rps-policy-support", extra = ["neural"] },
+]
+training = [
+    { name = "deep-q-policy", extra = ["torch"] },
+    { name = "rps-policy-support", extra = ["neural", "neural-training"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "deep-q-policy", extras = ["torch"], marker = "extra == 'learning'", specifier = ">=0.1,<0.2" },
+    { name = "policy-support", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "rps-dqn-policy", extras = ["learning"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "rps-game-definition", specifier = ">=0.1,<0.2" },
+    { name = "rps-policy-support", specifier = ">=0.1,<0.2" },
+    { name = "rps-policy-support", extras = ["neural"], marker = "extra == 'learning'", specifier = ">=0.1,<0.2" },
+    { name = "rps-policy-support", extras = ["neural-training"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+]
+provides-extras = ["training", "learning"]
 
 [[package]]
 name = "rps-fixed-actions"
@@ -2148,22 +2374,40 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+neural = [
+    { name = "neural-policy-support" },
+    { name = "policy-support" },
+]
+neural-training = [
+    { name = "game-engine" },
+    { name = "game-pettingzoo" },
+    { name = "numpy" },
+    { name = "policy-support" },
+    { name = "policy-training", extra = ["neural"] },
+]
 training = [
     { name = "fixed-policy", extra = ["settings"] },
     { name = "mirror-last-policy", extra = ["settings"] },
-    { name = "policy-training" },
+    { name = "policy-training", extra = ["tabular"] },
     { name = "pydantic-settings" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "fixed-policy", extras = ["settings"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "game-engine", marker = "extra == 'neural-training'", specifier = ">=0.1,<0.2" },
+    { name = "game-pettingzoo", marker = "extra == 'neural-training'", specifier = ">=0.1,<0.2" },
     { name = "mirror-last-policy", extras = ["settings"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
-    { name = "policy-training", marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "neural-policy-support", marker = "extra == 'neural'", specifier = ">=0.1,<0.2" },
+    { name = "numpy", marker = "extra == 'neural-training'", specifier = "==2.5.5" },
+    { name = "policy-support", marker = "extra == 'neural'", specifier = ">=0.1,<0.2" },
+    { name = "policy-support", marker = "extra == 'neural-training'", specifier = ">=0.1,<0.2" },
+    { name = "policy-training", extras = ["neural"], marker = "extra == 'neural-training'", specifier = ">=0.1,<0.2" },
+    { name = "policy-training", extras = ["tabular"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
     { name = "pydantic-settings", marker = "extra == 'training'", specifier = ">=2.12,<3" },
     { name = "rps-game-definition", specifier = ">=0.1,<0.2" },
 ]
-provides-extras = ["training"]
+provides-extras = ["neural-training", "neural", "training"]
 
 [[package]]
 name = "rps-policy-trajectories"
@@ -2213,6 +2457,38 @@ requires-dist = [
 ]
 
 [[package]]
+name = "rps-ppo-policy"
+version = "0.1.0"
+source = { editable = "apps/rock-paper-scissors/policies/ppo-policy" }
+dependencies = [
+    { name = "policy-support", extra = ["settings"] },
+    { name = "rps-game-definition" },
+    { name = "rps-policy-support" },
+]
+
+[package.optional-dependencies]
+learning = [
+    { name = "actor-critic-policy", extra = ["torch"] },
+    { name = "rps-policy-support", extra = ["neural"] },
+]
+training = [
+    { name = "actor-critic-policy", extra = ["torch"] },
+    { name = "rps-policy-support", extra = ["neural", "neural-training"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "actor-critic-policy", extras = ["torch"], marker = "extra == 'learning'", specifier = ">=0.1,<0.2" },
+    { name = "policy-support", extras = ["settings"], specifier = ">=0.1,<0.2" },
+    { name = "rps-game-definition", specifier = ">=0.1,<0.2" },
+    { name = "rps-policy-support", specifier = ">=0.1,<0.2" },
+    { name = "rps-policy-support", extras = ["neural"], marker = "extra == 'learning'", specifier = ">=0.1,<0.2" },
+    { name = "rps-policy-support", extras = ["neural-training"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "rps-ppo-policy", extras = ["learning"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+]
+provides-extras = ["training", "learning"]
+
+[[package]]
 name = "rps-q-learning-policy"
 version = "0.1.0"
 source = { editable = "apps/rock-paper-scissors/policies/q-learning-policy" }
@@ -2227,14 +2503,14 @@ learning = [
     { name = "q-learning-policy", extra = ["learning"] },
 ]
 training = [
-    { name = "policy-training" },
+    { name = "policy-training", extra = ["tabular"] },
     { name = "pydantic-settings" },
     { name = "rps-policy-support", extra = ["training"] },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "policy-training", marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "policy-training", extras = ["tabular"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
     { name = "pydantic-settings", marker = "extra == 'training'", specifier = ">=2.12,<3" },
     { name = "q-learning-policy", extras = ["learning"], marker = "extra == 'learning'", specifier = ">=0.1,<0.2" },
     { name = "q-learning-policy", extras = ["settings"], specifier = ">=0.1,<0.2" },
@@ -2259,14 +2535,14 @@ learning = [
     { name = "sarsa-policy", extra = ["learning"] },
 ]
 training = [
-    { name = "policy-training" },
+    { name = "policy-training", extra = ["tabular"] },
     { name = "pydantic-settings" },
     { name = "rps-policy-support", extra = ["training"] },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "policy-training", marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
+    { name = "policy-training", extras = ["tabular"], marker = "extra == 'training'", specifier = ">=0.1,<0.2" },
     { name = "pydantic-settings", marker = "extra == 'training'", specifier = ">=2.12,<3" },
     { name = "rps-game-definition", specifier = ">=0.1,<0.2" },
     { name = "rps-policy-support", specifier = ">=0.1,<0.2" },
@@ -2557,6 +2833,28 @@ wheels = [
 ]
 
 [[package]]
+name = "ticker-support"
+version = "0.1.0"
+source = { editable = "packages/ticker-support" }
+dependencies = [
+    { name = "daily-market-news" },
+    { name = "stock-close-actions" },
+]
+
+[package.optional-dependencies]
+training = [
+    { name = "policy-training", extra = ["neural"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "daily-market-news", editable = "packages/datasets/daily-market-news" },
+    { name = "policy-training", extras = ["neural"], marker = "extra == 'training'", editable = "packages/policy-training" },
+    { name = "stock-close-actions", editable = "packages/datasets/stock-close-actions" },
+]
+provides-extras = ["training"]
+
+[[package]]
 name = "tomlkit"
 version = "0.15.3"
 source = { registry = "https://pypi.org/simple" }
@@ -2641,6 +2939,50 @@ wheels = [
     { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp315-cp315t-manylinux_2_28_x86_64.whl", hash = "sha256:92551daf5873fc6db15be48fe9644398f13143291c151ab6769f19e7c5ebd10c", upload-time = "2026-10-28T13:20:33Z" },
     { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp315-cp315t-win_amd64.whl", hash = "sha256:694b58039c3b1df7f5a890e97494728de849adb168a4617dd6024ca19eb8598e", upload-time = "2026-10-28T13:20:39Z" },
 ]
+
+[[package]]
+name = "torch-dqn-backend"
+version = "0.1.0"
+source = { editable = "packages/backends/torch-dqn-backend" }
+dependencies = [
+    { name = "numpy" },
+    { name = "torch-policy-backend" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = "==2.5.5" },
+    { name = "torch-policy-backend", editable = "packages/backends/torch-policy-backend" },
+]
+
+[[package]]
+name = "torch-policy-backend"
+version = "0.1.0"
+source = { editable = "packages/backends/torch-policy-backend" }
+dependencies = [
+    { name = "neural-policy-support" },
+    { name = "numpy" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
+    { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "neural-policy-support", editable = "packages/neural-policy-support" },
+    { name = "numpy", specifier = "==2.5.5" },
+    { name = "torch", specifier = "==2.15.0", index = "https://download.pytorch.org/whl/cpu" },
+]
+
+[[package]]
+name = "torch-ppo-backend"
+version = "0.1.0"
+source = { editable = "packages/backends/torch-ppo-backend" }
+dependencies = [
+    { name = "torch-policy-backend" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "torch-policy-backend", editable = "packages/backends/torch-policy-backend" }]
 
 [[package]]
 name = "tqdm"
