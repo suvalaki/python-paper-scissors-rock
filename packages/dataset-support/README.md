@@ -9,8 +9,15 @@ Core imports use only `game-engine` and the standard library. The optional
 - `DatasetBuilder[RecordT, ProvenanceT]` returns a concrete typed
   `DatasetArtifact` containing the reader, provenance and validated `HistoryExtent`.
 - `ActionPoint[ActionT]` records an ordinal and the actual domain action identity.
+- `FeatureSchema` and `ContextObservation` declare named numeric/text columns,
+  units, presence masks and causal timestamps without a tensor framework.
+- `PredictionExample[ObservationT, TargetT]` keeps permitted inputs separate
+  from driver-owned future outcomes and post-outcome observations.
 - `DatasetLimits` rejects oversized requests before allocating a history. Its
   configurable default is an allocation guard, not a performance target.
+- `series` owns immutable action snapshots, explicit codecs, source digests and
+  chronological partitions. Its `settings` extra loads portable action-series
+  files for both play and training without importing the trainer.
 
 Counts are strict nonnegative integers; a complete finite artifact retains exactly
 its declared record count. Individual records must also be immutable. No new

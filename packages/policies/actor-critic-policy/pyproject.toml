@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "actor-critic-policy"
+version = "0.1.0"
+description = "Discrete-action PyTorch actor-critic policies and PPO training."
+requires-python = ">=3.13"
+dependencies = ["neural-policy-support>=0.1,<0.2"]
+
+[project.optional-dependencies]
+torch = ["neural-policy-support[torch]>=0.1,<0.2"]
+[tool.hatch.build.targets.wheel]
+packages = ["src/actor_critic_policy"]

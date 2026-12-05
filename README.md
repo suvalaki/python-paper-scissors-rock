@@ -14,8 +14,8 @@ Rock, Paper, Scissors as a game is analogous to any choice game and so implement
 There are two ways to play: type moves in the **CLI** or use the **TUI** to play and watch matches in a terminal window. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then set up the game:
 
 ```sh
-git clone https://github.com/suvalaki/python-tic-tac-toe.git
-cd python-tic-tac-toe
+git clone https://github.com/suvalaki/python-paper-scissors-rock.git
+cd python-paper-scissors-rock
 uv sync --locked
 ```
 
@@ -41,9 +41,10 @@ uv run --locked rock-paper-scissors-tui
 
 | Feature | Try it |
 |---|---|
-| Choose from 16 built-in opponents and inspect their settings. | [Opponent catalogue and defaults](docs/opponents.md) |
+| Choose from 18 built-in opponents and inspect their settings. | [Opponent catalogue and defaults](docs/opponents.md) |
 | Play a fixed number of rounds or keep going until you exit. Follow the score, move history, win rates and streaks as the match unfolds. | [Match statistics](docs/policy-library.md#statistics-and-recent-history) |
 | Create a named opponent, import a shared TOML recipe, or register a trained table for frozen play. | [Add an opponent](docs/add-an-opponent.md) |
+| Train PPO or DQN on RPS, prices, news or a two-tower encoder, then replay packaged weights. | [Neural training guide](docs/train-market-rl.md) · [Held-out results](benchmarks/reports/market-rl/README.md) |
 | Train a tabular learner, evaluate it on held-out matches, and play against the exported policy. | [Train SARSA](docs/train-a-policy.md#sarsa) · [Train Q-learning](docs/train-a-policy.md#q-learning) |
 | Train against a repeatable sequence of moves, test on later moves, then play against the trained opponent. | [Try a dataset](docs/try-a-dataset.md) |
 | Measure headless and console performance, compare runs, and inspect saved reports. | [Benchmark commands](benchmarks/README.md) |
@@ -75,7 +76,7 @@ For before-and-after comparisons and profiling commands, see the [benchmark guid
 
 The [workspace architecture](architecture.md) explains how the RPS app uses the game engine, policies and datasets. For the mechanics of a learner update or checkpoint, see the [policy and training architecture](docs/policy-architecture.md).
 
-The [dataset architecture](docs/datasets-architecture.md) explains how training consumes recorded moves. Design proposals cover [remote policies](architecture.md#62-proposed-external-policy-default) and a [supervised next-move predictor](docs/policy-architecture.md#later-neural-predictor).
+The [deep learning architecture](docs/deep-learning-architecture.md) describes the optional Torch modules, dataset field bindings and lazy policy imports. The [dataset architecture](docs/datasets-architecture.md) explains how training consumes recorded moves. Design proposals cover [remote policies](architecture.md#62-proposed-external-policy-default) and a [supervised next-move predictor](docs/policy-architecture.md#later-neural-predictor).
 
 ### Tests and quality checks
 
@@ -87,5 +88,5 @@ Run `uv run --locked pre-commit install` to enable the project hooks. The [devel
 - **Remote policies** would let a separate executable receive observations and return moves through a typed protocol. Allows for runtime decoupling - we can have the policies be heavier than the runner. 
 - **A supervised next-move predictor** would learn an opponent's move distribution from recorded matches and choose a response using the payoff matrix.
 - **Baseline transformer inference policies** agentic or decision models served via structured outputs (as internal agents or otherwise) can act as policies directly; benefiting from their pre-existing weights and learning layers. Inference over these using llama-cpp or otherwise can be used as an internal serving architecture for adaptor driven policies. 
-- **Custom model architecture** transaction-transformers with dedicated heads for external data sources. For example multi-tower encoders for both text and history ingestion. In a stock market situation you can imagine text stream embeddings being delivered via a MLP into the policy prediction head. 
+- **Additional model architectures** can extend the implemented numeric, news-fusion and two-tower encoders.
 - **More datasets** to extend the problem to new domains implicitly. For example stock market + news + correlated stocks feeding the up-down-stay decision which is an rps analogue.

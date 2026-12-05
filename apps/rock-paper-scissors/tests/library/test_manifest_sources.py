@@ -54,7 +54,7 @@ def test_invalid_ambient_values_cannot_break_packaged_library(
     variable: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv(variable, "not-an-integer")
-    assert len(RpsPolicyLibrary().entries) == 16
+    assert len(RpsPolicyLibrary().entries) == 18
 
 
 def test_missing_required_choice_is_not_filled_from_environment_during_load_or_import(

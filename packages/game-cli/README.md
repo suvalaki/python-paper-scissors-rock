@@ -5,6 +5,11 @@ contracts. This library supplies typed application assembly, command/settings
 bases, input parsing, callbacks and game/history/status views. It contains no
 rock-paper-scissors preset or concrete policy catalogue.
 
+`playback` supplies generic finite recorded-opponent assembly using
+`dataset-support.series`. The existing match runtime scores live choices and
+delivers committed feedback to the private playback cursor. CLI and TUI consumers
+share file, partition and offset settings; neither imports a training application.
+
 An application composes `MatrixConsoleDefinition[ActionT]` from its
 `MatrixSpecification[ActionT]`, `InputParser[MatrixObservation[ActionT], ActionT]`
 and `PresentationFactory[ActionT]`. Supply a matching

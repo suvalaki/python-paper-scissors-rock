@@ -30,12 +30,27 @@ def shell(tmp_path: Path, rounds: int | None = None) -> Shell:
         if rounds is not None
         else None
     )
-    return PolicyApplication[Gesture, RpsPolicyEntry](service, initial=initial)
+    app = PolicyApplication[Gesture, RpsPolicyEntry](service, initial=initial)
+    # Test actual controls without racing a focus-scroll animation between clicks.
+    app.animation_level = "none"
+    return app
 
 
 def match_screen(app: Shell) -> MatchScreen[Gesture]:
     assert isinstance(app.screen, MatchScreen)
     return cast("MatchScreen[Gesture]", app.screen)
+
+
+async def click(pilot: Pilot[int], selector: str) -> bool:
+    # Pilot captures coordinates before its own pause; settle the layout first.
+    await pilot.pause()
+    await pilot.wait_for_scheduled_animations()
+    widget = pilot.app.screen.query_one(selector)
+    landed = await pilot.click(
+        widget, offset=(widget.region.width // 2, widget.region.height // 2)
+    )
+    assert landed, f"click did not reach {widget!r}"
+    return landed
 
 
 async def wait_for(pilot: Pilot[int], predicate: Callable[[], bool]) -> None:

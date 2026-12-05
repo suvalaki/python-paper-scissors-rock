@@ -2,11 +2,11 @@
 
 from collections.abc import Hashable
 
+from dataset_support.series.partitions import SeriesSlice
 from game_engine.domain.state import MatrixObservation
 from game_engine.domain.transitions import Continuing, PlayerTransition
 from policy_support.tabular.identities import StateId
 from policy_support.tabular.models import LearningSample
-from policy_training.series.partitions import SeriesSlice
 from policy_training.series.state import PendingCursor
 
 

@@ -10,6 +10,7 @@ from game_cli.interaction.base import HumanActions
 from game_cli.library.catalogue import ResolvedPolicyLibrary
 from game_cli.library.creation.base import PolicyCreator
 from game_cli.library.models import ImportPreview
+from game_cli.playback.arguments import DatasetPlaybackArguments
 from game_cli.reports.models import ReportSummary
 from game_engine.duration.base import SessionDuration
 
@@ -39,6 +40,13 @@ class ApplicationService[ActionT: Hashable, DefinitionT](Protocol):
     ) -> PreparedMatch[ActionT]: ...
     def watch_match(
         self, first: str, second: str, duration: SessionDuration, seed: int | None
+    ) -> PreparedMatch[ActionT]: ...
+    def recorded_match(
+        self,
+        arguments: DatasetPlaybackArguments,
+        first: str | None,
+        rounds: int | None,
+        seed: int | None = None,
     ) -> PreparedMatch[ActionT]: ...
     def preview_manifest(
         self, source: Path, target: Path

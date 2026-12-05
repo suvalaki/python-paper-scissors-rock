@@ -1,0 +1,13 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rps-aapl-market-news"
+version = "0.1.0"
+description = "AAPL daily prices and dated Apple Newsroom announcements."
+requires-python = ">=3.13"
+dependencies = ["daily-market-news>=0.1,<0.2", "pydantic-settings>=2.12,<3"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aapl_market_news"]

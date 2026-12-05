@@ -5,6 +5,8 @@ from uuid import uuid4
 
 import pytest
 
+from dataset_support.series.partitions import SeriesSlice
+from dataset_support.series.source import ActionSeries, SourceReference
 from game_engine.domain.boundaries import RoundLimitReached
 from game_engine.domain.decisions import JointAction
 from game_engine.domain.identities import (
@@ -22,8 +24,6 @@ from policy_support.artifacts.text import TextActions
 from policy_support.tabular.identities import StateId
 from policy_support.tabular.models import LearningSample
 from policy_training.series.actor import SeriesActor
-from policy_training.series.partitions import SeriesSlice
-from policy_training.series.source import ActionSeries, SourceReference
 from policy_training.settings.learners import QLearningLearner
 from rps_policy_support.training.experiments import OpponentExperiment
 

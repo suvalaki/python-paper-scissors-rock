@@ -4,22 +4,31 @@ from pathlib import Path
 
 from game_cli.experience.instructions import PlainInstructionsView
 from game_cli.experience.library import PlainPolicyDetailsView, PlainPolicyLibraryView
-from game_cli.experience.match import HumanPlan, MatrixMatch, PolicyPlan, PreparedMatch
+from game_cli.experience.match import (
+    HumanPlan,
+    MatrixMatch,
+    ParticipantPlan,
+    PolicyPlan,
+    PreparedMatch,
+)
 from game_cli.experience.models import (
     HumanIdentity,
     Instructions,
     MatchInformation,
+    ParticipantIdentity,
     PolicyIdentity,
     Welcome,
 )
 from game_cli.experience.welcome import PlainWelcomeView
 from game_cli.interaction.configured import ConfiguredHumanActions
 from game_cli.library.models import ImportPreview
+from game_cli.playback.arguments import DatasetPlaybackArguments
 from game_cli.reports.models import ReportSummary
 from game_cli.reports.plain import PlainReportView
 from game_engine.domain.identities import PlayerId
 from game_engine.domain.players import PlayerPair
 from game_engine.duration.base import SessionDuration
+from game_engine.duration.fixed import FixedRounds
 from game_engine.duration.until_exit import UntilExit
 from rock_paper_scissors.application import GameApplication
 from rock_paper_scissors.commands import PlayCommand
@@ -68,7 +77,7 @@ class RpsExperience:
     def welcome_model(self) -> Welcome:
         return Welcome(
             "Rock / Paper / Scissors",
-            "Choose an opponent, learn the rules, or watch two policies compete.",
+            "Play against a policy or recorded moves, or watch a policy take your seat.",
             (
                 "Quick Play | Play | Policies | New policy | Import | Watch",
                 "How to Play | Benchmark Reports | Exit",
@@ -104,6 +113,7 @@ class RpsExperience:
                 "There is no move text box. Do not type full move names.",
                 "Tab/Shift+Tab moves focus; Enter or Space activates a move button.",
                 "Continuous play is selected by default. Uncheck it to choose a round count.",
+                "In Play or Watch, choose a dataset to face recorded moves. Playback ends at the last selected move.",
                 "Watch: Space pauses/resumes; N steps one round while paused.",
                 "Watch pace: type a delay or drag the slider; Left/Right and Home/End adjust it.",
                 "Esc stops a match; once it finishes, Esc returns home. Ctrl+C exits.",
@@ -138,20 +148,8 @@ class RpsExperience:
         identity = policy_id(self.library, identity)
         entry = self.library.entry(identity)
         opponent = self.library.prepare(identity, PlayerId.SECOND, seed)
-        information = MatchInformation(
-            "Rock / Paper / Scissors",
-            PlayerPair(HumanIdentity(), policy_identity(entry)),
-            duration_text(duration),
-            seed,
-        )
-        return MatrixMatch(
-            STANDARD_GAME,
-            LABELS,
-            PlayerPair(HumanPlan(DEFINITION.parser), PolicyPlan(opponent)),
-            information,
-            duration,
-            seed,
-            self.configuration.history_limit,
+        return self._match(
+            None, PolicyPlan(opponent), policy_identity(entry), duration, seed
         )
 
     def random_match(
@@ -167,27 +165,89 @@ class RpsExperience:
         duration: SessionDuration,
         seed: int | None = None,
     ) -> PreparedMatch[Gesture]:
-        first_entry, second_entry = (
-            self.library.entry(first),
-            self.library.entry(second),
-        )
-        first_policy = self.library.prepare(
-            first, PlayerId.FIRST, seat_seed(seed, PlayerId.FIRST)
-        )
-        second_policy = self.library.prepare(
+        entry = self.library.entry(second)
+        policy = self.library.prepare(
             second, PlayerId.SECOND, seat_seed(seed, PlayerId.SECOND)
         )
-        information = MatchInformation(
-            "Policy versus policy",
-            PlayerPair(policy_identity(first_entry), policy_identity(second_entry)),
-            duration_text(duration),
-            seed,
+        return self._match(
+            first, PolicyPlan(policy), policy_identity(entry), duration, seed
         )
+
+    def context_match(
+        self,
+        policy: str,
+        dataset: str | None,
+        start: int,
+        rounds: int,
+        seed: int | None = None,
+    ) -> PreparedMatch[Gesture]:
+        try:
+            from rock_paper_scissors.experience.context_match import (
+                prepare_context_match,
+            )
+
+            return prepare_context_match(
+                policy, dataset, start, rounds, seed, self.configuration.history_limit
+            )
+        except ModuleNotFoundError as error:
+            raise ValueError(
+                "Install rock-paper-scissors[learning,datasets] to watch a model with dataset context."
+            ) from error
+
+    def recorded_match(
+        self,
+        arguments: DatasetPlaybackArguments,
+        first: str | None,
+        rounds: int | None,
+        seed: int | None = None,
+    ) -> PreparedMatch[Gesture]:
+        recording = arguments.recorded_opponent(
+            STANDARD_GAME.catalogue, lambda move: move.value, rounds
+        )
+        name = recording.source.name
+        return self._match(
+            first,
+            recording.opponent,
+            PolicyIdentity(f"dataset:{name}", f"Dataset {name}", "dataset"),
+            FixedRounds(recording.opponent.count),
+            seed,
+            watch_title="Policy versus dataset",
+        )
+
+    def _match(
+        self,
+        first: str | None,
+        second: ParticipantPlan[Gesture],
+        second_identity: PolicyIdentity,
+        duration: SessionDuration,
+        seed: int | None,
+        *,
+        watch_title: str = "Policy versus policy",
+    ) -> PreparedMatch[Gesture]:
+        first_plan: ParticipantPlan[Gesture]
+        first_identity: ParticipantIdentity
+        if first is None:
+            first_plan = HumanPlan(DEFINITION.parser)
+            first_identity = HumanIdentity()
+            title = "Rock / Paper / Scissors"
+        else:
+            first_entry = self.library.entry(first)
+            first_policy = self.library.prepare(
+                first, PlayerId.FIRST, seat_seed(seed, PlayerId.FIRST)
+            )
+            first_plan = PolicyPlan(first_policy)
+            first_identity = policy_identity(first_entry)
+            title = watch_title
         return MatrixMatch(
             STANDARD_GAME,
             LABELS,
-            PlayerPair(PolicyPlan(first_policy), PolicyPlan(second_policy)),
-            information,
+            PlayerPair(first_plan, second),
+            MatchInformation(
+                title,
+                PlayerPair(first_identity, second_identity),
+                duration_text(duration),
+                seed,
+            ),
             duration,
             seed,
             self.configuration.history_limit,

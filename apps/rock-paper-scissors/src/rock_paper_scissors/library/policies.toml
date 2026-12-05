@@ -100,3 +100,15 @@ label = "Fresh adaptive Q-learning"
 description = "Learns during this match. No automatic save."
 [policies.configuration]
 kind = "q-learning"
+
+[[policies]]
+id = "ppo-pretrained"
+label = "Pretrained PPO"
+[policies.configuration]
+kind = "ppo-pretrained"
+
+[[policies]]
+id = "dqn-pretrained"
+label = "Pretrained DQN"
+[policies.configuration]
+kind = "dqn-pretrained"

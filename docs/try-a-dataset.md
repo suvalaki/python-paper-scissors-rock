@@ -2,6 +2,24 @@
 
 A dataset supplies the opponent’s moves in order. Use one to compare learners against the same sequence. Each learner still chooses its own moves and earns the usual rock, paper, scissors rewards.
 
+## Play or watch recorded moves
+
+Use the example directly in the existing game commands. The engine scores the
+live player's choices against the recorded opponent.
+
+```sh
+uv run --locked rock-paper-scissors play --dataset docs/examples/fixed-rock.json --partition test
+uv run --locked rock-paper-scissors watch --first fixed-paper --dataset docs/examples/fixed-rock.json --partition test --start 1 --rounds 5 --pace 0 --format json
+```
+
+`--start` is a zero-based offset inside the chosen partition. The watch example
+has two records left, so it plays two rounds. In the TUI, open Play or Watch,
+select **Use a recorded dataset**, and enter the file, partition and offset.
+
+For price histories with optional news and neural policies, use the
+[neural training guide](train-market-rl.md). The packaged AAPL dataset feeds
+chronological forecasts through the shared trainer.
+
 The [fixed-rock example](examples/fixed-rock.json) contains 12 moves. SARSA trains on the first six, in two matches of three rounds each. The next three moves are reserved for validation when comparing settings. The final three are for testing the chosen policy.
 
 ## Train on the first six moves

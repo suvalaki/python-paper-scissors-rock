@@ -53,6 +53,14 @@ class MatchSetupFields(Vertical):
             values["rounds"] = self.query_one("#rounds", Input).value
         return PlaySetupValues.model_validate(values)
 
+    def set_recorded(self, recorded: bool) -> None:
+        self.query_one("#until-exit", Checkbox).label = (
+            "To end of dataset" if recorded else self.continuous_label
+        )
+
+    def round_limit(self, values: PlaySetupValues) -> int | None:
+        return values.rounds if "rounds" in values.model_fields_set else None
+
     def duration(self, values: PlaySetupValues) -> SessionDuration:
         return (
             UntilExit()

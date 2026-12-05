@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
+from dataset_support.series.partition_settings import PartitionSettings, SliceSettings
+from dataset_support.series.settings import ActionSeriesSettings
+from dataset_support.series.source import SourceReference
 from fixed_actions.builder import FixedActionsBuilder
 from policy_support.artifacts.text import TextActions
 from policy_training.cli import main
-from policy_training.series.source import SourceReference
-from policy_training.settings.partitions import PartitionSettings, SliceSettings
-from policy_training.settings.series import ActionSeriesSettings
 from rock_paper_scissors.game import STANDARD_GAME, Gesture
 from rps_policy_support.training.dataset import RpsDatasetExperiment
 

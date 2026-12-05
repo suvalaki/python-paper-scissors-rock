@@ -3,6 +3,8 @@
 from collections.abc import Hashable
 from typing import override
 
+from dataset_support.series.partitions import SeriesSlice
+from dataset_support.series.source import ActionSeries
 from game_engine.domain.boundaries import RoundBoundary
 from game_engine.domain.identities import DecisionId
 from game_engine.domain.state import MatrixObservation
@@ -12,8 +14,6 @@ from policy_support.tabular.models import LearningSample
 from policy_support.tabular.shape import TableShape
 from policy_training.actors.base import CollectionActor
 from policy_training.series.delivery import require_delivery
-from policy_training.series.partitions import SeriesSlice
-from policy_training.series.source import ActionSeries
 from policy_training.series.state import (
     CursorState,
     FaultedCursor,

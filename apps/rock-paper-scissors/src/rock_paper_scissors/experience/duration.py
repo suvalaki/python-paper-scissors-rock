@@ -14,7 +14,7 @@ class DurationArguments(BaseModel):
     rounds: int = Field(
         default=3,
         gt=0,
-        description="Positive round limit (default 3). Use --forever instead to continue until exit.",
+        description="Positive round limit. Defaults to 3 for policies and all remaining moves for dataset playback.",
     )
     seed: int | None = Field(
         default=None,

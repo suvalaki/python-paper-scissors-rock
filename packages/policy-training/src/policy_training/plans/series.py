@@ -4,6 +4,8 @@ from collections.abc import Hashable
 from dataclasses import dataclass
 from typing import override
 
+from dataset_support.series.partitions import SeriesSlice
+from dataset_support.series.source import ActionSeries
 from game_engine.domain.identities import PlayerId
 from game_engine.domain.players import PlayerPair
 from game_engine.domain.validation import require_count
@@ -12,8 +14,6 @@ from policy_training.actors.learner import LearnerActor
 from policy_training.base import BoundLearner
 from policy_training.plans.base import ParticipantsPlan
 from policy_training.series.actor import SeriesActor
-from policy_training.series.partitions import SeriesSlice
-from policy_training.series.source import ActionSeries
 from skrl_policy_support.snapshots import BackendSnapshot
 
 

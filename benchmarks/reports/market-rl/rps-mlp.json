@@ -1,0 +1,211 @@
+{
+  "run": "rps-mlp",
+  "seed": 42,
+  "window": 8,
+  "model": {
+    "kind": "numeric-mlp",
+    "numeric_dim": 6,
+    "vocab_size": 4096,
+    "action_count": 3,
+    "width": 32,
+    "calendar_feature": null
+  },
+  "config": {
+    "episodes": 20,
+    "seed": 42,
+    "learning_rate": 0.001,
+    "update_epochs": 3,
+    "minibatch_size": 64,
+    "discount": 0.0,
+    "clip_ratio": 0.2,
+    "entropy_weight": 0.01,
+    "value_weight": 0.5
+  },
+  "splits": null,
+  "training": {
+    "majority_action": 0,
+    "steps": 1280,
+    "episodes": 20,
+    "mean_reward": 0.07890625
+  },
+  "validation_seed": 10000042,
+  "validation": {
+    "samples": 64,
+    "policy": {
+      "correct": 42,
+      "total_reward": 41.0,
+      "accuracy": 0.65625,
+      "mean_reward": 0.640625,
+      "action_counts": [
+        43,
+        0,
+        21
+      ],
+      "confusion": [
+        [
+          21,
+          0,
+          0
+        ],
+        [
+          21,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          21
+        ]
+      ]
+    },
+    "majority": {
+      "correct": 21,
+      "total_reward": -1.0,
+      "accuracy": 0.328125,
+      "mean_reward": -0.015625,
+      "action_counts": [
+        64,
+        0,
+        0
+      ],
+      "confusion": [
+        [
+          21,
+          0,
+          0
+        ],
+        [
+          21,
+          0,
+          0
+        ],
+        [
+          22,
+          0,
+          0
+        ]
+      ]
+    },
+    "persistence": {
+      "correct": 0,
+      "total_reward": -1.0,
+      "accuracy": 0.0,
+      "mean_reward": -0.015625,
+      "action_counts": [
+        22,
+        21,
+        21
+      ],
+      "confusion": [
+        [
+          0,
+          0,
+          21
+        ],
+        [
+          21,
+          0,
+          0
+        ],
+        [
+          1,
+          21,
+          0
+        ]
+      ]
+    }
+  },
+  "test_seed": 20000042,
+  "test": {
+    "samples": 64,
+    "policy": {
+      "correct": 42,
+      "total_reward": 42.0,
+      "accuracy": 0.65625,
+      "mean_reward": 0.65625,
+      "action_counts": [
+        43,
+        0,
+        21
+      ],
+      "confusion": [
+        [
+          21,
+          0,
+          0
+        ],
+        [
+          22,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          21
+        ]
+      ]
+    },
+    "majority": {
+      "correct": 21,
+      "total_reward": 0.0,
+      "accuracy": 0.328125,
+      "mean_reward": 0.0,
+      "action_counts": [
+        64,
+        0,
+        0
+      ],
+      "confusion": [
+        [
+          21,
+          0,
+          0
+        ],
+        [
+          22,
+          0,
+          0
+        ],
+        [
+          21,
+          0,
+          0
+        ]
+      ]
+    },
+    "persistence": {
+      "correct": 0,
+      "total_reward": 0.0,
+      "accuracy": 0.0,
+      "mean_reward": 0.0,
+      "action_counts": [
+        22,
+        21,
+        21
+      ],
+      "confusion": [
+        [
+          0,
+          0,
+          21
+        ],
+        [
+          22,
+          0,
+          0
+        ],
+        [
+          0,
+          21,
+          0
+        ]
+      ]
+    }
+  },
+  "test_without_news": null,
+  "checkpoint_sha256": "ece026b30ff58c08e0cb41e38704f5de6b0b7172cbeecc5afe8838a30ea97ab8",
+  "torch_version": "2.15.0+cpu",
+  "algorithm": "ppo"
+}

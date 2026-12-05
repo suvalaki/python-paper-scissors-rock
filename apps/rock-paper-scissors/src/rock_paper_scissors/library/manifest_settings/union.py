@@ -14,6 +14,7 @@ from rock_paper_scissors.library.manifest_settings.counter_last import (
 from rock_paper_scissors.library.manifest_settings.cumulative_frequency import (
     ManifestCumulativeFrequencySettings,
 )
+from rock_paper_scissors.library.manifest_settings.dqn import ManifestDqnSettings
 from rock_paper_scissors.library.manifest_settings.fixed import ManifestFixedSettings
 from rock_paper_scissors.library.manifest_settings.frozen_q_learning import (
     ManifestFrozenQLearningSettings,
@@ -30,6 +31,7 @@ from rock_paper_scissors.library.manifest_settings.mirror_last import (
 from rock_paper_scissors.library.manifest_settings.outcome_conditioned import (
     ManifestOutcomeConditionedSettings,
 )
+from rock_paper_scissors.library.manifest_settings.ppo import ManifestPpoSettings
 from rock_paper_scissors.library.manifest_settings.q_learning import (
     ManifestQLearningSettings,
 )
@@ -50,6 +52,8 @@ from rock_paper_scissors.library.manifest_settings.windowed_frequency import (
 
 type ManifestPolicySettings = Annotated[
     ManifestFixedSettings
+    | ManifestPpoSettings
+    | ManifestDqnSettings
     | ManifestRandomSettings
     | ManifestMirrorLastSettings
     | ManifestCounterLastSettings
@@ -71,6 +75,8 @@ type ManifestPolicySettings = Annotated[
 
 MANIFEST_SETTINGS_SCHEMAS: tuple[type[InitOnlySettings], ...] = (
     ManifestFixedSettings,
+    ManifestPpoSettings,
+    ManifestDqnSettings,
     ManifestRandomSettings,
     ManifestMirrorLastSettings,
     ManifestCounterLastSettings,

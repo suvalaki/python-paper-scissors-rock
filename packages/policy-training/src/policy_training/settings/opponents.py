@@ -14,7 +14,7 @@ from imitate_winner_policy.settings import ImitateWinnerPolicySettings
 from mirror_last_policy.settings import MirrorLastPolicySettings
 from outcome_conditioned_policy.settings import OutcomeConditionedPolicySettings
 from policy_support.settings.base import FeedbackPolicySettings
-from policy_training.base import Opponent, OpponentFactory
+from policy_training.opponents import Opponent, OpponentFactory
 from random_policy.settings import RandomPolicySettings
 from recency_weighted_policy.settings import RecencyWeightedPolicySettings
 from transition_response_policy.settings import TransitionResponsePolicySettings

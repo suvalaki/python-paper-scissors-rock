@@ -17,6 +17,8 @@ from outcome_conditioned_policy.settings import OutcomeConditionedPolicySettings
 from random_policy.settings import RandomPolicySettings
 from recency_weighted_policy.settings import RecencyWeightedPolicySettings
 from rock_paper_scissors.game import Gesture
+from rps_dqn_policy.settings import RpsDqnPolicySettings
+from rps_ppo_policy.settings import RpsPpoPolicySettings
 from rps_q_learning_policy.frozen_settings import RpsFrozenQLearningPolicySettings
 from rps_q_learning_policy.settings import RpsQLearningPolicySettings
 from rps_sarsa_policy.frozen_settings import RpsFrozenSarsaPolicySettings
@@ -28,6 +30,8 @@ from windowed_frequency_policy.settings import WindowedFrequencyPolicySettings
 type OpponentSettings = Annotated[
     RpsFrozenQLearningPolicySettings
     | RpsFrozenSarsaPolicySettings
+    | RpsPpoPolicySettings
+    | RpsDqnPolicySettings
     | RpsQLearningPolicySettings
     | RpsSarsaPolicySettings
     | RandomPolicySettings[Gesture]

@@ -7,6 +7,13 @@ import pytest
 from dataset_tests.stock_support import FixturePriceSource, fixture_prices
 
 from dataset_support import FrozenHistory
+from dataset_support.series.partition_settings import PartitionSettings, SliceSettings
+from dataset_support.series.partitions import HeldOutPartition
+from dataset_support.series.settings import ActionSeriesSettings
+from dataset_support.series.source import (
+    SourceReference,
+    UnsupportedHistoricalInputError,
+)
 from fixed_policy.settings import FixedPolicySettings
 from game_engine.domain.identities import PlayerId
 from mirror_last_policy.settings import MirrorLastPolicySettings
@@ -14,15 +21,8 @@ from policy_support.artifacts.text import TextActions
 from policy_training.evaluation import FrozenEvaluation
 from policy_training.experiment import Experiment
 from policy_training.series.evaluation import evaluate_dataset
-from policy_training.series.partitions import HeldOutPartition
 from policy_training.series.projection import project_player_actions
-from policy_training.series.source import (
-    SourceReference,
-    UnsupportedHistoricalInputError,
-)
 from policy_training.settings.learners import QLearningLearner
-from policy_training.settings.partitions import PartitionSettings, SliceSettings
-from policy_training.settings.series import ActionSeriesSettings
 from policy_training.versions import inference
 from policy_trajectories.settings import PolicyTrajectoriesSettings
 from rock_paper_scissors.game import STANDARD_GAME, Gesture
@@ -32,8 +32,8 @@ from rps_stock_close_actions.settings import RpsStockCloseActionsSettings
 from stock_close_actions.settings import StockCloseActionsSettings
 
 if TYPE_CHECKING:
+    from dataset_support.series.base import ActionRecord
     from game_engine.contracts.history.base import HistoryReader
-    from policy_training.series.base import ActionRecord
 
 
 def test_stock_fixture_history_trains_and_evaluates_causally() -> None:

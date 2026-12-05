@@ -4,7 +4,15 @@ import asyncio
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from shell_tests.support import finished, match_screen, prompt, shell, submit, wait_for
+from shell_tests.support import (
+    click,
+    finished,
+    match_screen,
+    prompt,
+    shell,
+    submit,
+    wait_for,
+)
 from textual.containers import VerticalScroll
 from textual.widgets import Button, Checkbox, Input, Select, TextArea
 
@@ -21,23 +29,23 @@ def test_fixed_selector_save_reload_and_actual_gameplay(tmp_path: Path) -> None:
     async def run() -> None:
         app = shell(tmp_path)
         async with app.run_test(size=(100, 35)) as pilot:
-            await pilot.click("#policies")
+            await click(pilot, "#policies")
             assert isinstance(app.screen, LibraryScreen)
             count = app.screen.table.row_count
-            await pilot.click("#new-policy")
+            await click(pilot, "#new-policy")
             assert isinstance(app.screen, CreatePolicyScreen)
             screen: CreatePolicyScreen[Gesture, RpsPolicyEntry] = app.screen
             screen.query_one("#create-id", Input).value = "my-scissors"
             screen.query_one("#create-label", Input).value = "My scissors"
             screen.query_one("#create-fixed-choice", Select).value = "scissors"
             await pilot.pause()
-            await pilot.click("#preview-policy")
+            await click(pilot, "#preview-policy")
             assert screen.preview is not None
             assert not app.service.import_target.exists()
             assert "choice: scissors" in str(screen.preview_view.content)
-            await pilot.click("#save-policy")
+            await click(pilot, "#save-policy")
             assert app.service.import_target.exists()
-            await pilot.click("#back")
+            await click(pilot, "#back")
             assert isinstance(app.screen, LibraryScreen)
             assert app.screen.table.row_count == count + 1
             app.open_setup("my-scissors")
@@ -45,7 +53,7 @@ def test_fixed_selector_save_reload_and_actual_gameplay(tmp_path: Path) -> None:
             assert isinstance(app.screen, SetupScreen)
             app.screen.query_one("#until-exit", Checkbox).value = False
             app.screen.query_one("#rounds", Input).value = "1"
-            await pilot.click("#play-selected")
+            await click(pilot, "#play-selected")
             match = match_screen(app)
             await prompt(pilot, match)
             await submit(pilot, match, "rock")
@@ -61,7 +69,7 @@ def test_sarsa_form_lookback_validation_and_preview_invalidation(
     async def run() -> None:
         app = shell(tmp_path)
         async with app.run_test(size=(80, 24)) as pilot:
-            await pilot.click("#new-policy")
+            await click(pilot, "#new-policy")
             assert isinstance(app.screen, CreatePolicyScreen)
             screen: CreatePolicyScreen[Gesture, RpsPolicyEntry] = app.screen
             screen.query_one("#policy-type", Select).value = "sarsa"
@@ -70,7 +78,7 @@ def test_sarsa_form_lookback_validation_and_preview_invalidation(
             screen.query_one("#create-sarsa-history", Input).value = "100"
             screen.query_one("#create-sarsa-seed", Input).focus()
             await pilot.pause()
-            await pilot.click("#preview-policy")
+            await click(pilot, "#preview-policy")
             await pilot.pause()
             assert screen.preview is None
             assert screen.query_one("#save-policy", Button).disabled
@@ -82,7 +90,7 @@ def test_sarsa_form_lookback_validation_and_preview_invalidation(
             screen.query_one("#create-sarsa-history", Input).value = "2"
             screen.query_one("#create-sarsa-seed", Input).focus()
             await pilot.pause()
-            await pilot.click("#preview-policy")
+            await click(pilot, "#preview-policy")
             await pilot.pause()
             assert screen.preview is not None
             await wait_for(
@@ -93,20 +101,20 @@ def test_sarsa_form_lookback_validation_and_preview_invalidation(
             screen.query_one("#create-sarsa-history", Input).value = "100"
             screen.query_one("#create-sarsa-seed", Input).focus()
             await pilot.pause()
-            await pilot.click("#preview-policy")
+            await click(pilot, "#preview-policy")
             await pilot.pause()
             assert screen.preview is None
             await wait_for(pilot, lambda: screen.message.region.bottom <= body.bottom)
             assert screen.message.region.bottom <= body.bottom
             screen.query_one("#create-sarsa-history", Input).value = "2"
             await pilot.pause()
-            await pilot.click("#preview-policy")
+            await click(pilot, "#preview-policy")
             screen.query_one("#create-notes", TextArea).text = "My experiment"
             await pilot.pause()
             assert screen.preview is None
             assert screen.query_one("#save-policy", Button).disabled
-            await pilot.click("#preview-policy")
-            await pilot.click("#save-policy")
+            await click(pilot, "#preview-policy")
+            await click(pilot, "#save-policy")
             assert "history: 2" in app.service.show_policy("my-sarsa")
             assert "My experiment" in app.service.show_policy("my-sarsa")
             assert screen.query_one("#save-policy", Button).disabled
@@ -137,7 +145,7 @@ def test_all_policy_types_have_forms_and_type_changes_invalidate_preview(
             screen.query_one("#create-id", Input).value = "my-mirror"
             screen.query_one("#create-label", Input).value = "My mirror"
             await pilot.pause()
-            await pilot.click("#preview-policy")
+            await click(pilot, "#preview-policy")
             assert screen.preview is not None
             screen.query_one("#policy-type", Select).value = "fixed"
             await pilot.pause()

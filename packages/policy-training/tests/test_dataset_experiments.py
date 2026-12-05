@@ -8,6 +8,10 @@ import pytest
 
 from dataset_support import FrozenHistory
 from dataset_support.models import ActionPoint
+from dataset_support.series.partition_settings import PartitionSettings, SliceSettings
+from dataset_support.series.partitions import HeldOutPartition
+from dataset_support.series.settings import ActionSeriesSettings
+from dataset_support.series.source import SourceReference
 from fixed_actions.builder import FixedActionsBuilder
 from game_engine.domain.choices import ChoiceCatalogue
 from policy_support.artifacts.tables import load_table
@@ -16,12 +20,8 @@ from policy_training.checkpoints import export_primary, load_checkpoint, save_ch
 from policy_training.evaluation import AdaptiveEvaluation, FrozenEvaluation
 from policy_training.experiment import Experiment
 from policy_training.series.evaluation import evaluate_dataset
-from policy_training.series.partitions import HeldOutPartition
-from policy_training.series.source import SourceReference
 from policy_training.settings.dataset import DatasetExperiment
 from policy_training.settings.learners import QLearningLearner, SarsaLearner
-from policy_training.settings.partitions import PartitionSettings, SliceSettings
-from policy_training.settings.series import ActionSeriesSettings
 from rock_paper_scissors.game import STANDARD_GAME, Gesture
 from rps_policy_support.training.dataset import RpsDatasetExperiment
 from seeded_random_actions.builder import SeededRandomActionsBuilder

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "market-direction-examples"
+version = "0.1.0"
+description = "Causal named price/text observations and separately held direction targets."
+requires-python = ">=3.13"
+dependencies = ["dataset-support>=0.1,<0.2", "daily-market-news>=0.1,<0.2", "stock-close-actions>=0.1,<0.2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/market_direction_examples"]

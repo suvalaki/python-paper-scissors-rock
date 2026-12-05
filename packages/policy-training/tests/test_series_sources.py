@@ -7,20 +7,21 @@ import pytest
 
 from dataset_support import FrozenHistory
 from dataset_support.models import ActionPoint
-from game_engine.domain.choices import ChoiceCatalogue
-from policy_support.artifacts.base import ActionCodec
-from policy_support.artifacts.text import TextActions
-from policy_training.series.partitions import ChronologicalPartitions, SeriesSlice
-from policy_training.series.source import (
+from dataset_support.series.partitions import ChronologicalPartitions, SeriesSlice
+from dataset_support.series.settings import ActionSeriesSettings
+from dataset_support.series.source import (
     ActionSeries,
     SourceReference,
     UnsupportedHistoricalInputError,
 )
-from policy_training.settings.series import ActionSeriesSettings
+from game_engine.domain.choices import ChoiceCatalogue
+from policy_support.artifacts.base import ActionCodec
+from policy_support.artifacts.text import TextActions
+from policy_training.settings.dataset import require_complete_segments
 
 if TYPE_CHECKING:
+    from dataset_support.series.base import ActionRecord
     from game_engine.contracts.history.base import HistoryReader
-    from policy_training.series.base import ActionRecord
 
 
 @dataclass(frozen=True)
@@ -92,7 +93,7 @@ def test_source_identity_changes_and_ordinals_are_validated() -> None:
 def test_chronological_splits_allow_gaps_and_reject_overlap() -> None:
     ChronologicalPartitions(
         SeriesSlice(0, 3), SeriesSlice(6, 9), SeriesSlice(12, 15)
-    ).require_extent(15, 3)
+    ).require_extent(15)
     with pytest.raises(ValueError, match="disjoint"):
         ChronologicalPartitions(
             SeriesSlice(0, 5), SeriesSlice(4, 8), SeriesSlice(8, 10)
@@ -101,6 +102,6 @@ def test_chronological_splits_allow_gaps_and_reject_overlap() -> None:
         SeriesSlice(0, 3), SeriesSlice(3, 6), SeriesSlice(6, 9)
     )
     with pytest.raises(ValueError, match="extent"):
-        plan.require_extent(8, 3)
+        plan.require_extent(8)
     with pytest.raises(ValueError, match="equal-sized"):
-        plan.require_extent(9, 2)
+        require_complete_segments(plan, 2)

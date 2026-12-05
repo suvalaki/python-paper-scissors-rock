@@ -11,3 +11,9 @@ measurements stay in `packages/policy-training`. Generic lifecycle/encoding/tabl
 mechanics stay in `packages/policy-support`. This package duplicates none of those
 algorithms and imports no console application. See
 [ownership](../../../docs/policy-architecture.md).
+
+The `settings`/`neural` extras provide framework-free model input settings. The
+`dataset-context` extra adds app-owned source recipes and contextual RPS bindings;
+it does not install Torch or the trainer. The `neural-training` extra composes
+recorded examples, chronological partitions and the generic prediction adapter.
+PPO/DQN packages select their own optional numerical implementations.

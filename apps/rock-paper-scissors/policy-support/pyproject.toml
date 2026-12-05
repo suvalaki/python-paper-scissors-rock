@@ -10,7 +10,11 @@ requires-python = ">=3.13"
 dependencies = ["rps-game-definition>=0.1,<0.2"]
 
 [project.optional-dependencies]
-training = ["policy-training>=0.1,<0.2", "pydantic-settings>=2.12,<3", "fixed-policy[settings]>=0.1,<0.2", "mirror-last-policy[settings]>=0.1,<0.2"]
+neural-training = ["policy-training[neural]>=0.1,<0.2", "game-pettingzoo[prediction]>=0.1,<0.2", "game-engine>=0.1,<0.2", "policy-support>=0.1,<0.2", "numpy==2.5.5", "rps-policy-support[dataset-context]>=0.1,<0.2"]
+neural = ["policy-support>=0.1,<0.2", "neural-policy-support>=0.1,<0.2"]
+training = ["policy-training[tabular]>=0.1,<0.2", "pydantic-settings>=2.12,<3", "fixed-policy[settings]>=0.1,<0.2", "mirror-last-policy[settings]>=0.1,<0.2"]
+settings = ["pydantic-settings>=2.12,<3"]
+dataset-context = ["rps-policy-support[settings,neural]>=0.1,<0.2", "market-direction-examples>=0.1,<0.2", "rps-aapl-market-news>=0.1,<0.2"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/rps_policy_support"]

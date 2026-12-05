@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Literal, override
 
 import pytest
 
+from dataset_support.series.partitions import SeriesSlice
+from dataset_support.series.source import ActionSeries, SourceReference
 from game_engine.domain.decisions import JointAction
 from game_engine.domain.identities import PlayerId
 from game_engine.domain.players import PlayerPair
@@ -18,8 +20,6 @@ from policy_training.actors.learner import LearnerActor
 from policy_training.assembly import make_backend
 from policy_training.collection import SegmentDriver
 from policy_training.series.actor import SeriesActor
-from policy_training.series.partitions import SeriesSlice
-from policy_training.series.source import ActionSeries, SourceReference
 from policy_training.settings.learners import QLearningLearner, SarsaLearner
 from rps_policy_support.training.experiments import OpponentExperiment
 

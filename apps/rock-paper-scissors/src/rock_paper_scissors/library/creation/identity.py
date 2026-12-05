@@ -20,3 +20,5 @@ class PolicyKind(StrEnum):
     Q_LEARNING = "q-learning"
     FROZEN_SARSA = "frozen-sarsa"
     FROZEN_Q_LEARNING = "frozen-q-learning"
+    PPO = "ppo-pretrained"
+    DQN = "dqn-pretrained"

@@ -12,6 +12,14 @@ class PolicyDocumentation:
 
 
 POLICIES: dict[PolicyKind, PolicyDocumentation] = {
+    PolicyKind.PPO: PolicyDocumentation(
+        "Pretrained PPO",
+        "Uses the greedy actor of a PPO-trained network to choose a move from its last eight rounds. Training used a cycling opponent. Its weights stay fixed during the match.",
+    ),
+    PolicyKind.DQN: PolicyDocumentation(
+        "Pretrained DQN",
+        "Estimates the value of each move using a deep Q-network trained against a cycling opponent. It plays the highest-valued move and uses the last eight completed rounds.",
+    ),
     PolicyKind.FIXED: PolicyDocumentation(
         "Fixed choice",
         "Always plays the configured rock, paper or scissors. It ignores previous rounds "

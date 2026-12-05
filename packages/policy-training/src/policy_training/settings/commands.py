@@ -6,10 +6,14 @@ from typing import Self
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, CliSubCommand, SettingsConfigDict
 
+from dataset_support.series.partitions import HeldOutPartition
 from policy_support.settings.counts import Count
-from policy_training.series.partitions import HeldOutPartition
 from policy_training.settings.dataset import DatasetExperiment
 from policy_training.settings.experiments import ExperimentSettings, OpponentExperiment
+from policy_training.settings.neural_commands import (
+    EvaluateNeuralCommand,
+    TrainNeuralCommand,
+)
 
 
 class Command(BaseSettings):
@@ -104,3 +108,10 @@ class TrainingSettings(BaseSettings):
     evaluate_dataset_frozen: CliSubCommand[DatasetFrozenEvaluationCommand]
     evaluate_dataset_adaptive: CliSubCommand[DatasetAdaptiveEvaluationCommand]
     diagnose: CliSubCommand[DiagnosticCommand]
+
+
+class AllTrainingSettings(TrainingSettings):
+    """The shared trainer also dispatches installed neural policies."""
+
+    train_neural: CliSubCommand[TrainNeuralCommand]
+    evaluate_neural: CliSubCommand[EvaluateNeuralCommand]

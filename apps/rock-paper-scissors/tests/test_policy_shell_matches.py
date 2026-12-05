@@ -4,7 +4,15 @@ import asyncio
 from pathlib import Path
 
 import pytest
-from shell_tests.support import finished, match_screen, prompt, shell, submit, wait_for
+from shell_tests.support import (
+    click,
+    finished,
+    match_screen,
+    prompt,
+    shell,
+    submit,
+    wait_for,
+)
 from textual.containers import Horizontal
 from textual.widgets import Checkbox, Input, Static
 
@@ -71,11 +79,11 @@ def test_foreign_session_messages_do_not_corrupt_a_new_continuous_match(
             old_report = old.report
             assert isinstance(old_report.outcome.progress, RecordedProgress)
             record = old_report.outcome.progress.last_record
-            await pilot.click("#back-home")
-            await pilot.click("#play")
+            await click(pilot, "#back-home")
+            await click(pilot, "#play")
             assert isinstance(app.screen, SetupScreen)
             app.screen.query_one("#until-exit", Checkbox).value = True
-            await pilot.click("#play-selected")
+            await click(pilot, "#play-selected")
             current = match_screen(app)
             await prompt(pilot, current)
             current.post_message(RoundPresented(record))
@@ -89,7 +97,7 @@ def test_foreign_session_messages_do_not_corrupt_a_new_continuous_match(
             await prompt(pilot, current)
             assert current.state.session == session
             assert current.state.statistics.snapshot().completed_rounds == 1
-            await pilot.click("#stop-match")
+            await click(pilot, "#stop-match")
             await finished(pilot, current)
             assert current.report is not None
             assert isinstance(current.report.outcome, CancelledSession)
@@ -104,33 +112,33 @@ def test_spectator_pause_step_pace_and_stop_are_real_round_controls(
     async def run() -> None:
         app = shell(tmp_path)
         async with app.run_test(size=(110, 40)) as pilot:
-            await pilot.click("#watch")
+            await click(pilot, "#watch")
             assert isinstance(app.screen, WatchSetupScreen)
             app.screen.first.value = "fixed-rock"
             app.screen.second.value = "fixed-paper"
             app.screen.query_one("#pace", Input).value = "60"
             app.screen.query_one("#until-exit", Checkbox).value = True
-            await pilot.click("#watch-pair")
+            await click(pilot, "#watch-pair")
             match = match_screen(app)
             await wait_for(
                 pilot, lambda: match.state.statistics.snapshot().completed_rounds == 1
             )
-            await pilot.click("#pause")
+            await click(pilot, "#pause")
             assert isinstance(match.control.state, Paused)
-            await pilot.click("#step")
+            await click(pilot, "#step")
             await wait_for(
                 pilot, lambda: match.state.statistics.snapshot().completed_rounds == 2
             )
             await pilot.pause(0.05)
             assert match.state.statistics.snapshot().completed_rounds == 2
             match.query_one("#match-pace", Input).value = "0.8"
-            await pilot.click("#set-pace")
+            await click(pilot, "#set-pace")
             assert match.control.pace_seconds == 0.8
-            await pilot.click("#step")
+            await click(pilot, "#step")
             await wait_for(
                 pilot, lambda: match.state.statistics.snapshot().completed_rounds == 3
             )
-            await pilot.click("#stop-match")
+            await click(pilot, "#stop-match")
             await finished(pilot, match)
             assert match.report is not None and isinstance(
                 match.report.outcome, CancelledSession
@@ -139,7 +147,7 @@ def test_spectator_pause_step_pace_and_stop_are_real_round_controls(
             assert "Always paper" in str(
                 match.query_one("#match-information", Static).content
             )
-            await pilot.click("#back-home")
+            await click(pilot, "#back-home")
             assert isinstance(app.screen, HomeScreen)
 
     asyncio.run(run())
@@ -199,7 +207,7 @@ def test_worker_failure_exposes_only_terminal_navigation(
             match.resume()
             assert str(match.message.content) == message
             assert "fixture build failed" in message
-            await pilot.click("#back-home")
+            await click(pilot, "#back-home")
             assert isinstance(app.screen, HomeScreen)
 
     asyncio.run(run())

@@ -16,6 +16,24 @@ optimizer. Policy support owns shared framework-free mechanics; policy-owned
 factories assemble the same skrl backends used by online gameplay. See the
 [architecture ownership table](../../architecture.md#14-engine-policy-support-and-training-ownership).
 
+## Neural training
+
+The existing `policy-train` command also trains and evaluates installed neural
+policy instances. Select `policy-training[neural]` for PPO/DQN, or
+`policy-training[tabular]` for the skrl table learners. Base settings and help
+load without either backend. The workspace learning group selects both.
+
+```console
+uv run --locked --group learning policy-train train-neural --policy market-two-tower --episodes 20 --output artifacts/neural
+uv run --locked --group learning policy-train evaluate-neural --policy market-two-tower
+```
+
+The named policy owns its task binding and packaged weights; datasets supply
+source records, and the trainer owns collection, target splits and reports.
+Neural checkpoints export inference weights and do not support exact training
+resume. See the [usage guide](../../docs/train-market-rl.md) and
+[input and package boundaries](../../docs/deep-learning-architecture.md).
+
 ## Commands
 
 Use the locked workspace learning group:
@@ -160,3 +178,5 @@ project; game definitions live in game-definition. The game CLI owns no trainer.
 The Q policy supplies the existing matrix-train/rock-paper-scissors-train aliases
 without narrowing their earlier mixed-learner behavior. See
 [policy ownership](../../docs/policy-architecture.md).
+
+ChronologicalSettings owns configurable target-date partitions. Registered app catalogues supply named model/dataset/input bindings. New neural exports record both selected input compatibility and consumed-example identity. The recorded adapter and raw dataset pipeline live below the trainer.

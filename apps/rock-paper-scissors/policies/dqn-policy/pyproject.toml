@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rps-dqn-policy"
+version = "0.1.0"
+description = "RPS policy bindings and packaged DQN actor weights."
+requires-python = ">=3.13"
+dependencies = ["deep-q-policy>=0.1,<0.2", "rps-policy-support[settings,neural]>=0.1,<0.2", "rps-game-definition>=0.1,<0.2", "policy-support[settings]>=0.1,<0.2"]
+
+[project.optional-dependencies]
+training = ["rps-dqn-policy[learning]>=0.1,<0.2", "rps-policy-support[neural-training]>=0.1,<0.2", "rps-aapl-market-news>=0.1,<0.2"]
+learning = ["deep-q-policy[torch]>=0.1,<0.2", "rps-policy-support[neural]>=0.1,<0.2"]
+
+
+[project.entry-points."policy_training.neural.catalogues"]
+rps-dqn = "rps_dqn_policy.task_catalogue:DqnCatalogue"
+[tool.hatch.build.targets.wheel]
+packages = ["src/rps_dqn_policy"]

@@ -447,6 +447,20 @@ sequenceDiagram
 
 Dataset-backed experiments use the same live collector as policy opponents. Training snapshots a finite action sequence with its codec, catalogue, source and digest. Chronological partitions delimit training, validation and test segments. A private cursor advances on matching committed delivery. The learner sees its permitted observation and receives the new live reward. See [dataset training](datasets-architecture.md#input-and-dependency-boundaries) for projection, cutoff and resume semantics.
 
+## Implemented approximate neural policies
+
+PPO and DQN now extend the tabular catalogue through optional Torch modules in the owning policy and neural-support packages. `neural-policy-support` supplies framework-free inference contracts,
+feature windows, architecture identities and deterministic input projection/tokenization. Optimization configuration is policy-owned.
+`actor-critic-policy` and `deep-q-policy` expose lazy builders; their `torch` extras select shared numerical dependencies and lazy construction loads the selected implementation. Concrete RPS app bindings own named configurations, dataset field selections and trained weights.
+
+The existing trainer handles numeric histories, Fourier numeric Transformers,
+learned news fusion and a two-tower model with rotary text positions. Dataset
+providers own point-in-time source records; task bindings own observations and
+rewards. The engine and normal catalogue/help paths import no numerical backend.
+The [deep learning architecture](deep-learning-architecture.md) records dependency
+direction, the direct-PyTorch neural backend decision, causal splits and inference
+artifact guarantees. See the [training guide](train-market-rl.md) for all seven IDs.
+
 ## Later neural predictor
 
 As the history window grows, enumerating every joint history becomes expensive. The proposed predictor would instead estimate the opponent's next-move distribution from examples and use the known payoff matrix to choose a response.
@@ -525,6 +539,5 @@ opponent as a negative control. Report predictive quality and resulting rewards
 against simple baselines. Avoid flaky correctness tests based on a stochastic
 model achieving a narrow performance threshold in a short run.
 
-Plain PyTorch remains the supervised neural toolkit. Future RL approximation
-uses the selected skrl integration where its algorithm support fits; a different
-backend requires its own reviewed decision and compatibility evidence.
+Plain PyTorch remains the supervised neural toolkit. The implemented RL approximation path uses the optional Torch modules owned by the PPO and DQN policy packages
+described above. The tabular path retains its skrl integration.

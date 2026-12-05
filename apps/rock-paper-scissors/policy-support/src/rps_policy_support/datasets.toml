@@ -1,0 +1,12 @@
+schema_version = 1
+
+[[datasets]]
+id = "aapl-market-news"
+ticker = "AAPL"
+resource_package = "aapl_market_news"
+prices = "fixtures/aapl-prices.csv"
+announcements = "fixtures/aapl-news.csv"
+publisher_zone = "America/Los_Angeles"
+exchange_zone = "America/New_York"
+news_cutoff = "09:30:00"
+flat_threshold = "0.5"
