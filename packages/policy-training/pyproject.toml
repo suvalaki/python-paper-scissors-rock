@@ -30,14 +30,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-neural = [
-    "actor-critic-policy[torch]>=0.1,<0.2",
-    "deep-q-policy[torch]>=0.1,<0.2",
-    "numpy==2.5.5",
-    "gymnasium==1.4.0",
-    "pettingzoo==1.28.0",
-    "game-pettingzoo>=0.1,<0.2",
-]
+neural = ["actor-critic-policy[torch]>=0.1,<0.2", "deep-q-policy[torch]>=0.1,<0.2", "numpy==2.5.5", "gymnasium==1.4.0", "pettingzoo==1.28.0", "game-pettingzoo[prediction]>=0.1,<0.2"]
 tabular = [
     "game-skrl>=0.1,<0.2",
     "skrl-policy-support>=0.1,<0.2",

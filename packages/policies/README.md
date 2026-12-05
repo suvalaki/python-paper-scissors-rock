@@ -69,10 +69,11 @@ These counters adapt to observations without learning future-return value
 functions or training model parameters. The next progression is finite-history tabular values using skrl:
 SARSA and Q-learning are implemented in independent projects. Approximate
 [actor-critic](actor-critic-policy/) and [deep-Q](deep-q-policy/) families expose
-lightweight configuration and lazy factories here; numerical implementations
-live in [dedicated backends](../backends/README.md). Named weights and domain
-bindings live with [RPS](../../apps/rock-paper-scissors/policies/) and
-[ticker support](../ticker-support/policies/).
+lightweight configuration and lazy factories here. Each owns its optional
+`torch` implementation and uses shared tensor/encoder mechanics from
+[neural-policy-support](../neural-policy-support/README.md). Named weights,
+dataset references and input bindings live with
+[RPS](../../apps/rock-paper-scissors/policies/).
 
 ## Finite-history value policies
 

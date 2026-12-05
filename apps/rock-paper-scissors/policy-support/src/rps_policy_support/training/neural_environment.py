@@ -9,14 +9,14 @@ import numpy as np
 from game_engine.environments.matrix import MatrixEnvironment
 from game_engine.rules.zero_sum_matrix import ZeroSumMatrixRules
 from game_pettingzoo.environment import MatrixParallel
-from policy_support.tabular.limits import TableLimits
-from policy_support.tabular.space import HistorySpace
-from policy_training.neural.environments.base import (
+from game_pettingzoo.prediction.base import (
     ChoiceEnv,
     Observation,
     Step,
     empty_window,
 )
+from policy_support.tabular.limits import TableLimits
+from policy_support.tabular.space import HistorySpace
 from rps_game_definition.game import STANDARD_GAME
 
 

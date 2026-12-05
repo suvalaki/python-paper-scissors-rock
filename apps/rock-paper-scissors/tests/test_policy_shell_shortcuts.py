@@ -4,7 +4,7 @@ import asyncio
 from pathlib import Path
 
 import pytest
-from shell_tests.support import finished, match_screen, shell, wait_for
+from shell_tests.support import click, finished, match_screen, shell, wait_for
 from textual.widgets import Checkbox, Input
 
 from game_cli.sessions.states import Paused
@@ -20,7 +20,7 @@ def test_home_play_watch_shortcuts_open_distinct_forms(
     async def run() -> None:
         app = shell(tmp_path)
         async with app.run_test(size=size) as pilot:
-            assert await pilot.click("#play")
+            assert await click(pilot, "#play")
             assert isinstance(app.screen, PlaySetupScreen)
             assert not app.screen.query("#first-policy, #pace, #watch-pair")
             assert app.screen.query_one("#second-policy")

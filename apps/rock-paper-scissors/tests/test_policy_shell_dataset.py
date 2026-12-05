@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Literal
 
 import pytest
-from shell_tests.support import finished, match_screen, prompt, shell
+from shell_tests.support import click, finished, match_screen, prompt, shell
 from textual.widgets import Button, Checkbox, Input, Select, Static
 
 from game_cli.tui.shell.watch_setup import WatchSetupScreen
@@ -21,9 +21,9 @@ def test_correct_invalid_dataset_then_finish_selected_partition(
     async def run() -> None:
         app = shell(tmp_path)
         async with app.run_test(size=(110, 48)) as pilot:
-            assert await pilot.click(f"#{mode}")
+            assert await click(pilot, f"#{mode}")
             setup = app.screen
-            assert await pilot.click("#use-dataset")
+            assert await click(pilot, "#use-dataset")
             await pilot.press("f5")
             assert app.screen is setup
             message = setup.query_one("#setup-message", Static)

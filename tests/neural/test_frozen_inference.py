@@ -5,7 +5,7 @@ from typing import override
 import torch
 from torch import Tensor, nn
 
-from torch_policy_backend.inference import ActionScorer, freeze_policy
+from neural_policy_support.torch.inference import ActionScorer, freeze_policy
 
 
 class CatalogueScores(ActionScorer):

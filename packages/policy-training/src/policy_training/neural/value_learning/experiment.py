@@ -9,6 +9,8 @@ from tempfile import TemporaryDirectory
 import torch
 from pydantic import JsonValue
 
+from deep_q_policy.torch.learner import DqnConfig
+from neural_policy_support.compatibility import require_input_identity
 from policy_training.neural.tasks import dqn_task
 from policy_training.neural.training import (
     EvaluationResult,
@@ -17,7 +19,6 @@ from policy_training.neural.training import (
 )
 from policy_training.neural.value_learning.learner import train_dqn
 from policy_training.neural.value_learning.policy import QPolicy
-from torch_dqn_backend.learner import DqnConfig
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,8 @@ class QCheckpoint:
     sessions_sha256: str | None
     numeric_dim: int = 6
     action_count: int = 3
+    input_identity: str | None = None
+    dataset_identity: str | None = None
 
 
 def save_policy(path: Path, model: QPolicy, spec: QCheckpoint) -> None:
@@ -55,6 +58,8 @@ def load_policy(path: Path) -> tuple[QPolicy, QCheckpoint]:
         raw["sessions_sha256"],
         raw.get("numeric_dim", 6),
         raw.get("action_count", 3),
+        raw.get("input_identity"),
+        raw.get("dataset_identity"),
     )
     model = QPolicy(
         spec.width, numeric_dim=spec.numeric_dim, action_count=spec.action_count
@@ -80,6 +85,14 @@ def replay_checkpoint(path: Path, expected: str | None = None) -> EvaluationResu
     ):
         raise ValueError("checkpoint dimensions do not match its task")
     task = instance.experiment()
+    require_input_identity(
+        task.input_identity, spec.input_identity, instance.legacy_input_identity
+    )
+    if (
+        spec.dataset_identity is not None
+        and spec.dataset_identity != task.data_identity
+    ):
+        raise ValueError("dataset fingerprint differs from the consumed examples")
     if task.splits and spec.sessions_sha256 != task.splits.fingerprint:
         raise ValueError("dataset fingerprint differs from DQN training snapshot")
     return evaluate_decisions(
@@ -127,6 +140,8 @@ def run_dqn(
         task.splits.fingerprint if task.splits else None,
         instance.numeric_dim,
         instance.action_count,
+        task.input_identity,
+        task.data_identity,
     )
     validation = evaluate_decisions(
         policy.select, task.validation, training.majority_action, validation_seed

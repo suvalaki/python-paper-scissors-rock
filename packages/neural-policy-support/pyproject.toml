@@ -7,7 +7,9 @@ name = "neural-policy-support"
 version = "0.1.0"
 description = "Reusable tensor observations, encoders and frozen neural policy inference."
 requires-python = ">=3.13"
-dependencies = []
+dependencies = ["dataset-support>=0.1,<0.2", "game-engine>=0.1,<0.2"]
 
+[project.optional-dependencies]
+torch = ["torch==2.15.0", "numpy==2.5.5"]
 [tool.hatch.build.targets.wheel]
 packages = ["src/neural_policy_support"]

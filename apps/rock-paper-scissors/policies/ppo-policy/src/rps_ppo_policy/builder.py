@@ -1,12 +1,12 @@
 """Construct the RPS network and restore its packaged training output."""
 
 from actor_critic_policy import ModelKind, build_model
+from actor_critic_policy.torch.network import ActorCritic
 from game_engine.domain.choices import ChoiceCatalogue
+from neural_policy_support.torch.window import WindowPolicy
 from rps_game_definition.game import Gesture
 from rps_policy_support.neural import RpsNetworkPolicy
 from rps_policy_support.weights import load_parameters
-from torch_policy_backend.window import WindowPolicy
-from torch_ppo_backend.network import ActorCritic
 
 
 def build_network(width: int) -> ActorCritic:

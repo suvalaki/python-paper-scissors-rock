@@ -1,103 +1,112 @@
-# Deep learning package boundaries
+# Neural policies and dataset bindings
 
-Neural policies extend the existing game and training commands. The engine stays
-standard-library-only; a ticker or news source is a dataset, not another app.
+The existing RPS application is the composition root. It owns concrete dataset
+recipes, named policy configurations, action mappings and trained artifacts.
+Reusable providers and policies do not import the app or a particular ticker.
+There is no ticker-support package, Apple-specific policy distribution, separate
+Torch backend distribution or additional application.
 
-## Ownership and dependency direction
+## Package ownership
 
-Arrows below mean “depends on.” Optional edges become active only for the selected
-capability.
+<div align="center">
+
+| Owner | Responsibility |
+|---|---|
+| `dataset-support` | Typed numeric/text schemas, feature columns, presence masks, timestamps, immutable histories, provenance and driver-owned outcome records. |
+| `datasets/daily-market-news` | Price/news ingestion and causal news alignment. |
+| `datasets/market-direction-examples` | Reusable transforms into named historical observations and separate next-direction targets. No tokenization, tensors, rewards or experiment splits. |
+| `neural-policy-support` | Framework-free inference, input-encoder and contextual-policy contracts; explicit field projections, missing-value strategies and deterministic tokenization. |
+| `neural_policy_support.torch` | Optional tensor conversion, embeddings, Fourier/RoPE encoders, towers and frozen inference. |
+| `actor-critic-policy` / `deep-q-policy` | Their own configuration, lazy builders and optional `torch` subpackages containing networks and learners. DQN also owns its replay buffer. |
+| `game-pettingzoo.prediction` | Generic recorded episodes with injected input projection and reward rules. Matrix rewards reuse engine rules; prediction accuracy is a separate strategy. |
+| `policy-training` | Chronological splits, collection, optimization scheduling, evaluation, checkpoints and reports. |
+| RPS app datasets and policies | Source recipes, field selections, named model configurations, checkpoint resources and input/action bindings. |
+
+</div>
+
+An AAPL checkpoint is an artifact trained on a particular dataset, not a distinct
+policy implementation. Another ticker can use the same policy and input schema
+through another app-owned dataset configuration.
+
+## Dependency direction
+
+Arrows mean “depends on”; dotted edges require a selected optional capability.
 
 <div align="center">
 
 ```mermaid
 flowchart TD
-    App["Existing RPS CLI/TUI"] --> RPS["RPS PPO/DQN bindings and weights"]
-    RPS --> Policies["actor-critic-policy / deep-q-policy"]
-    RPS --> Domain["RPS definition and feature binding"]
-    Domain --> Contracts["neural-policy-support: typed Python features"]
-    Policies --> Contracts
-    Policies -. torch extra .-> Algorithms["torch-ppo-backend / torch-dqn-backend"]
-    Algorithms --> Tensors["torch-policy-backend: tensors, encoders, inference"]
-    Tensors --> Contracts
-    Train["Existing policy-training CLI"] -. neural extra .-> Algorithms
-    Instances["Named AAPL policies and weights"] -. training extra .-> Train
-    Instances -. training extra .-> Task["ticker-support: observations and rewards"]
-    Task -. training extra .-> Train
-    Instances -. training extra .-> Data["aapl-market-news dataset instance"]
-    Data --> Provider["daily-market-news provider"]
-    Provider --> Dataset["dataset-support and engine history contracts"]
+    App["RPS app: configurations and bindings"] --> Data["Reusable dataset providers"]
+    App --> Policies["Generic PPO / DQN policies"]
+    App -. training .-> Train["policy-training"]
+    Data --> DS["dataset-support"]
+    Policies --> NS["neural-policy-support"]
+    NS --> DS
+    NS --> Engine
+    Policies -. torch extra .-> Models["Their own torch modules"]
+    Models --> Shared["neural_policy_support.torch"]
+    Train --> Adapter["PettingZoo recorded adapter"]
+    Train --> DS
+    Adapter --> DS
+    Adapter -. prediction extra .-> NS
+    DS --> Engine["game-engine contracts"]
 ```
 
 </div>
 
-`neural-policy-support` defines generic inference, owned immutable feature windows,
-model identities and optimization settings. It has no numerical dependencies.
-The separate Torch packages own networks, conversion, optimization, replay and
-frozen inference. Generic policy packages expose configuration and lazy builders.
-Concrete bindings own action meanings, observation layout, named configuration
-and trained weights. Generic libraries do not depend on those concrete bindings.
+Base imports and settings require no Torch, NumPy, skrl or environment integration.
+`neural-policy-support[torch]` supplies the optional numerical dependencies;
+`actor-critic-policy[torch]` and `deep-q-policy[torch]` select their corresponding
+implementations. Deferred imports keep the other algorithm and unused encoders
+unloaded. Frozen RPS/context inference does not import the trainer or PettingZoo.
 
-PPO and DQN are separate backend implementations. Their PyTorch implementations
-extend the existing skrl tabular path; tabular SARSA and Q-learning still use the
-published skrl update lifecycle. The neural collector uses the PettingZoo Parallel
-contract directly for masked numeric and text observations. This is an explicit
-neural backend decision, not a change to the scalar engine or tabular bridge.
+## Data and prediction flow
 
-## Selection and imports
+A provider publishes named numeric/text fields with units, shape, presence and
+availability information. Market observations use only completed earlier sessions
+and eligible news. Date-only news becomes usable after its publisher-local date
+ends. The dataset can build an inference context before the future target exists.
 
-Importing policy configuration, reading named catalogues, building datasets or
-showing trainer help imports no Torch, NumPy, skrl, or neural backend. The public
-builders import their selected backend inside the construction call. Encoder
-selection imports only the requested implementation. DQN training does not
-import PPO or skrl. These properties are tested with forbidden-import finders in
-fresh interpreters, in addition to distribution dependency checks.
+`PredictionExample[ObservationT, TargetT]` separates the permitted observation,
+post-outcome successor, target and decision/target timestamps. The recorded driver
+keeps outcomes private until a step commits. It rejects overlapping outcome timing
+that would reveal an unresolved prior target at the next decision.
 
-Base RPS installation includes the lightweight settings for both pretrained
-opponents and reports the missing inference extra when needed. Neural inference
-requires the selected Torch backend, but does not import the trainer, a market
-dataset, or environment integrations. The trainer selects `tabular` and `neural`
-extras independently. The workspace `learning` group selects both for full checks.
+The app selects fields through `InputSettings` and `ContextProjection`. Required
+numeric fields reject missing data; `MaskedNumeric` explicitly adds an indicator
+channel and configured fill. Text remains raw in the dataset and is tokenized by
+the shared encoder. Field ordering, units, tokenizer version and objective form
+the compatibility identity. Adding unselected fields preserves compatibility;
+changing selected units/order requires compatible weights or retraining.
 
-## Datasets, features and learning
+`ContextualPolicy` implements the ordinary engine policy interface. Its delegate
+receives `DecisionInput(game, context)` while existing policies continue to consume
+the ordinary RPS observation. Repeated choices use the same context; only the
+engine's completed-round count selects the next context. No extra fields are
+inserted into the scalar engine state.
 
-`daily-market-news` produces a typed
-`DatasetArtifact[MarketSession, MarketDatasetProvenance]` through engine history
-contracts. `aapl-market-news` supplies packaged CSVs, source links, time zones and
-a conservative news cutoff. There is no downloaded data or network request during
-training or replay. A different ticker supplies another provider configuration or
-dataset instance; the model and trainer stay reusable.
+`watch-context` uses the existing RPS runtime: a recorded direction maps explicitly
+to an opponent gesture, and a forecast maps to its configured RPS response. The
+engine computes actual matrix rewards. Direct directional forecasting instead
+uses the generic accuracy reward strategy. Both use the same reusable data and
+model components.
 
-The ticker task snapshots records, hashes their full consumed content and splits
-chronologically by target date. Only completed earlier bars and eligible earlier
-news enter an observation. A date-only release becomes available after its entire
-publisher-local date ends, then joins one eligible trading interval. The task
-predicts down/flat/up and scores that forecast. RPS playback instead supplies an
-opponent gesture and earns fresh matrix-game rewards against the live choice.
+## Experiments and artifacts
 
-Numeric Transformer encoders apply Fourier features to values and elapsed
-calendar time. News fusion learns token embeddings. The two-tower model separately
-encodes numeric history and ordered text, with rotary positions in the text tower.
-Masks exclude padding and unavailable periods. Causal attention, calendar gaps,
-token order, empty news and gradients are checked behaviorally.
+The trainer owns configurable chronological target partitions (defaults: 70%
+training, 15% validation, remaining test). Dataset providers never choose splits.
+All seven existing runs retain their IDs, packaged weights and held-out results.
+App-owned TOML catalogues are discovered through metadata-only task catalogues;
+adding a named configuration does not require a new policy class or distribution.
 
-One collector advances each environment. PPO updates from sampled reward traces.
-DQN stores owned transitions, samples its bounded replay buffer, and synchronizes
-an independent target network. Truncations retain their real final observation
-for bootstrapping; true termination suppresses it. Frozen inference copies learned
-parameters, disables gradients and chooses catalogue-order argmax ties.
+New checkpoints record selected input compatibility and consumed-example identity,
+in addition to source provenance. Registered legacy weights are pinned to their
+explicit known input layouts. Reproduction checks validate the experiment data;
+frozen inference may consume another dataset with a compatible selected schema.
+Neural checkpoints export inference weights, not optimizer/replay resume state.
+Tabular resume behavior remains unchanged.
 
-## Artifacts and evidence
-
-Named policy packages own seven trained state dictionaries. The shared trainer
-writes a weights-only CPU checkpoint and JSON report, then reloads the checkpoint
-and verifies decisions against the source model. Replay checks task architecture,
-policy identity and dataset digest. Neural artifacts are inference exports;
-optimizer/replay state and exact neural-training resume are not implemented.
-Existing tabular resume guarantees remain specific to tabular checkpoints.
-
-The [results](../benchmarks/reports/market-rl/README.md) retain source provenance,
-training settings, chronological partitions, baselines, frozen held-out scores
-and news ablations. All seven original runs are retrainable through the installed
-shared CLI. Forecast results describe one historical AAPL sample and one seed;
-they do not establish a news advantage or trading profitability.
+See the [usage guide](train-market-rl.md), [dataset architecture](datasets-architecture.md)
+and [held-out report](../benchmarks/reports/market-rl/README.md). The AAPL results
+remain below the flat-direction baseline; the package structure makes no claim
+that a ticker or additional text necessarily improves predictions.

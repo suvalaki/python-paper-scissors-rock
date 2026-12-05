@@ -76,7 +76,7 @@ For before-and-after comparisons and profiling commands, see the [benchmark guid
 
 The [workspace architecture](architecture.md) explains how the RPS app uses the game engine, policies and datasets. For the mechanics of a learner update or checkpoint, see the [policy and training architecture](docs/policy-architecture.md).
 
-The [deep learning architecture](docs/deep-learning-architecture.md) describes the optional Torch backend packages and lazy policy imports. The [dataset architecture](docs/datasets-architecture.md) explains how training consumes recorded moves. Design proposals cover [remote policies](architecture.md#62-proposed-external-policy-default) and a [supervised next-move predictor](docs/policy-architecture.md#later-neural-predictor).
+The [deep learning architecture](docs/deep-learning-architecture.md) describes the optional Torch modules, dataset field bindings and lazy policy imports. The [dataset architecture](docs/datasets-architecture.md) explains how training consumes recorded moves. Design proposals cover [remote policies](architecture.md#62-proposed-external-policy-default) and a [supervised next-move predictor](docs/policy-architecture.md#later-neural-predictor).
 
 ### Tests and quality checks
 

@@ -37,6 +37,7 @@ tui = ["game-cli[tui]>=0.1,<0.2"]
 benchmarks = ["game-benchmarks>=0.1,<0.2", "pyperf>=2.11,<3"]
 training = ["rps-sarsa-policy[training]>=0.1,<0.2", "rps-q-learning-policy[training]>=0.1,<0.2"]
 learning = ["rps-dqn-policy[learning]", "rps-ppo-policy[learning]", "rps-sarsa-policy[learning]>=0.1,<0.2", "rps-q-learning-policy[learning]>=0.1,<0.2"]
+datasets = ["rps-policy-support[dataset-context]>=0.1,<0.2"]
 
 [project.scripts]
 rock-paper-scissors = "rock_paper_scissors.cli:main"

@@ -47,4 +47,54 @@ PPO updates the actor and critic from sampled actions and rewards. DQN learns fr
 
 At a session close, the policy predicts whether the next close will be down, flat or up. A move within ±0.5% is flat. A correct forecast scores +1 and a mistake scores −1. Each pass revisits the same 353 training targets. Validation and test use the following 76 targets each. The score measures directional accuracy.
 
-The dataset contains 506 daily AAPL bars and 102 dated Apple announcements. A release becomes eligible after its publication day has ended in California. Empty news periods stay empty. See the [dataset source and timing notes](../packages/datasets/aapl-market-news/src/aapl_market_news/fixtures/README.md) and the [held-out results for all seven policies](../benchmarks/reports/market-rl/README.md).
+The dataset contains 506 daily AAPL bars and 102 dated Apple announcements. A release becomes eligible after its publication day has ended in California. Empty news periods stay empty. See the [dataset source and timing notes](../apps/rock-paper-scissors/datasets/aapl-market-news/src/aapl_market_news/fixtures/README.md) and the [held-out results for all seven policies](../benchmarks/reports/market-rl/README.md).
+
+
+## Use the data as context in an RPS match
+
+The same dataset can supply historical numeric/text inputs and a recorded opponent
+gesture to the existing RPS app. This example uses the held-out target offset:
+
+```console
+uv run --locked --group learning --group datasets rock-paper-scissors watch-context --policy market-two-tower --dataset aapl-market-news --start 429 --rounds 12 --format json
+```
+
+The model predicts a direction from permitted history. The app explicitly maps
+that prediction to an RPS response and maps the recorded direction to the opponent
+gesture. Normal engine rules score the actual joint actions. Targets never enter
+the model input. The match stops at the remaining dataset extent.
+
+## Configure fields and datasets
+
+Dataset recipes live in the app's `rps_policy_support/datasets.toml`. They select
+source resources, ticker, publication/exchange conventions and classification
+thresholds. Another ticker can use another recipe without another policy class.
+
+Named model recipes live in the existing PPO/DQN app packages' `instances.toml`.
+They select a dataset ID, model architecture, numeric field order, text fields,
+window, vocabulary/token capacity and calendar field. The trainer discovers these
+names from the installed catalogue; adding a named recipe needs no new Python
+policy implementation or per-instance distribution.
+
+For example, a new PPO entry can use the same dataset with three numeric fields:
+
+```toml
+[[policies]]
+id = "price-subset"
+label = "Selected price inputs"
+dataset = "aapl-market-news"
+[policies.configuration]
+kind = "numeric-mlp"
+width = 32
+[policies.inputs]
+numeric_fields = ["close_return", "volume_change", "elapsed_days"]
+text_fields = []
+window = 8
+calendar_field = "elapsed_days"
+```
+
+Train it with `policy-train train-neural --policy price-subset`. A new field
+selection requires matching trained weights. Unselected extra fields are allowed;
+unknown selected fields, missing required values, reordered inputs and changed
+units are validated explicitly. Providers can publish additional typed numeric
+and text columns; model-specific tokenization and tensors stay outside datasets.

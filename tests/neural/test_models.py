@@ -4,8 +4,8 @@ import pytest
 import torch
 
 from actor_critic_policy import ModelKind, build_model
-from torch_policy_backend.encoders.fourier import FourierMarketProjection
-from torch_policy_backend.encoders.market_attention import MarketAttention
+from neural_policy_support.torch.encoders.fourier import FourierMarketProjection
+from neural_policy_support.torch.encoders.market_attention import MarketAttention
 
 
 @pytest.mark.parametrize("kind", list(ModelKind))

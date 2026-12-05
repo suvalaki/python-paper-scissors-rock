@@ -4,7 +4,7 @@ import asyncio
 import json
 from pathlib import Path
 
-from shell_tests.support import shell
+from shell_tests.support import click, shell
 from textual.widgets import Button, Input
 
 from game_cli.tui.shell.import_screen import ImportScreen
@@ -54,15 +54,15 @@ def test_manifest_import_preview_edits_and_library_refresh(tmp_path: Path) -> No
     async def run() -> None:
         app = shell(tmp_path)
         async with app.run_test(size=(110, 40)) as pilot:
-            await pilot.click("#policies")
+            await click(pilot, "#policies")
             assert isinstance(app.screen, LibraryScreen)
             count = app.screen.table.row_count
-            await pilot.click("#import-policy")
+            await click(pilot, "#import-policy")
             assert isinstance(app.screen, ImportScreen)
             screen = app.screen
             screen.query_one("#import-source", Input).value = str(source)
             await pilot.pause(0.35)
-            await pilot.click("#validate-manifest")
+            await click(pilot, "#validate-manifest")
             assert screen.preview is not None
             assert "custom-rock" in str(screen.message.content)
             assert not screen.query_one("#apply-import", Button).disabled
@@ -73,15 +73,15 @@ def test_manifest_import_preview_edits_and_library_refresh(tmp_path: Path) -> No
             await pilot.pause(0.35)
             assert screen.preview is None
             assert screen.query_one("#apply-import", Button).disabled
-            await pilot.click("#validate-manifest")
+            await click(pilot, "#validate-manifest")
             assert "Cannot import" in str(screen.message.content)
             screen.query_one("#import-source", Input).value = str(source)
             await pilot.pause(0.35)
-            await pilot.click("#validate-manifest")
-            await pilot.click("#apply-import")
+            await click(pilot, "#validate-manifest")
+            await click(pilot, "#apply-import")
             assert app.service.import_target.exists()
             assert app.service.library.entry("custom-rock").label == "Custom rock"
-            await pilot.click("#back")
+            await click(pilot, "#back")
             assert isinstance(app.screen, LibraryScreen)
             assert app.screen.table.row_count == count + 1
 
@@ -95,17 +95,17 @@ def test_saved_table_import_validates_without_loading_a_learner(tmp_path: Path) 
     async def run() -> None:
         app = shell(tmp_path)
         async with app.run_test(size=(110, 40)) as pilot:
-            await pilot.click("#import-policy")
+            await click(pilot, "#import-policy")
             assert isinstance(app.screen, ImportScreen)
             screen = app.screen
             screen.query_one("#import-source", Input).value = str(source)
             screen.query_one("#import-id", Input).value = "trained"
             screen.query_one("#import-label", Input).value = "Trained SARSA"
             await pilot.pause()
-            await pilot.click("#validate-table")
+            await click(pilot, "#validate-table")
             assert screen.preview is not None
             assert not app.service.import_target.exists()
-            await pilot.click("#apply-import")
+            await click(pilot, "#apply-import")
             description = app.service.library.describe("trained")
             assert (
                 description.artifact is not None and description.artifact.history == 0
@@ -141,17 +141,17 @@ def test_report_view_handles_errors_and_reads_an_existing_diagnostic(
     async def run() -> None:
         app = shell(tmp_path)
         async with app.run_test(size=(110, 40)) as pilot:
-            await pilot.click("#reports")
+            await click(pilot, "#reports")
             assert isinstance(app.screen, ReportScreen)
             screen = app.screen
             screen.query_one("#report-path", Input).value = str(
                 tmp_path / "missing.json"
             )
-            await pilot.click("#open-report")
+            await click(pilot, "#open-report")
             assert "Cannot open report" in str(screen.content.content)
             screen.query_one("#report-path", Input).value = str(source)
             await pilot.pause(0.35)
-            await pilot.click("#open-report")
+            await click(pilot, "#open-report")
             assert "fixture-revision" in str(screen.content.content)
             assert "callback diagnostics" in str(screen.content.content).lower()
 

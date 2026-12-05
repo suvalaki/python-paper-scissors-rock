@@ -7,14 +7,14 @@ name = "rps-ppo-policy"
 version = "0.1.0"
 description = "RPS policy bindings and packaged PPO actor weights."
 requires-python = ">=3.13"
-dependencies = ["rps-policy-support>=0.1,<0.2", "rps-game-definition>=0.1,<0.2", "policy-support[settings]>=0.1,<0.2"]
+dependencies = ["actor-critic-policy>=0.1,<0.2", "rps-policy-support[settings,neural]>=0.1,<0.2", "rps-game-definition>=0.1,<0.2", "policy-support[settings]>=0.1,<0.2"]
 
 [project.optional-dependencies]
-training = ["rps-ppo-policy[learning]>=0.1,<0.2", "rps-policy-support[neural-training]>=0.1,<0.2"]
+training = ["rps-ppo-policy[learning]>=0.1,<0.2", "rps-policy-support[neural-training]>=0.1,<0.2", "rps-aapl-market-news>=0.1,<0.2"]
 learning = ["actor-critic-policy[torch]>=0.1,<0.2", "rps-policy-support[neural]>=0.1,<0.2"]
 
-[project.entry-points."policy_training.neural.tasks"]
-rps-mlp = "rps_ppo_policy.training_task:binding"
 
+[project.entry-points."policy_training.neural.catalogues"]
+rps-ppo = "rps_ppo_policy.task_catalogue:PpoCatalogue"
 [tool.hatch.build.targets.wheel]
 packages = ["src/rps_ppo_policy"]

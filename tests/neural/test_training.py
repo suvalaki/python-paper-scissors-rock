@@ -7,6 +7,7 @@ import torch
 
 from actor_critic_policy import ModelKind
 from actor_critic_policy.config import TrainingConfig
+from actor_critic_policy.torch.rollouts import Batch
 from policy_training.neural.checkpoint import (
     ModelSpec,
     load_checkpoint,
@@ -19,7 +20,6 @@ from policy_training.neural.training import (
     train,
 )
 from rps_policy_support.training.neural_environment import RpsEnv
-from torch_ppo_backend.rollouts import Batch
 
 
 def test_bootstrap_discount_and_detached_monte_carlo_returns() -> None:

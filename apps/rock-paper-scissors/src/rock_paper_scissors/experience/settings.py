@@ -14,6 +14,7 @@ from rock_paper_scissors.experience.play_request import PlayRequest
 from rock_paper_scissors.experience.policy_group import PolicyCommands
 from rock_paper_scissors.experience.quick_play import QuickPlay
 from rock_paper_scissors.experience.round_robin import RpsRoundRobin
+from rock_paper_scissors.experience.watch_context import WatchContext
 from rock_paper_scissors.experience.watch_match import WatchMatch
 from rock_paper_scissors.experience.welcome_command import WelcomeCommand
 
@@ -56,6 +57,7 @@ class CommonShellSettings(BaseSettings):
     quick_play: CliSubCommand[QuickPlay]
     policies: CliSubCommand[PolicyCommands]
     watch: CliSubCommand[WatchMatch]
+    watch_context: CliSubCommand[WatchContext]
     round_robin: CliSubCommand[RpsRoundRobin]
     benchmarks: CliSubCommand[BenchmarkCommands]
 

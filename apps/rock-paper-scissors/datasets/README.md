@@ -15,6 +15,7 @@ explicitly registered with the workspace. Generated histories live elsewhere.
 | [seeded-random-actions](seeded-random-actions/README.md) | rps-seeded-random-actions / rps_seeded_random_actions | Gesture and an explicit seed plan |
 | [policy-trajectories](policy-trajectories/README.md) | rps-policy-trajectories / rps_policy_trajectories | App game plus reconstructible policy factories |
 | [stock-close-actions](stock-close-actions/README.md) | rps-stock-close-actions / rps_stock_close_actions | Typed bands, thresholds and exhaustive Gesture mapping |
+| [aapl-market-news](aapl-market-news/README.md) | rps-aapl-market-news / aapl_market_news | Packaged price/news sources and availability conventions |
 
 </div>
 
@@ -31,3 +32,7 @@ artifact storage such as `artifacts/datasets/`; raw snapshots and derived caches
 belong under a separately configured cache root such as `.cache/datasets/`.
 Neither directory is an input-code package. Portable inference tables and resumable
 training checkpoints are separate artifacts with different schemas.
+
+Contextual model recipes live in `rps_policy_support/datasets.toml`. They compose
+source providers with reusable named-field transforms; the policy manifest selects
+the consumed fields. The dataset does not depend on a policy or an app instance.

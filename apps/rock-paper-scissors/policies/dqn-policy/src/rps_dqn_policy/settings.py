@@ -21,8 +21,8 @@ class RpsDqnPolicySettings(HistoryPolicySettings[Gesture]):
             if error.name not in {
                 "torch",
                 "deep_q_policy",
-                "torch_dqn_backend",
-                "torch_policy_backend",
+                "deep_q_policy.torch",
+                "neural_policy_support.torch",
             }:
                 raise
             raise ValueError(

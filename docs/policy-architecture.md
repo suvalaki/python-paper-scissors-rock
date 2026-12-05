@@ -449,12 +449,9 @@ Dataset-backed experiments use the same live collector as policy opponents. Trai
 
 ## Implemented approximate neural policies
 
-PPO and DQN now extend the tabular catalogue through separately packaged Torch
-backends. `neural-policy-support` supplies framework-free inference contracts,
-feature windows, architecture identities and optimization configuration.
-`actor-critic-policy` and `deep-q-policy` expose lazy builders; their `torch`
-extras select only the corresponding numerical implementation. Concrete RPS
-bindings and ticker policy instances own their configuration and trained weights.
+PPO and DQN now extend the tabular catalogue through optional Torch modules in the owning policy and neural-support packages. `neural-policy-support` supplies framework-free inference contracts,
+feature windows, architecture identities and deterministic input projection/tokenization. Optimization configuration is policy-owned.
+`actor-critic-policy` and `deep-q-policy` expose lazy builders; their `torch` extras select shared numerical dependencies and lazy construction loads the selected implementation. Concrete RPS app bindings own named configurations, dataset field selections and trained weights.
 
 The existing trainer handles numeric histories, Fourier numeric Transformers,
 learned news fusion and a two-tower model with rotary text positions. Dataset
@@ -542,5 +539,5 @@ opponent as a negative control. Report predictive quality and resulting rewards
 against simple baselines. Avoid flaky correctness tests based on a stochastic
 model achieving a narrow performance threshold in a short run.
 
-Plain PyTorch remains the supervised neural toolkit. The implemented RL approximation path uses the optional Torch PPO and DQN backends
+Plain PyTorch remains the supervised neural toolkit. The implemented RL approximation path uses the optional Torch modules owned by the PPO and DQN policy packages
 described above. The tabular path retains its skrl integration.

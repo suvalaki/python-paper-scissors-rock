@@ -16,11 +16,11 @@ uv run --locked --group learning policy-train evaluate-neural --policy market-ne
 |---|---|---:|---:|---:|---:|---|
 | [rps-mlp](../../../apps/rock-paper-scissors/policies/ppo-policy/src/rps_ppo_policy/weights.pt) | PPO | 42/64 | 42/64 | 65.6% | +0.656 | [JSON](rps-mlp.json) |
 | [rps-dqn](../../../apps/rock-paper-scissors/policies/dqn-policy/src/rps_dqn_policy/weights.pt) | DQN | 63/64 | 63/64 | 98.4% | +0.984 | [JSON](rps-dqn.json) |
-| [market-mlp](../../../packages/ticker-support/policies/ppo-policy/src/aapl_ppo_policy/weights/market-mlp.pt) | PPO | 23/76 | 21/76 | 27.6% | -0.447 | [JSON](market-mlp.json) |
-| [market-dqn](../../../packages/ticker-support/policies/dqn-policy/src/aapl_dqn_policy/weights/market-dqn.pt) | DQN | 29/76 | 21/76 | 27.6% | -0.447 | [JSON](market-dqn.json) |
-| [market-transformer](../../../packages/ticker-support/policies/ppo-policy/src/aapl_ppo_policy/weights/market-transformer.pt) | PPO | 25/76 | 16/76 | 21.1% | -0.579 | [JSON](market-transformer.json) |
-| [market-news](../../../packages/ticker-support/policies/ppo-policy/src/aapl_ppo_policy/weights/market-news.pt) | PPO | 27/76 | 18/76 | 23.7% | -0.526 | [JSON](market-news.json) |
-| [market-two-tower](../../../packages/ticker-support/policies/ppo-policy/src/aapl_ppo_policy/weights/market-two-tower.pt) | PPO | 29/76 | 21/76 | 27.6% | -0.447 | [JSON](market-two-tower.json) |
+| [market-mlp](../../../apps/rock-paper-scissors/policies/ppo-policy/src/rps_ppo_policy/weights/market-mlp.pt) | PPO | 23/76 | 21/76 | 27.6% | -0.447 | [JSON](market-mlp.json) |
+| [market-dqn](../../../apps/rock-paper-scissors/policies/dqn-policy/src/rps_dqn_policy/weights/market-dqn.pt) | DQN | 29/76 | 21/76 | 27.6% | -0.447 | [JSON](market-dqn.json) |
+| [market-transformer](../../../apps/rock-paper-scissors/policies/ppo-policy/src/rps_ppo_policy/weights/market-transformer.pt) | PPO | 25/76 | 16/76 | 21.1% | -0.579 | [JSON](market-transformer.json) |
+| [market-news](../../../apps/rock-paper-scissors/policies/ppo-policy/src/rps_ppo_policy/weights/market-news.pt) | PPO | 27/76 | 18/76 | 23.7% | -0.526 | [JSON](market-news.json) |
+| [market-two-tower](../../../apps/rock-paper-scissors/policies/ppo-policy/src/rps_ppo_policy/weights/market-two-tower.pt) | PPO | 29/76 | 21/76 | 27.6% | -0.447 | [JSON](market-two-tower.json) |
 
 </div>
 
@@ -30,4 +30,4 @@ uv run --locked --group learning policy-train evaluate-neural --policy market-ne
 
 **Effect of news.** The sample includes 102 dated Apple announcements across 506 sessions. Each record contains an original summary of an issuer announcement. Of the 76 test decisions, 12 had newly available news in the latest interval and 52 had news somewhere in the eight-session history. Clearing all news tokens at evaluation changed 15 fusion decisions and 29 two-tower decisions. Accuracy moved from 18 to 17 correct for fusion and stayed at 21 for the two-tower policy. These runs show that the models use text. They do not establish that news improves forecasting.
 
-The results describe one ticker, one historical holdout and one training seed. The reward scores forecasts rather than trades. The [training guide](../../../docs/train-market-rl.md) gives commands to reproduce or replay a policy. The [dataset notes](../../../packages/datasets/aapl-market-news/src/aapl_market_news/fixtures/README.md) describe sources, timing and coverage.
+The results describe one ticker, one historical holdout and one training seed. The reward scores forecasts rather than trades. The [training guide](../../../docs/train-market-rl.md) gives commands to reproduce or replay a policy. The [dataset notes](../../../apps/rock-paper-scissors/datasets/aapl-market-news/src/aapl_market_news/fixtures/README.md) describe sources, timing and coverage.

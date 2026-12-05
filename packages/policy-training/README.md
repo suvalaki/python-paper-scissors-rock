@@ -32,7 +32,7 @@ The named policy owns its task binding and packaged weights; datasets supply
 source records, and the trainer owns collection, target splits and reports.
 Neural checkpoints export inference weights and do not support exact training
 resume. See the [usage guide](../../docs/train-market-rl.md) and
-[backend boundaries](../../docs/deep-learning-architecture.md).
+[input and package boundaries](../../docs/deep-learning-architecture.md).
 
 ## Commands
 
@@ -178,3 +178,5 @@ project; game definitions live in game-definition. The game CLI owns no trainer.
 The Q policy supplies the existing matrix-train/rock-paper-scissors-train aliases
 without narrowing their earlier mixed-learner behavior. See
 [policy ownership](../../docs/policy-architecture.md).
+
+ChronologicalSettings owns configurable target-date partitions. Registered app catalogues supply named model/dataset/input bindings. New neural exports record both selected input compatibility and consumed-example identity. The recorded adapter and raw dataset pipeline live below the trainer.

@@ -7,21 +7,21 @@ from pathlib import Path
 
 import pytest
 
-from aapl_dqn_policy import named_policy as dqn_policy
-from aapl_ppo_policy import PolicyId, named_policy
 from policy_training.cli import main
 from policy_training.neural.experiments import evaluate_named_policy
+from rps_dqn_policy.instances import named_policy as dqn_policy
+from rps_ppo_policy.instances import named_policies, named_policy
 
 REPORTS = Path(__file__).resolve().parents[2] / "benchmarks" / "reports" / "market-rl"
 
 
-@pytest.mark.parametrize("identity", list(PolicyId))
+@pytest.mark.parametrize("identity", [p.id for p in named_policies()])
 def test_packaged_ppo_replays_its_published_metrics(
-    identity: PolicyId, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    identity: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
     instance = named_policy(identity)
-    report = json.loads((REPORTS / f"{identity.value}.json").read_bytes())
+    report = json.loads((REPORTS / f"{identity}.json").read_bytes())
     with instance.checkpoint() as checkpoint:
         assert (
             hashlib.sha256(checkpoint.read_bytes()).hexdigest()
@@ -30,7 +30,7 @@ def test_packaged_ppo_replays_its_published_metrics(
     assert instance.configuration.kind.value == report["model"]["kind"]
     assert instance.configuration.width == report["model"]["width"]
     assert (
-        json.loads(json.dumps(asdict(evaluate_named_policy(identity.value))))
+        json.loads(json.dumps(asdict(evaluate_named_policy(identity))))
         == report["test"]
     )
 
@@ -89,14 +89,14 @@ def test_policy_train_accepts_both_neural_learners_and_replays_custom_checkpoint
 def test_evaluation_rejects_weights_from_a_different_named_policy(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    wrong = named_policy(PolicyId.MLP)
+    wrong = named_policy("market-mlp")
     with wrong.checkpoint() as source:
         assert (
             main(
                 [
                     "evaluate-neural",
                     "--policy",
-                    PolicyId.NEWS.value,
+                    "market-news",
                     "--checkpoint",
                     str(source),
                 ]

@@ -7,11 +7,11 @@ from torch import Tensor
 
 from actor_critic_policy import ModelKind, build_model
 from actor_critic_policy.config import TrainingConfig
+from actor_critic_policy.torch.training import PPOLearner
 from deep_q_policy import build_q_network
-from torch_dqn_backend.learner import DqnConfig, Learner
-from torch_dqn_backend.replay import Transition
-from torch_policy_backend.inputs import Inputs
-from torch_ppo_backend.training import PPOLearner
+from deep_q_policy.torch.learner import DqnConfig, Learner
+from deep_q_policy.torch.replay import Transition
+from neural_policy_support.torch.inputs import Inputs
 
 
 @dataclass

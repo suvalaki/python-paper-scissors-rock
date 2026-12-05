@@ -11,6 +11,8 @@ import torch
 from pydantic import JsonValue
 
 from actor_critic_policy.config import TrainingConfig
+from actor_critic_policy.torch.network import ActorCritic
+from neural_policy_support.compatibility import require_input_identity
 from policy_training.neural.checkpoint import (
     ModelSpec,
     load_checkpoint,
@@ -23,7 +25,6 @@ from policy_training.neural.training import (
     evaluate,
     train,
 )
-from torch_ppo_backend.network import ActorCritic
 
 
 def make_experiment(identifier: str) -> Experiment:
@@ -95,6 +96,10 @@ def run_experiment(
         }
         if experiment.splits is not None:
             metadata["sessions_sha256"] = experiment.splits.fingerprint
+        if experiment.input_identity is not None:
+            metadata["input_identity"] = experiment.input_identity
+        if experiment.data_identity is not None:
+            metadata["dataset_identity"] = experiment.data_identity
         save_checkpoint(checkpoint, model, spec, metadata)
         restored = _restore_verified(checkpoint, model, spec, metadata)
         test = evaluate(restored, experiment.test, summary.majority_action, test_seed)
@@ -148,6 +153,16 @@ def evaluate_checkpoint(path: Path, expected: str | None = None) -> EvaluationRe
     if replace(task.model, width=spec.width) != spec:
         raise ValueError("checkpoint architecture does not match its task")
     experiment = task.experiment()
+    require_input_identity(
+        experiment.input_identity,
+        metadata.get("input_identity"),
+        task.legacy_input_identity,
+    )
+    if (
+        "dataset_identity" in metadata
+        and metadata["dataset_identity"] != experiment.data_identity
+    ):
+        raise ValueError("dataset fingerprint differs from the consumed examples")
     if (
         experiment.splits is not None
         and metadata["sessions_sha256"] != experiment.splits.fingerprint

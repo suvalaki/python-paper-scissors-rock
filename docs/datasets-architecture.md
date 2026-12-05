@@ -27,16 +27,17 @@ Persistent provider caches, prior-history initialization, adaptive trajectory ge
 
 `daily-market-news` publishes typed daily `MarketSession` histories with file
 digests, ticker, time zones and news availability provenance. The separate
-`aapl-market-news` dataset packages the historical sample; neither provider
+app-owned `rps-aapl-market-news` dataset packages the historical sample; neither provider
 imports a policy, trainer or tensor framework. Date-only announcements become
 eligible after the entire publisher-local date ends and join one eligible
 trading interval. Empty periods remain empty.
 
-The ticker task consumes these records for chronological forecasts; it owns
-feature windows, target dates and rewards. Model packages own encoders, and the
-existing trainer owns fitting and evaluation. See the
+`market-direction-examples` transforms these records into named numeric/text
+observations and separate future direction targets. The application binds fields
+to a compatible policy schema and selects a reward strategy. Model packages own
+encoders; the trainer owns chronological partitions, fitting and evaluation. See the
 [neural boundaries](deep-learning-architecture.md) and
-[source notes](../packages/datasets/aapl-market-news/src/aapl_market_news/fixtures/README.md).
+[source notes](../apps/rock-paper-scissors/datasets/aapl-market-news/src/aapl_market_news/fixtures/README.md).
 
 ## Input and dependency boundaries
 

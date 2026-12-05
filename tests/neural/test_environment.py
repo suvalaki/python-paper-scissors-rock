@@ -9,8 +9,14 @@ from pettingzoo.test import parallel_api_test
 
 from aapl_market_news.settings import AaplMarketNewsSettings
 from daily_market_news.models import MarketSession
+from game_pettingzoo.prediction.accuracy import AccuracyRule
+from game_pettingzoo.prediction.encoding import ArrayProjection
+from game_pettingzoo.prediction.recorded import RecordedPredictionEnv
+from market_direction_examples.builder import MarketExamplesBuilder
+from neural.support import market_environment
+from rps_policy_support.input_settings import InputSettings
 from rps_policy_support.training.neural_environment import RpsEnv
-from ticker_support.environment import MarketEnv, without_news
+from stock_close_actions.bands import DirectionBand
 
 
 def sessions() -> tuple[MarketSession, ...]:
@@ -54,7 +60,7 @@ def test_synthetic_rps_uses_simultaneous_feedback_and_masked_history() -> None:
 
 def test_market_split_masks_and_chronological_evaluation() -> None:
     records = sessions()
-    env = MarketEnv(records, 1, 4, window=2)
+    env = market_environment(records, 1, 4, window=2)
     initial, infos = env.reset()
     assert infos["policy"] == {} and initial["policy"]["mask"].tolist() == [0, 1]
     for index, direction in ((1, 1), (2, 2), (3, 0)):
@@ -66,7 +72,7 @@ def test_market_split_masks_and_chronological_evaluation() -> None:
         }
         assert rew["policy"] == 1 and not trunc["policy"]
         assert term["policy"] == (index == 3)
-    env = MarketEnv(records, 2, 3, window=2)
+    env = market_environment(records, 2, 3, window=2)
     assert env.reset()[1]["policy"] == {"previous_target": 1}
     obs, _, term, _, _ = env.step({"policy": 0})
     assert term["policy"] and obs["policy"]["numeric"][-1, 5] == 3
@@ -81,8 +87,8 @@ def test_future_data_cannot_change_decision_and_masked_ablation_is_local() -> No
         replace(records[2], close=50.0, low=49.0, news=()),
         *records[3:],
     )
-    original = MarketEnv(records, 2, 3)
-    other = MarketEnv(changed, 2, 3)
+    original = market_environment(records, 2, 3)
+    other = market_environment(changed, 2, 3)
     baseline, _ = original.reset()
     future_changed, _ = other.reset()
     for key in ("news", "numeric", "mask"):
@@ -91,7 +97,7 @@ def test_future_data_cannot_change_decision_and_masked_ablation_is_local() -> No
         )
     assert original.step({"policy": 2})[1]["policy"] == 1.0
     assert other.step({"policy": 2})[1]["policy"] == -1.0
-    ablated = without_news(original)
+    ablated = market_environment(tuple(replace(row, news=()) for row in records), 2, 3)
     blinded, _ = ablated.reset()
     assert baseline["policy"]["news"].any() and not blinded["policy"]["news"].any()
     np.testing.assert_array_equal(
@@ -113,3 +119,20 @@ def test_invalid_actions_preserve_episode_state() -> None:
         with pytest.raises(ValueError):
             env.step(bad)
     assert env.step({"policy": 2})[4]["policy"]["sample_id"] == "1"
+
+
+@pytest.mark.parametrize("start", (0, 1))
+def test_recorded_outcome_must_be_available_before_next_decision(start: int) -> None:
+    examples = MarketExamplesBuilder(sessions(), "TEST").build().history.snapshot()
+    changed = (
+        replace(examples[0], target_at=examples[1].decision_at + timedelta(seconds=1)),
+        *examples[1:],
+    )
+    with pytest.raises(ValueError, match="outcome before the next decision"):
+        RecordedPredictionEnv(
+            changed,
+            ArrayProjection(InputSettings().projection()),
+            AccuracyRule(tuple(DirectionBand)),
+            start=start,
+            stop=2,
+        )

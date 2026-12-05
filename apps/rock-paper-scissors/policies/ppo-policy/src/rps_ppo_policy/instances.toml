@@ -1,0 +1,70 @@
+schema_version = 1
+
+[[policies]]
+id = "market-mlp"
+label = "AAPL price history MLP"
+dataset = "aapl-market-news"
+legacy_input_identity = "5c37c494f0af4a7c95e07fe725db55598e6a650b6ad12f3c42731a408570e3fd"
+
+[policies.configuration]
+kind = "numeric-mlp"
+width = 32
+
+[policies.inputs]
+numeric_fields = ["open_return", "intraday_return", "price_range", "close_return", "volume_change", "elapsed_days"]
+text_fields = []
+window = 8
+vocabulary_size = 4096
+token_count = 24
+calendar_field = "elapsed_days"
+[[policies]]
+id = "market-transformer"
+label = "AAPL Fourier price transformer"
+dataset = "aapl-market-news"
+legacy_input_identity = "5c37c494f0af4a7c95e07fe725db55598e6a650b6ad12f3c42731a408570e3fd"
+
+[policies.configuration]
+kind = "numeric-transformer"
+width = 32
+
+[policies.inputs]
+numeric_fields = ["open_return", "intraday_return", "price_range", "close_return", "volume_change", "elapsed_days"]
+text_fields = []
+window = 8
+vocabulary_size = 4096
+token_count = 24
+calendar_field = "elapsed_days"
+[[policies]]
+id = "market-news"
+label = "AAPL price and news fusion"
+dataset = "aapl-market-news"
+legacy_input_identity = "d06fb730678a5168b2cc45ab509c66bc023ba86f84855494a7d95cd6b3693db3"
+
+[policies.configuration]
+kind = "news-fusion"
+width = 32
+
+[policies.inputs]
+numeric_fields = ["open_return", "intraday_return", "price_range", "close_return", "volume_change", "elapsed_days"]
+text_fields = ["headlines"]
+window = 8
+vocabulary_size = 4096
+token_count = 24
+calendar_field = "elapsed_days"
+[[policies]]
+id = "market-two-tower"
+label = "AAPL price and news towers"
+dataset = "aapl-market-news"
+legacy_input_identity = "d06fb730678a5168b2cc45ab509c66bc023ba86f84855494a7d95cd6b3693db3"
+
+[policies.configuration]
+kind = "two-tower"
+width = 32
+
+[policies.inputs]
+numeric_fields = ["open_return", "intraday_return", "price_range", "close_return", "volume_change", "elapsed_days"]
+text_fields = ["headlines"]
+window = 8
+vocabulary_size = 4096
+token_count = 24
+calendar_field = "elapsed_days"

@@ -173,6 +173,27 @@ class RpsExperience:
             first, PolicyPlan(policy), policy_identity(entry), duration, seed
         )
 
+    def context_match(
+        self,
+        policy: str,
+        dataset: str | None,
+        start: int,
+        rounds: int,
+        seed: int | None = None,
+    ) -> PreparedMatch[Gesture]:
+        try:
+            from rock_paper_scissors.experience.context_match import (
+                prepare_context_match,
+            )
+
+            return prepare_context_match(
+                policy, dataset, start, rounds, seed, self.configuration.history_limit
+            )
+        except ModuleNotFoundError as error:
+            raise ValueError(
+                "Install rock-paper-scissors[learning,datasets] to watch a model with dataset context."
+            ) from error
+
     def recorded_match(
         self,
         arguments: DatasetPlaybackArguments,

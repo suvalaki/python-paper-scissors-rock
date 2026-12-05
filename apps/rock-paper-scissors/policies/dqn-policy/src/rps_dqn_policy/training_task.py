@@ -15,7 +15,7 @@ def checkpoint() -> AbstractContextManager[Path]:
 
 def binding(identifier: str) -> DqnTask:
     if identifier != "rps-dqn":
-        raise ValueError(f"Unsupported RPS training task {identifier!r}")
+        return recorded_binding(identifier)
     return DqnTask(
         identifier,
         make_experiment,
@@ -25,4 +25,26 @@ def binding(identifier: str) -> DqnTask:
         discount=0.9,
         build=build_network,
         checkpoint=checkpoint,
+    )
+
+
+def recorded_binding(identifier: str) -> DqnTask:
+    from functools import partial
+
+    from rps_dqn_policy.instances import named_policy
+    from rps_policy_support.training.recorded import forecast_experiment
+
+    instance = named_policy(identifier)
+    projection = instance.inputs.projection()
+    return DqnTask(
+        identifier,
+        partial(forecast_experiment, instance.dataset, projection),
+        len(projection.names),
+        3,
+        instance.configuration.width,
+        instance.configuration.discount,
+        partial(instance.build, len(projection.names)),
+        instance.checkpoint,
+        projection.window,
+        instance.legacy_input_identity,
     )

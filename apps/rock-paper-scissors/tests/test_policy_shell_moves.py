@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Literal
 
 import pytest
-from shell_tests.support import finished, match_screen, prompt, shell, wait_for
+from shell_tests.support import click, finished, match_screen, prompt, shell, wait_for
 from textual.widgets import Button
 
 from game_cli.tui.messages import PromptRequested
@@ -25,7 +25,7 @@ def test_move_buttons_play_three_rounds_and_escape_returns_home(
             assert not match.query("#pause, #resume, #step, #match-pace")
             for selector in ("#move-2", "#move-1", "#move-3"):
                 await prompt(pilot, match)
-                assert await pilot.click(selector)
+                assert await click(pilot, selector)
             await finished(pilot, match)
             result = match.state.statistics.snapshot()
             assert result.completed_rounds == 3
@@ -83,7 +83,7 @@ def test_delayed_input_messages_keep_next_round_buttons_and_focus_usable(
                 for button in match.query("#move-1, #move-2, #move-3")
             )
             assert match.state.statistics.snapshot().completed_rounds == 1
-            assert await pilot.click("#move-1")
+            assert await click(pilot, "#move-1")
             await prompt(pilot, match)
             await pilot.press("s")
             await finished(pilot, match)

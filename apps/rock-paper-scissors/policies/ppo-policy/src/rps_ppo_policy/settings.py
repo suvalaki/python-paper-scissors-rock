@@ -21,8 +21,8 @@ class RpsPpoPolicySettings(HistoryPolicySettings[Gesture]):
             if error.name not in {
                 "torch",
                 "actor_critic_policy",
-                "torch_ppo_backend",
-                "torch_policy_backend",
+                "actor_critic_policy.torch",
+                "neural_policy_support.torch",
             }:
                 raise
             raise ValueError(

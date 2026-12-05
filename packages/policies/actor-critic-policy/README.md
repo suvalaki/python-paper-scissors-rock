@@ -1,12 +1,10 @@
-# Discrete actor–critic policy
+# PPO policy
 
-The actor scores available actions and the critic estimates state value. A configuration selects an encoder for numeric history, price and news fusion, or separate numeric and text towers. PPO updates the network from sampled actions and rewards. An application supplies the observations, action catalogue and checkpoint.
+Base configuration and factories load without Torch. The optional `actor-critic-policy[torch]`
+extra selects shared `neural-policy-support[torch]`. This policy owns its actor/critic network and PPO optimization
+under its own `torch` namespace; construction imports those modules on demand.
 
-Instances: [RPS PPO](../../../apps/rock-paper-scissors/policies/ppo-policy/) and [AAPL PPO](../../../packages/ticker-support/policies/ppo-policy/).
-
-Base imports expose architecture identities, validated optimization settings and
-lazy factories without installing Torch. Install `actor-critic-policy[torch]` to
-construct or train a model. The numerical implementation lives in
-`torch-ppo-backend`; shared encoders and inference live in `torch-policy-backend`.
-The builder imports only the selected encoder. Neither backend imports a dataset,
-concrete policy instance or the trainer.
+The app owns input schemas, dataset bindings, named configurations and trained
+artifacts. A ticker identifies training provenance, not a policy implementation.
+See [the app bindings](../../../apps/rock-paper-scissors/policies/README.md) and
+[neural architecture](../../../docs/deep-learning-architecture.md).

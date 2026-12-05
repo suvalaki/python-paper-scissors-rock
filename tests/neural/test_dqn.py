@@ -5,7 +5,9 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from policy_training.neural.environments.base import FEATURES, empty_window
+from deep_q_policy.torch.learner import DqnConfig, Learner, bellman_targets
+from deep_q_policy.torch.replay import Replay, Transition
+from game_pettingzoo.prediction.base import FEATURES, empty_window
 from policy_training.neural.training import Inputs
 from policy_training.neural.value_learning.experiment import (
     QCheckpoint,
@@ -13,8 +15,6 @@ from policy_training.neural.value_learning.experiment import (
     save_policy,
 )
 from policy_training.neural.value_learning.policy import QPolicy
-from torch_dqn_backend.learner import DqnConfig, Learner, bellman_targets
-from torch_dqn_backend.replay import Replay, Transition
 
 
 def test_bellman_targets_stop_only_at_true_termination() -> None:

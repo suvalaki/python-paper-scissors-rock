@@ -30,10 +30,10 @@ def recipe(settings: OpponentSettings) -> PolicyRecipe[Gesture]:
         return ConfiguredRecipe(settings, LearningDependencies("rps-q-learning-policy"))
     if isinstance(settings, RpsPpoPolicySettings):
         return ConfiguredRecipe(
-            settings, NeuralDependencies("torch_ppo_backend", "rps-ppo-policy")
+            settings, NeuralDependencies("actor_critic_policy.torch", "rps-ppo-policy")
         )
     if isinstance(settings, RpsDqnPolicySettings):
         return ConfiguredRecipe(
-            settings, NeuralDependencies("torch_dqn_backend", "rps-dqn-policy")
+            settings, NeuralDependencies("deep_q_policy.torch", "rps-dqn-policy")
         )
     return ConfiguredRecipe(settings, ReadyDependencies())

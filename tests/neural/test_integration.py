@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from aapl_market_news.settings import AaplMarketNewsSettings
-from ticker_support.environment import MarketEnv
+from neural.support import market_environment
 
 
 @pytest.mark.parametrize(("move", "action"), [(-0.02, 0), (0.0, 1), (0.02, 2)])
@@ -26,8 +26,8 @@ def test_unseen_next_close_changes_reward_but_not_observation(
         news=(),
     )
     alternate = (*sessions[:target], counterfactual, *sessions[target + 1 :])
-    original_env = MarketEnv(sessions, start=target, stop=target + 1)
-    alternate_env = MarketEnv(alternate, start=target, stop=target + 1)
+    original_env = market_environment(sessions, start=target, stop=target + 1)
+    alternate_env = market_environment(alternate, start=target, stop=target + 1)
     original_obs, _ = original_env.reset(seed=3)
     alternate_obs, _ = alternate_env.reset(seed=3)
     for key in ("numeric", "news", "mask"):
@@ -50,8 +50,8 @@ def test_holdout_observation_includes_only_news_available_at_cutoff() -> None:
         *sessions[source + 1 :],
     )
     for target in (source, source + 1):
-        env = MarketEnv(sessions, start=target, stop=target + 1)
-        masked = MarketEnv(without_news, start=target, stop=target + 1)
+        env = market_environment(sessions, start=target, stop=target + 1)
+        masked = market_environment(without_news, start=target, stop=target + 1)
         observed, _ = env.reset(seed=27)
         masked_obs, _ = masked.reset(seed=27)
         obs, other = observed["policy"], masked_obs["policy"]
@@ -63,16 +63,23 @@ def test_holdout_observation_includes_only_news_available_at_cutoff() -> None:
 
 
 def test_every_market_model_scores_identical_target_sessions() -> None:
-    from aapl_dqn_policy import named_policy as dqn_policy
-    from aapl_ppo_policy import PolicyId
     from policy_training.neural.experiments import make_experiment
-    from ticker_support.split_report import MarketSplits
+    from policy_training.neural.partitions import DatasetSplits
+    from rps_dqn_policy.instances import named_policy as dqn_policy
+    from rps_ppo_policy.instances import named_policies
 
-    runs = [*(identity.value for identity in PolicyId), dqn_policy().id]
+    runs = [*(instance.id for instance in named_policies()), dqn_policy().id]
     splits = [make_experiment(run).splits for run in runs]
     reference = splits[0]
-    assert isinstance(reference, MarketSplits)
-    assert all(current == reference for current in splits)
+    assert isinstance(reference, DatasetSplits)
+    assert all(
+        isinstance(current, DatasetSplits)
+        and current.train == reference.train
+        and current.validation == reference.validation
+        and current.test == reference.test
+        and current.fingerprint == reference.fingerprint
+        for current in splits
+    )
     sessions = AaplMarketNewsSettings().builder().build().history.snapshot()
     dates = [session.date.isoformat() for session in sessions]
     cursor = 1
@@ -95,7 +102,7 @@ def test_evaluation_matches_independent_close_to_close_counts() -> None:
 
     sessions = AaplMarketNewsSettings().builder().build().history.snapshot()
     start, stop = len(sessions) - 12, len(sessions)
-    env_factory = partial(MarketEnv, sessions, start=start, stop=stop)
+    env_factory = partial(market_environment, sessions, start=start, stop=stop)
     model = build_model(ModelKind.NUMERIC_MLP, numeric_dim=6, vocab_size=4096)
     # A constant policy gives an independently calculable action and score.
     with torch.no_grad():

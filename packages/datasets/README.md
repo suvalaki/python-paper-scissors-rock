@@ -22,7 +22,9 @@ state. Dataset imports and tests do not fetch external data or advance a shared
 live environment.
 
 `daily-market-news` adds causal daily bars and dated issuer announcements through
-the same history contracts. The separately packaged `aapl-market-news` instance
-supplies CSVs, source provenance and exchange/publication conventions. Both stay
-independent of tensor backends and training code. The ticker task and neural
-policies consume these datasets through the existing shared trainer.
+the same history contracts. The app-owned `rps-aapl-market-news` instance supplies
+CSVs, source provenance and exchange/publication conventions.
+[market-direction-examples](market-direction-examples/README.md) transforms typed
+records into named numeric/text observations and separate future targets. These
+providers stay independent of tensor frameworks and training code. The app binds
+their outputs to generic neural policies and the existing trainer.

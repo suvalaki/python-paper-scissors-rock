@@ -3,11 +3,11 @@
 from collections.abc import Callable
 from contextlib import closing
 
-from policy_training.neural.environments.base import AGENT, ChoiceEnv
+from deep_q_policy.torch.learner import DqnConfig, Learner
+from deep_q_policy.torch.replay import Transition
+from game_pettingzoo.prediction.base import AGENT, ChoiceEnv
 from policy_training.neural.training import Inputs, TrainingSummary
 from policy_training.neural.value_learning.policy import QPolicy
-from torch_dqn_backend.learner import DqnConfig, Learner
-from torch_dqn_backend.replay import Transition
 
 
 def train_dqn(

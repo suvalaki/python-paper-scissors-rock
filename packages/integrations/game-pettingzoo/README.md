@@ -36,3 +36,13 @@ once; after handing it to [game-skrl](../game-skrl/README.md), interact through
 that collection only. This package imports no Torch, skrl, CLI or concrete policy.
 It depends on the engine, framework-free policy support, PettingZoo, Gymnasium and
 NumPy. Neither integration is a dependency of baseline gameplay.
+
+
+## Recorded prediction adapter
+
+The optional `prediction` extra adds generic recorded episodes. A
+`RecordedPredictionEnv[InputT, TargetT]` receives immutable examples, an injected
+array projection and an `OutcomeRule[TargetT]`. It reveals targets only after
+actions. `AccuracyRule` scores categorical forecasts; `MatrixOutcomeRule` reuses
+engine matrix rules. Input dimensions derive from the selected projection.
+Neither adapter imports a concrete source, app, model or learner.

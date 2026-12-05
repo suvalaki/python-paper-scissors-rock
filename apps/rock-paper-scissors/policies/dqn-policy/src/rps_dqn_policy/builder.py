@@ -1,12 +1,12 @@
 """Construct the RPS network and restore its packaged training output."""
 
 from deep_q_policy import build_q_network
+from deep_q_policy.torch.network import DeepQNetwork
 from game_engine.domain.choices import ChoiceCatalogue
+from neural_policy_support.torch.window import WindowPolicy
 from rps_game_definition.game import Gesture
 from rps_policy_support.neural import RpsNetworkPolicy
 from rps_policy_support.weights import load_parameters
-from torch_dqn_backend.network import DeepQNetwork
-from torch_policy_backend.window import WindowPolicy
 
 
 def build_network(width: int) -> DeepQNetwork:

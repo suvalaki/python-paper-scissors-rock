@@ -10,13 +10,13 @@ from typing import TYPE_CHECKING
 import torch
 from torch import Tensor
 
-from policy_training.neural.environments.base import ChoiceEnv, Observation
-from torch_policy_backend.inputs import Inputs as TensorInputs
+from game_pettingzoo.prediction.base import ChoiceEnv, Observation
+from neural_policy_support.torch.inputs import Inputs as TensorInputs
 
 if TYPE_CHECKING:
     from actor_critic_policy.config import TrainingConfig
-    from torch_ppo_backend.network import ActorCritic
-    from torch_ppo_backend.training import PPOLearner
+    from actor_critic_policy.torch.network import ActorCritic
+    from actor_critic_policy.torch.training import PPOLearner
 
 
 @dataclass(frozen=True)
@@ -112,7 +112,7 @@ def train(
     model: ActorCritic, env_factory: Callable[[], ChoiceEnv], config: TrainingConfig
 ) -> TrainingSummary:
     """Use only observed action rewards for optimization; count revealed labels for the baseline."""
-    from torch_ppo_backend.training import PPOLearner
+    from actor_critic_policy.torch.training import PPOLearner
 
     learner = PPOLearner(model, config)
     total_reward = 0.0

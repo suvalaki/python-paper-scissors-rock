@@ -1,0 +1,20 @@
+schema_version = 1
+
+[[policies]]
+id = "market-dqn"
+label = "AAPL deep Q-network"
+dataset = "aapl-market-news"
+legacy_input_identity = "5c37c494f0af4a7c95e07fe725db55598e6a650b6ad12f3c42731a408570e3fd"
+
+[policies.configuration]
+kind = "numeric-mlp"
+width = 32
+discount = 0.0
+
+[policies.inputs]
+numeric_fields = ["open_return", "intraday_return", "price_range", "close_return", "volume_change", "elapsed_days"]
+text_fields = []
+window = 8
+vocabulary_size = 4096
+token_count = 24
+calendar_field = "elapsed_days"

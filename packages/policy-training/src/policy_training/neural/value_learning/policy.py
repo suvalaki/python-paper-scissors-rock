@@ -3,9 +3,9 @@
 import torch
 
 from deep_q_policy import build_q_network
-from policy_training.neural.environments.base import FEATURES, Observation
+from deep_q_policy.torch.network import DeepQNetwork
+from game_pettingzoo.prediction.base import FEATURES, Observation
 from policy_training.neural.training import Inputs
-from torch_dqn_backend.network import DeepQNetwork
 
 
 class QPolicy(DeepQNetwork):

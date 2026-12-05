@@ -28,3 +28,10 @@ when their learning extra is installed.
 
 See [training ownership](../../../docs/policy-architecture.md) and
 [dataset consumption](../../../docs/datasets-architecture.md).
+
+
+The PPO/DQN packages also own generic named model recipes in `instances.toml` and
+their `weights/` resources. Dataset IDs and field selections are configuration;
+there are no Apple-specific policy implementations. The task catalogue discovers
+new recipe IDs without per-model entry points. Use `watch-context` for a model
+whose price/news inputs require a dataset context binding.

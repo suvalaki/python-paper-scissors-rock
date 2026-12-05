@@ -7,7 +7,7 @@ from tempfile import NamedTemporaryFile
 import torch
 
 from actor_critic_policy import ModelKind, build_model
-from torch_ppo_backend.network import ActorCritic
+from actor_critic_policy.torch.network import ActorCritic
 
 
 @dataclass(frozen=True)

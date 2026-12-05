@@ -19,7 +19,7 @@ import sys
 blocked = json.loads(sys.argv[1])
 class Guard(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in blocked:
+        if any(fullname == name or fullname.startswith(name + '.') for name in blocked):
             raise AssertionError('unexpected dependency: ' + fullname)
         return None
 sys.meta_path.insert(0, Guard())
@@ -40,8 +40,8 @@ def test_settings_catalogues_datasets_and_help_without_learning_frameworks() -> 
 from actor_critic_policy import ModelKind
 from actor_critic_policy.config import TrainingConfig
 from deep_q_policy.config import DqnConfig
-from aapl_ppo_policy import named_policies
-from aapl_dqn_policy import named_policy
+from rps_ppo_policy.instances import named_policies
+from rps_dqn_policy.instances import named_policy
 from aapl_market_news.settings import AaplMarketNewsSettings
 from rps_policy_support.neural import RpsNetworkPolicy
 from rock_paper_scissors.library.repository import RpsPolicyLibrary
@@ -65,9 +65,9 @@ except SystemExit as result:
             "game_skrl",
             "pettingzoo",
             "game_pettingzoo",
-            "torch_policy_backend",
-            "torch_ppo_backend",
-            "torch_dqn_backend",
+            "neural_policy_support.torch",
+            "actor_critic_policy.torch",
+            "deep_q_policy.torch",
         ),
     )
 
@@ -79,10 +79,10 @@ from actor_critic_policy import ModelKind, build_model
 model = build_model(ModelKind.NUMERIC_MLP, 2, 3, action_count=5, width=8)
 assert model.action_count == 5
 assert next(model.parameters()).device.type == 'cpu'
-assert 'torch_policy_backend.encoders.two_tower' not in sys.modules
-assert 'torch_policy_backend.encoders.news_fusion' not in sys.modules
+assert 'neural_policy_support.torch.encoders.two_tower' not in sys.modules
+assert 'neural_policy_support.torch.encoders.news_fusion' not in sys.modules
 """,
-        ("torch_dqn_backend", "skrl", "policy_training", "aapl_market_news"),
+        ("deep_q_policy.torch", "skrl", "policy_training", "aapl_market_news"),
     )
 
 
@@ -96,7 +96,7 @@ with TemporaryDirectory() as directory:
     report = run_dqn('rps-dqn', Path(directory), 1, 11, 8)
     assert report.training.steps == 64
 """,
-        ("torch_ppo_backend", "skrl", "skrl_policy_support", "game_skrl"),
+        ("actor_critic_policy.torch", "skrl", "skrl_policy_support", "game_skrl"),
     )
 
 
@@ -106,13 +106,11 @@ with TemporaryDirectory() as directory:
         "packages/neural-policy-support",
         "packages/policies/actor-critic-policy",
         "packages/policies/deep-q-policy",
-        "packages/ticker-support/policies/ppo-policy",
-        "packages/ticker-support/policies/dqn-policy",
         "apps/rock-paper-scissors/policies/ppo-policy",
         "apps/rock-paper-scissors/policies/dqn-policy",
         "packages/datasets/daily-market-news",
-        "packages/datasets/aapl-market-news",
-        "packages/ticker-support",
+        "apps/rock-paper-scissors/datasets/aapl-market-news",
+        "packages/datasets/market-direction-examples",
         "packages/policy-training",
     ),
 )
@@ -128,19 +126,17 @@ def test_lightweight_distributions_do_not_require_a_tensor_framework(
     )
 
 
-def test_backends_do_not_depend_on_policy_instances_or_the_trainer() -> None:
-    for path in (ROOT / "packages/backends").glob("*/pyproject.toml"):
-        document = tomllib.loads(path.read_text())
-        assert not any(
-            dependency.startswith(
-                (
-                    "aapl-",
-                    "rps-",
-                    "policy-training",
-                    "actor-critic-policy",
-                    "deep-q-policy",
-                )
-            )
-            for dependency in document["project"]["dependencies"]
+def test_shared_neural_support_does_not_depend_on_app_or_trainer() -> None:
+    document = tomllib.loads(
+        (ROOT / "packages/neural-policy-support/pyproject.toml").read_text()
+    )
+    requirements = tuple(document["project"]["dependencies"])
+    assert not any(
+        item.startswith(
+            ("rps-", "aapl-", "policy-training", "actor-critic-policy", "deep-q-policy")
         )
+        for item in requirements
+    )
+    assert not (ROOT / "packages/backends").exists()
+    assert not (ROOT / "packages/ticker-support").exists()
     assert {path.name for path in (ROOT / "apps").iterdir()} == {"rock-paper-scissors"}

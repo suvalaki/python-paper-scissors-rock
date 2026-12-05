@@ -3,7 +3,7 @@
 import asyncio
 from pathlib import Path
 
-from shell_tests.support import finished, match_screen, prompt, shell, submit
+from shell_tests.support import click, finished, match_screen, prompt, shell, submit
 from textual.containers import Horizontal
 from textual.widgets import Checkbox, DataTable, Input, Static
 
@@ -21,15 +21,15 @@ def test_home_rules_library_details_and_named_match(tmp_path: Path) -> None:
         app = shell(tmp_path)
         async with app.run_test(size=(110, 40)) as pilot:
             assert isinstance(app.screen, HomeScreen)
-            await pilot.click("#how-to-play")
+            await click(pilot, "#how-to-play")
             assert isinstance(app.screen, InstructionsScreen)
             assert "Paper beats rock" in str(app.screen.view.widget.content)
             assert "ONE shortcut" in str(app.screen.view.widget.content)
             assert "Do not type full move names" in str(app.screen.view.widget.content)
             assert "--forever" not in str(app.screen.view.widget.content)
             assert "Enter a listed action name or number" in app.service.instructions()
-            await pilot.click("#back")
-            await pilot.click("#policies")
+            await click(pilot, "#back")
+            await click(pilot, "#policies")
             assert isinstance(app.screen, LibraryScreen)
             table = app.screen.query_one(DataTable)
             assert table.row_count == len(app.service.library.entries)
@@ -38,11 +38,11 @@ def test_home_rules_library_details_and_named_match(tmp_path: Path) -> None:
             await pilot.press("enter")
             assert isinstance(app.screen, PolicyDetailsScreen)
             assert "fixed-rock" in str(app.screen.view.widget.content)
-            await pilot.click("#play-policy")
+            await click(pilot, "#play-policy")
             assert isinstance(app.screen, SetupScreen)
             app.screen.query_one("#until-exit", Checkbox).value = False
             app.screen.query_one("#rounds", Input).value = "1"
-            await pilot.click("#play-selected")
+            await click(pilot, "#play-selected")
             match = match_screen(app)
             await prompt(pilot, match)
             await submit(pilot, match, "paper")
@@ -60,7 +60,7 @@ def test_home_rules_library_details_and_named_match(tmp_path: Path) -> None:
             match.pause()
             match.step()
             assert str(match.message.content) == message
-            await pilot.click("#back-home")
+            await click(pilot, "#back-home")
             assert isinstance(app.screen, HomeScreen)
         assert match.thread_finished.is_set()
 
@@ -72,12 +72,12 @@ def test_setup_random_opponent_is_the_seeded_library_selection(tmp_path: Path) -
         app = shell(tmp_path)
         expected = app.service.library.select_random(seed=17).id
         async with app.run_test(size=(110, 40)) as pilot:
-            await pilot.click("#play")
+            await click(pilot, "#play")
             assert isinstance(app.screen, SetupScreen)
             app.screen.query_one("#until-exit", Checkbox).value = False
             app.screen.query_one("#rounds", Input).value = "1"
             app.screen.query_one("#seed", Input).value = "17"
-            await pilot.click("#random-opponent")
+            await click(pilot, "#random-opponent")
             match = match_screen(app)
             await prompt(pilot, match)
             identity = match.match.information.participants.second
@@ -93,16 +93,16 @@ def test_setup_validation_keeps_the_form_available(tmp_path: Path) -> None:
     async def run() -> None:
         app = shell(tmp_path)
         async with app.run_test(size=(110, 40)) as pilot:
-            await pilot.click("#play")
+            await click(pilot, "#play")
             assert isinstance(app.screen, SetupScreen)
             app.screen.query_one("#until-exit", Checkbox).value = False
             app.screen.query_one("#rounds", Input).value = "0"
-            await pilot.click("#play-selected")
+            await click(pilot, "#play-selected")
             assert isinstance(app.screen, SetupScreen)
             assert "Cannot start" in str(app.screen.message.content)
             app.screen.query_one("#rounds", Input).value = "1"
             app.screen.query_one("#until-exit", Checkbox).value = False
-            await pilot.click("#back")
+            await click(pilot, "#back")
             assert isinstance(app.screen, HomeScreen)
 
     asyncio.run(run())
