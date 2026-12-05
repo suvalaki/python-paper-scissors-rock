@@ -27,7 +27,11 @@ The game loads the built-ins first. Later files can replace an opponent with the
 
 ## Playing and watching
 
-In the TUI, **Play** lets you choose your moves. **Watch** lets you choose both policies. To start directly in Watch:
+In the TUI, **Play** lets you choose your moves. Press **W** from the home screen to set up **Watch**. Choose both policies, set the pace, then press **F5** to start.
+
+![Watch setup with Mirror last move and Counter last move selected, duration controls and a pace slider.](images/watch-setup.svg)
+
+To skip setup and start this match directly:
 
 ```sh
 uv run --locked rock-paper-scissors-tui watch --first mirror-last --second counter-last --forever --pace 0.5
@@ -44,7 +48,7 @@ The history shows each player's move and the result of the round. The statistics
 Open **Benchmark Reports** in the TUI, or inspect a saved report in the CLI:
 
 ```sh
-uv run --locked rock-paper-scissors benchmarks show benchmarks/reports/tabular/t5-pyperf.json
+uv run --locked rock-paper-scissors benchmarks show benchmarks/reports/training.pyperf.json
 ```
 
 To produce a report, see the [benchmark guide](../benchmarks/README.md).

@@ -2,6 +2,10 @@
 
 Give an opponent a name to use it in Play or Watch. You can save your own settings, import a file from another player, or load a trained policy.
 
+In the TUI, press **N** for **New policy**. Choose **Windowed frequency**, set its window to **5**, and give it the ID `last-five`. Select **Preview** to check the settings, then **Save**.
+
+![New policy form filled in with the ID last-five, label Last five moves and a five-move window.](images/new-policy.svg)
+
 **Configure a built-in strategy.** Preview an opponent that remembers five moves, save it, then check its settings:
 
 ```sh

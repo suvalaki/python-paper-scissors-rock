@@ -7,8 +7,13 @@ from pydantic_settings import SettingsError
 
 from game_cli.cli import exit_code
 from game_cli.experience.information import PlainMatchInformationView
+from game_cli.experience.json_results import JsonResultsPresentation
+from game_cli.experience.results_terminal import ResultsPresentation
 from game_cli.experience.state import MatchState
-from game_cli.experience.terminal import ExperiencePresentationFactory
+from game_cli.experience.terminal import (
+    ExperiencePresentation,
+    ExperiencePresentationFactory,
+)
 from game_cli.sessions.control import PlaybackControl
 from game_cli.terminal import run_terminal, write_diagnostic
 from game_engine.runtime.results import RunReport
@@ -25,11 +30,17 @@ def _execute(args: list[str] | None) -> RunReport[Record] | None:
         return None
     match = result.match
     state = MatchState(match.information, match.catalogue, match.history_limit)
-    sys.stdout.write(PlainMatchInformationView().present(match.information))
+    if result.format == "json":
+        presentation = JsonResultsPresentation
+    elif result.log_level == "turns":
+        sys.stdout.write(PlainMatchInformationView().present(match.information))
+        presentation = ExperiencePresentation
+    else:
+        presentation = ResultsPresentation
     plan = match.build(
         sys.stdin,
         sys.stdout,
-        ExperiencePresentationFactory(match.labels, state),
+        ExperiencePresentationFactory(match.labels, state, presentation),
         PlaybackControl(result.pace_seconds),
     )
     state.bind(plan.context.session)

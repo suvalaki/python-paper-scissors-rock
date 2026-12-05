@@ -6,6 +6,8 @@ The application owns the manifest schema and RPS recipe registry. Later manifest
 
 For commands see the [CLI guide](cli.md). For catalogue precedence, import behavior, match statistics and the TUI see the [policy-library guide](policy-library.md).
 
+To compare policies under the same rules as Watch, the round-robin command takes a match factory from the application. The reusable command owns the seat order, seeds, results and standings. RPS supplies its existing Watch factory, so TOML overrides, learner feedback and saved-table seat restrictions apply to tournaments too.
+
 ## Reusing and specializing views
 
 `View[ModelT, ResultT]` is the shared interface. GameView, HistoryView and

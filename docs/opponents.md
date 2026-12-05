@@ -8,6 +8,10 @@ uv run --locked rock-paper-scissors policies show counter-last
 uv run --locked rock-paper-scissors play counter-last
 ```
 
+In the TUI, open **Policies** and press **Enter** on a row to inspect its strategy. From the details screen, press **P** to play against it or **W** to set up a match between policies.
+
+![Counter last move details, with its opening move, strategy and the Play and Watch buttons.](images/opponent-details.svg)
+
 | Built-in ID | How it chooses |
 |---|---|
 | `fixed-rock`, `fixed-paper`, `fixed-scissors` | Always plays the named gesture. |

@@ -13,10 +13,10 @@ pyperf data, cannot be converted into equivalent pyperf worker evidence, and mak
 no current-source performance claim. Use the [current benchmark procedure](README.md)
 to collect a fresh native baseline before comparing a candidate.
 
-The evidence is the [three-choice report](reports/phase1-three-choices.json),
-[nine-choice report](reports/phase1-nine-choices.json), and their paired
-[three-choice profile](reports/phase1-three-choices.profile.txt) and
-[nine-choice profile](reports/phase1-nine-choices.profile.txt). Both workloads run
+The evidence is the [three-choice report](https://github.com/suvalaki/python-tic-tac-toe/blob/495f2fda9ae62d34368f72148bab11617bf463e0/benchmarks/reports/phase1-three-choices.json),
+[nine-choice report](https://github.com/suvalaki/python-tic-tac-toe/blob/495f2fda9ae62d34368f72148bab11617bf463e0/benchmarks/reports/phase1-nine-choices.json), and their paired
+[three-choice profile](https://github.com/suvalaki/python-tic-tac-toe/blob/495f2fda9ae62d34368f72148bab11617bf463e0/benchmarks/reports/phase1-three-choices.profile.txt) and
+[nine-choice profile](https://github.com/suvalaki/python-tic-tac-toe/blob/495f2fda9ae62d34368f72148bab11617bf463e0/benchmarks/reports/phase1-nine-choices.profile.txt). Both workloads run
 10,000 rounds, five measured repetitions, fresh full-session history, deterministic
 participants, and no-output rendering. Workload configuration, versions, platform,
 and limitations are retained in the reports.

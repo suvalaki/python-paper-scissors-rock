@@ -46,13 +46,13 @@ uv run --locked rock-paper-scissors-tui
 
 ## Run a three-policy round robin
 
-These three CLI matches pair every opponent once. Each prints its own result. A pace of zero runs the rounds without a spectator delay.
+Each pair plays twice, swapping seats. The table ranks policies by total score across all rounds.
 
 ```sh
-uv run --locked rock-paper-scissors watch --first fixed-rock --second mirror-last --rounds 20 --pace 0
-uv run --locked rock-paper-scissors watch --first mirror-last --second counter-last --rounds 20 --pace 0
-uv run --locked rock-paper-scissors watch --first counter-last --second fixed-rock --rounds 20 --pace 0
+uv run --locked rock-paper-scissors round-robin --policies fixed-rock,mirror-last,counter-last --rounds 20
 ```
+
+[Use your own TOML policies](docs/cli.md#run-a-round-robin) or [see the standings for all 16 built-in opponents](benchmarks/reports/default-round-robin.md).
 
 ## Benchmark the application
 
@@ -77,5 +77,8 @@ Run `uv run --locked pre-commit install` to enable the project hooks. The [devel
 
 ## Proposed features
 
-- **Remote policies** would let a separate executable receive observations and return moves through a typed protocol.
+- **Storage Instances** for saving game state between sessions into actual instances: Postgres, Arrow, ect. Involves an integration layer between storage and datasets. 
+- **Remote policies** would let a separate executable receive observations and return moves through a typed protocol. Allows for runtime decoupling - we can have the policies be heavier than the runner. 
 - **A supervised next-move predictor** would learn an opponent's move distribution from recorded matches and choose a response using the payoff matrix.
+- **Baseline transformer inference policies** agentic or decision models served via structured outputs (as internal agents or otherwise) can act as policies directly; benefiting from their pre-existing weights and learning layers. Inference over these using llama-cpp or otherwise can be used as an internal serving architecture for adaptor driven policies. 
+- **Custom model architecture** transaction-transformers with dedicated heads for external data sources. For example multi-tower encoders for both text and history ingestion. In a stock market situation you can imagine text stream embeddings being delivered via a MLP into the policy prediction head. 

@@ -167,12 +167,4 @@ the tiny sample is unsuitable for performance conclusions. Real measurements
 should let pyperf calibrate and use enough worker runs and values for the
 question. CI does not assert speed.
 
-The [optimization decision](optimization.md) and retained
-`reports/phase1-*.json` / `reports/phase1-*.profile.txt` files document the original
-scalar baseline. Their `schema_version: 1` JSON is the historical custom report
-format, with the source fingerprint recorded at that time. Those files predate
-the policy-configuration ownership refactor, shared lifecycle callbacks, and
-pyperf migration. They are neither current-source measurements nor native pyperf
-results, and cannot be converted into equivalent pyperf worker evidence. Retain
-their numbers and interpretation as history. Collect a new native baseline and
-candidate for any current comparison.
+See the [current results](reports/README.md) for the latest runs and the [historical scalar decision](optimization.md) for the original profiles.

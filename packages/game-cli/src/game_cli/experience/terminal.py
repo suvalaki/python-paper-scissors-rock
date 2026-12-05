@@ -55,7 +55,8 @@ class ExperiencePresentation[ActionT: Hashable](
 class ExperiencePresentationFactory[ActionT: Hashable](PresentationFactory[ActionT]):
     labels: ActionLabels[ActionT]
     state: MatchState[ActionT]
+    presentation: type[ExperiencePresentation[ActionT]] = ExperiencePresentation
 
     @override
     def build(self, output: TextOutput, /) -> ExperiencePresentation[ActionT]:
-        return ExperiencePresentation(output, self.labels, self.state)
+        return self.presentation(output, self.labels, self.state)

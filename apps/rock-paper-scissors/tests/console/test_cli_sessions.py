@@ -163,6 +163,28 @@ def test_seeded_opponent_reproduces_moves() -> None:
     assert first.stdout == second.stdout
 
 
+def test_watch_results_preserves_totals_and_omits_turns() -> None:
+    args = (
+        "watch",
+        "--first",
+        "fixed-rock",
+        "--second",
+        "fixed-paper",
+        "--rounds",
+        "4",
+        "--pace",
+        "0",
+    )
+    turns = run_cli(args)
+    results = run_cli((*args, "--log-level", "results"))
+    assert turns.returncode == results.returncode == 0
+    summary = turns.stdout[turns.stdout.index("Completed 4 rounds.") :].split(
+        "Recent history"
+    )[0]
+    assert results.stdout == summary
+    assert "Always paper: 4 wins" in summary
+
+
 def test_installed_console_entrypoint() -> None:
     entrypoint = Path(sys.executable).parent / (
         "matrix-game.exe" if sys.platform == "win32" else "matrix-game"
