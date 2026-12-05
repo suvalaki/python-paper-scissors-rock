@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "game-benchmarks"
+version = "0.1.0"
+description = "Optional typed performance drivers for the matrix game workspace."
+requires-python = ">=3.13"
+dependencies = [
+    "game-engine>=0.1,<0.2",
+    "game-cli>=0.1,<0.2",
+    "policy-support>=0.1,<0.2",
+    "pydantic-settings>=2.12,<3",
+    "pyperf>=2.11,<3",
+]
+
+[project.scripts]
+matrix-headless-benchmark = "game_benchmarks.cli:main"
+matrix-headless-diagnose = "game_benchmarks.diagnostics:main"
+
+[tool.uv.sources]
+game-engine = { workspace = true }
+game-cli = { workspace = true }
+policy-support = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/game_benchmarks"]

@@ -1,0 +1,48 @@
+"""Policy-owned validated settings/builders and console composition."""
+
+import pytest
+from pydantic import ValidationError
+from pydantic_settings import SettingsError
+from tabular_policy_tests.support import SPEC, play
+
+from policy_support.tabular.limits import TableLimits
+from policy_support.tabular.options import TablePolicyOptions
+from sarsa_policy.builder import SarsaPolicyBuilder
+from sarsa_policy.settings import SarsaPolicySettings
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("history", -1),
+        ("history", True),
+        ("discount", 1),
+        ("discount", -1),
+        ("discount", float("nan")),
+        ("learning_rate", 0),
+        ("learning_rate", True),
+        ("epsilon", 2),
+        ("seed", 2**64),
+        ("max_bytes", 0),
+        ("precision", "float16"),
+    ],
+)
+def test_invalid_settings_are_rejected(field: str, value: object) -> None:
+    with pytest.raises(ValidationError):
+        SarsaPolicySettings[str].model_validate({field: value})
+
+
+def test_builder_budget_validation_and_policy_seed_override() -> None:
+    with pytest.raises(ValueError):
+        SarsaPolicyBuilder[str](TablePolicyOptions(history=20)).build(SPEC.catalogue)
+    with pytest.raises(ValueError):
+        SarsaPolicyBuilder[str](
+            TablePolicyOptions(limits=TableLimits(100, 100, 100))
+        ).build(SPEC.catalogue)
+    with pytest.raises(SettingsError):
+        SarsaPolicySettings[str](history=20).build(SPEC.catalogue)
+    first = SarsaPolicySettings[str](seed=17).build(SPEC.catalogue, seed=99)
+    second = SarsaPolicyBuilder[str](seed=17).build(SPEC.catalogue, seed=3)
+    play(first)
+    play(second)
+    assert first.snapshot() == second.snapshot()

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rps-policy-support"
+version = "0.1.0"
+description = "Concrete rps-policy-support capabilities with explicit ownership."
+requires-python = ">=3.13"
+dependencies = ["rps-game-definition>=0.1,<0.2"]
+
+[project.optional-dependencies]
+training = ["policy-training>=0.1,<0.2", "pydantic-settings>=2.12,<3", "fixed-policy[settings]>=0.1,<0.2", "mirror-last-policy[settings]>=0.1,<0.2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rps_policy_support"]

@@ -1,0 +1,1065 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 622" width="1060" height="622" role="img">
+  <title>Built-in policies: round win percentages by opponent</title>
+  <desc>Rows and numbered columns follow the 100-round standings order. Each cell is the row policy's wins in 20,000 rounds across both seats. Draws count in the denominator.</desc>
+  <rect width="1060" height="622" fill="white" />
+  <text x="18" y="30" fill="#172f44" font-family="system-ui, sans-serif" font-size="22" text-anchor="start" font-weight="650">Win percentage by opponent</text>
+  <text x="18" y="54" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">Read across a row. Column numbers match the numbered policy names. Darker blue means more wins.</text>
+  <text x="226.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">1</text>
+  <text x="279.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">2</text>
+  <text x="332.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">3</text>
+  <text x="385.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">4</text>
+  <text x="438.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">5</text>
+  <text x="491.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">6</text>
+  <text x="544.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">7</text>
+  <text x="597.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">8</text>
+  <text x="650.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">9</text>
+  <text x="703.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">10</text>
+  <text x="756.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">11</text>
+  <text x="809.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">12</text>
+  <text x="862.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">13</text>
+  <text x="915.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">14</text>
+  <text x="968.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">15</text>
+  <text x="1021.5" y="80" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle" font-weight="650">16</text>
+  <text x="18" y="112" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">01   context-matching</text>
+  <rect x="200" y="92" width="52" height="29" fill="#eef0f1">
+    <title>context-matching against context-matching: No match</title>
+  </rect>
+  <text x="226.5" y="112" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="253" y="92" width="52" height="29" fill="#87a6be">
+    <title>context-matching against transition-response: 45.94%</title>
+  </rect>
+  <text x="279.5" y="112" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">45.9</text>
+  <rect x="306" y="92" width="52" height="29" fill="#0c4874">
+    <title>context-matching against counter-last: 99.88%</title>
+  </rect>
+  <text x="332.5" y="112" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">99.9</text>
+  <rect x="359" y="92" width="52" height="29" fill="#8ba9c0">
+    <title>context-matching against sarsa-standard: 44.165%</title>
+  </rect>
+  <text x="385.5" y="112" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">44.2</text>
+  <rect x="412" y="92" width="52" height="29" fill="#89a8bf">
+    <title>context-matching against outcome-conditioned: 44.74%</title>
+  </rect>
+  <text x="438.5" y="112" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">44.7</text>
+  <rect x="465" y="92" width="52" height="29" fill="#8ba9c0">
+    <title>context-matching against q-learning-standard: 44.115%</title>
+  </rect>
+  <text x="491.5" y="112" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">44.1</text>
+  <rect x="518" y="92" width="52" height="29" fill="#0d4975">
+    <title>context-matching against recency-weighted: 99.55%</title>
+  </rect>
+  <text x="544.5" y="112" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">99.5</text>
+  <rect x="571" y="92" width="52" height="29" fill="#0c4874">
+    <title>context-matching against win-stay-lose-counter: 99.89%</title>
+  </rect>
+  <text x="597.5" y="112" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">99.9</text>
+  <rect x="624" y="92" width="52" height="29" fill="#4c799b">
+    <title>context-matching against windowed-frequency: 71.61%</title>
+  </rect>
+  <text x="650.5" y="112" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">71.6</text>
+  <rect x="677" y="92" width="52" height="29" fill="#0d4975">
+    <title>context-matching against cumulative-frequency: 99.63%</title>
+  </rect>
+  <text x="703.5" y="112" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">99.6</text>
+  <rect x="730" y="92" width="52" height="29" fill="#a3bccf">
+    <title>context-matching against random: 33.325%</title>
+  </rect>
+  <text x="756.5" y="112" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.3</text>
+  <rect x="783" y="92" width="52" height="29" fill="#0c4874">
+    <title>context-matching against imitate-winner: 99.84%</title>
+  </rect>
+  <text x="809.5" y="112" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">99.8</text>
+  <rect x="836" y="92" width="52" height="29" fill="#0c4874">
+    <title>context-matching against mirror-last: 99.86%</title>
+  </rect>
+  <text x="862.5" y="112" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">99.9</text>
+  <rect x="889" y="92" width="52" height="29" fill="#0c4874">
+    <title>context-matching against fixed-rock: 99.99%</title>
+  </rect>
+  <text x="915.5" y="112" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="942" y="92" width="52" height="29" fill="#0c4874">
+    <title>context-matching against fixed-paper: 99.99%</title>
+  </rect>
+  <text x="968.5" y="112" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="995" y="92" width="52" height="29" fill="#0c4874">
+    <title>context-matching against fixed-scissors: 100%</title>
+  </rect>
+  <text x="1021.5" y="112" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <text x="18" y="142" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">02   transition-response</text>
+  <rect x="200" y="122" width="52" height="29" fill="#9fb9cc">
+    <title>transition-response against context-matching: 35.33%</title>
+  </rect>
+  <text x="226.5" y="142" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">35.3</text>
+  <rect x="253" y="122" width="52" height="29" fill="#eef0f1">
+    <title>transition-response against transition-response: No match</title>
+  </rect>
+  <text x="279.5" y="142" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="306" y="122" width="52" height="29" fill="#a5bdd0">
+    <title>transition-response against counter-last: 32.56%</title>
+  </rect>
+  <text x="332.5" y="142" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">32.6</text>
+  <rect x="359" y="122" width="52" height="29" fill="#bccfdd">
+    <title>transition-response against sarsa-standard: 22.505%</title>
+  </rect>
+  <text x="385.5" y="142" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">22.5</text>
+  <rect x="412" y="122" width="52" height="29" fill="#7fa0b9">
+    <title>transition-response against outcome-conditioned: 49.45%</title>
+  </rect>
+  <text x="438.5" y="142" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">49.5</text>
+  <rect x="465" y="122" width="52" height="29" fill="#b8ccdb">
+    <title>transition-response against q-learning-standard: 24.34%</title>
+  </rect>
+  <text x="491.5" y="142" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">24.3</text>
+  <rect x="518" y="122" width="52" height="29" fill="#5882a1">
+    <title>transition-response against recency-weighted: 66.62%</title>
+  </rect>
+  <text x="544.5" y="142" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">66.6</text>
+  <rect x="571" y="122" width="52" height="29" fill="#a3bccf">
+    <title>transition-response against win-stay-lose-counter: 33.33%</title>
+  </rect>
+  <text x="597.5" y="142" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.3</text>
+  <rect x="624" y="122" width="52" height="29" fill="#457496">
+    <title>transition-response against windowed-frequency: 74.94%</title>
+  </rect>
+  <text x="650.5" y="142" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">74.9</text>
+  <rect x="677" y="122" width="52" height="29" fill="#5882a1">
+    <title>transition-response against cumulative-frequency: 66.63%</title>
+  </rect>
+  <text x="703.5" y="142" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">66.6</text>
+  <rect x="730" y="122" width="52" height="29" fill="#a4bdcf">
+    <title>transition-response against random: 33.04%</title>
+  </rect>
+  <text x="756.5" y="142" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33</text>
+  <rect x="783" y="122" width="52" height="29" fill="#7e9fb8">
+    <title>transition-response against imitate-winner: 49.99%</title>
+  </rect>
+  <text x="809.5" y="142" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">50</text>
+  <rect x="836" y="122" width="52" height="29" fill="#7e9fb8">
+    <title>transition-response against mirror-last: 49.95%</title>
+  </rect>
+  <text x="862.5" y="142" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">50</text>
+  <rect x="889" y="122" width="52" height="29" fill="#0c4874">
+    <title>transition-response against fixed-rock: 99.99%</title>
+  </rect>
+  <text x="915.5" y="142" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="942" y="122" width="52" height="29" fill="#0c4874">
+    <title>transition-response against fixed-paper: 99.99%</title>
+  </rect>
+  <text x="968.5" y="142" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="995" y="122" width="52" height="29" fill="#0c4874">
+    <title>transition-response against fixed-scissors: 100%</title>
+  </rect>
+  <text x="1021.5" y="142" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <text x="18" y="172" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">03   counter-last</text>
+  <rect x="200" y="152" width="52" height="29" fill="#eff6fc">
+    <title>counter-last against context-matching: 0.1%</title>
+  </rect>
+  <text x="226.5" y="172" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0.1</text>
+  <rect x="253" y="152" width="52" height="29" fill="#a3bccf">
+    <title>counter-last against transition-response: 33.4%</title>
+  </rect>
+  <text x="279.5" y="172" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.4</text>
+  <rect x="306" y="152" width="52" height="29" fill="#eef0f1">
+    <title>counter-last against counter-last: No match</title>
+  </rect>
+  <text x="332.5" y="172" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="359" y="152" width="52" height="29" fill="#e7f0f7">
+    <title>counter-last against sarsa-standard: 3.37%</title>
+  </rect>
+  <text x="385.5" y="172" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">3.4</text>
+  <rect x="412" y="152" width="52" height="29" fill="#b6cada">
+    <title>counter-last against outcome-conditioned: 25.05%</title>
+  </rect>
+  <text x="438.5" y="172" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">25.1</text>
+  <rect x="465" y="152" width="52" height="29" fill="#e8f0f8">
+    <title>counter-last against q-learning-standard: 3.27%</title>
+  </rect>
+  <text x="491.5" y="172" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">3.3</text>
+  <rect x="518" y="152" width="52" height="29" fill="#5882a1">
+    <title>counter-last against recency-weighted: 66.65%</title>
+  </rect>
+  <text x="544.5" y="172" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">66.7</text>
+  <rect x="571" y="152" width="52" height="29" fill="#7e9fb8">
+    <title>counter-last against win-stay-lose-counter: 50%</title>
+  </rect>
+  <text x="597.5" y="172" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">50</text>
+  <rect x="624" y="152" width="52" height="29" fill="#6189a7">
+    <title>counter-last against windowed-frequency: 62.49%</title>
+  </rect>
+  <text x="650.5" y="172" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">62.5</text>
+  <rect x="677" y="152" width="52" height="29" fill="#5882a1">
+    <title>counter-last against cumulative-frequency: 66.65%</title>
+  </rect>
+  <text x="703.5" y="172" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">66.7</text>
+  <rect x="730" y="152" width="52" height="29" fill="#a4bccf">
+    <title>counter-last against random: 33.145%</title>
+  </rect>
+  <text x="756.5" y="172" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.1</text>
+  <rect x="783" y="152" width="52" height="29" fill="#7e9fb8">
+    <title>counter-last against imitate-winner: 50%</title>
+  </rect>
+  <text x="809.5" y="172" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">50</text>
+  <rect x="836" y="152" width="52" height="29" fill="#7e9fb8">
+    <title>counter-last against mirror-last: 50%</title>
+  </rect>
+  <text x="862.5" y="172" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">50</text>
+  <rect x="889" y="152" width="52" height="29" fill="#0c4874">
+    <title>counter-last against fixed-rock: 99.99%</title>
+  </rect>
+  <text x="915.5" y="172" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="942" y="152" width="52" height="29" fill="#0c4874">
+    <title>counter-last against fixed-paper: 99.99%</title>
+  </rect>
+  <text x="968.5" y="172" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="995" y="152" width="52" height="29" fill="#0c4874">
+    <title>counter-last against fixed-scissors: 100%</title>
+  </rect>
+  <text x="1021.5" y="172" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <text x="18" y="202" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">04   sarsa-standard</text>
+  <rect x="200" y="182" width="52" height="29" fill="#bccfdd">
+    <title>sarsa-standard against context-matching: 22.56%</title>
+  </rect>
+  <text x="226.5" y="202" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">22.6</text>
+  <rect x="253" y="182" width="52" height="29" fill="#b0c6d6">
+    <title>sarsa-standard against transition-response: 27.76%</title>
+  </rect>
+  <text x="279.5" y="202" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">27.8</text>
+  <rect x="306" y="182" width="52" height="29" fill="#5e87a5">
+    <title>sarsa-standard against counter-last: 63.85%</title>
+  </rect>
+  <text x="332.5" y="202" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">63.9</text>
+  <rect x="359" y="182" width="52" height="29" fill="#eef0f1">
+    <title>sarsa-standard against sarsa-standard: No match</title>
+  </rect>
+  <text x="385.5" y="202" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="412" y="182" width="52" height="29" fill="#aac1d3">
+    <title>sarsa-standard against outcome-conditioned: 30.285%</title>
+  </rect>
+  <text x="438.5" y="202" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">30.3</text>
+  <rect x="465" y="182" width="52" height="29" fill="#d4e1ec">
+    <title>sarsa-standard against q-learning-standard: 11.87%</title>
+  </rect>
+  <text x="491.5" y="202" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">11.9</text>
+  <rect x="518" y="182" width="52" height="29" fill="#447396">
+    <title>sarsa-standard against recency-weighted: 75.155%</title>
+  </rect>
+  <text x="544.5" y="202" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">75.2</text>
+  <rect x="571" y="182" width="52" height="29" fill="#3a6b8f">
+    <title>sarsa-standard against win-stay-lose-counter: 79.895%</title>
+  </rect>
+  <text x="597.5" y="202" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">79.9</text>
+  <rect x="624" y="182" width="52" height="29" fill="#6a90ad">
+    <title>sarsa-standard against windowed-frequency: 58.4%</title>
+  </rect>
+  <text x="650.5" y="202" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">58.4</text>
+  <rect x="677" y="182" width="52" height="29" fill="#688fab">
+    <title>sarsa-standard against cumulative-frequency: 59.42%</title>
+  </rect>
+  <text x="703.5" y="202" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">59.4</text>
+  <rect x="730" y="182" width="52" height="29" fill="#a3bcce">
+    <title>sarsa-standard against random: 33.535%</title>
+  </rect>
+  <text x="756.5" y="202" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.5</text>
+  <rect x="783" y="182" width="52" height="29" fill="#2b6087">
+    <title>sarsa-standard against imitate-winner: 86.335%</title>
+  </rect>
+  <text x="809.5" y="202" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">86.3</text>
+  <rect x="836" y="182" width="52" height="29" fill="#2d6288">
+    <title>sarsa-standard against mirror-last: 85.325%</title>
+  </rect>
+  <text x="862.5" y="202" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">85.3</text>
+  <rect x="889" y="182" width="52" height="29" fill="#2e6288">
+    <title>sarsa-standard against fixed-rock: 85.15%</title>
+  </rect>
+  <text x="915.5" y="202" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">85.2</text>
+  <rect x="942" y="182" width="52" height="29" fill="#275d84">
+    <title>sarsa-standard against fixed-paper: 87.9%</title>
+  </rect>
+  <text x="968.5" y="202" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">87.9</text>
+  <rect x="995" y="182" width="52" height="29" fill="#1c547d">
+    <title>sarsa-standard against fixed-scissors: 93.17%</title>
+  </rect>
+  <text x="1021.5" y="202" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">93.2</text>
+  <text x="18" y="232" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">05   outcome-conditioned</text>
+  <rect x="200" y="212" width="52" height="29" fill="#a4bccf">
+    <title>outcome-conditioned against context-matching: 33.2%</title>
+  </rect>
+  <text x="226.5" y="232" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.2</text>
+  <rect x="253" y="212" width="52" height="29" fill="#abc2d3">
+    <title>outcome-conditioned against transition-response: 30.01%</title>
+  </rect>
+  <text x="279.5" y="232" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">30</text>
+  <rect x="306" y="212" width="52" height="29" fill="#9ab5c9">
+    <title>outcome-conditioned against counter-last: 37.49%</title>
+  </rect>
+  <text x="332.5" y="232" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">37.5</text>
+  <rect x="359" y="212" width="52" height="29" fill="#b8ccdb">
+    <title>outcome-conditioned against sarsa-standard: 24.315%</title>
+  </rect>
+  <text x="385.5" y="232" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">24.3</text>
+  <rect x="412" y="212" width="52" height="29" fill="#eef0f1">
+    <title>outcome-conditioned against outcome-conditioned: No match</title>
+  </rect>
+  <text x="438.5" y="232" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="465" y="212" width="52" height="29" fill="#b6cbda">
+    <title>outcome-conditioned against q-learning-standard: 24.995%</title>
+  </rect>
+  <text x="491.5" y="232" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">25</text>
+  <rect x="518" y="212" width="52" height="29" fill="#8fadc3">
+    <title>outcome-conditioned against recency-weighted: 42.12%</title>
+  </rect>
+  <text x="544.5" y="232" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">42.1</text>
+  <rect x="571" y="212" width="52" height="29" fill="#7e9fb8">
+    <title>outcome-conditioned against win-stay-lose-counter: 49.97%</title>
+  </rect>
+  <text x="597.5" y="232" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">50</text>
+  <rect x="624" y="212" width="52" height="29" fill="#8caac0">
+    <title>outcome-conditioned against windowed-frequency: 43.77%</title>
+  </rect>
+  <text x="650.5" y="232" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">43.8</text>
+  <rect x="677" y="212" width="52" height="29" fill="#7d9fb8">
+    <title>outcome-conditioned against cumulative-frequency: 50.08%</title>
+  </rect>
+  <text x="703.5" y="232" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">50.1</text>
+  <rect x="730" y="212" width="52" height="29" fill="#a5bdcf">
+    <title>outcome-conditioned against random: 32.755%</title>
+  </rect>
+  <text x="756.5" y="232" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">32.8</text>
+  <rect x="783" y="212" width="52" height="29" fill="#b7cbda">
+    <title>outcome-conditioned against imitate-winner: 24.87%</title>
+  </rect>
+  <text x="809.5" y="232" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">24.9</text>
+  <rect x="836" y="212" width="52" height="29" fill="#a4bccf">
+    <title>outcome-conditioned against mirror-last: 33.22%</title>
+  </rect>
+  <text x="862.5" y="232" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.2</text>
+  <rect x="889" y="212" width="52" height="29" fill="#0c4874">
+    <title>outcome-conditioned against fixed-rock: 99.99%</title>
+  </rect>
+  <text x="915.5" y="232" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="942" y="212" width="52" height="29" fill="#0c4874">
+    <title>outcome-conditioned against fixed-paper: 99.99%</title>
+  </rect>
+  <text x="968.5" y="232" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="995" y="212" width="52" height="29" fill="#0c4874">
+    <title>outcome-conditioned against fixed-scissors: 100%</title>
+  </rect>
+  <text x="1021.5" y="232" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <text x="18" y="262" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">06   q-learning-standard</text>
+  <rect x="200" y="242" width="52" height="29" fill="#b9ccdc">
+    <title>q-learning-standard against context-matching: 23.885%</title>
+  </rect>
+  <text x="226.5" y="262" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">23.9</text>
+  <rect x="253" y="242" width="52" height="29" fill="#abc2d3">
+    <title>q-learning-standard against transition-response: 29.92%</title>
+  </rect>
+  <text x="279.5" y="262" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">29.9</text>
+  <rect x="306" y="242" width="52" height="29" fill="#5e87a5">
+    <title>q-learning-standard against counter-last: 64%</title>
+  </rect>
+  <text x="332.5" y="262" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">64</text>
+  <rect x="359" y="242" width="52" height="29" fill="#d4e1ec">
+    <title>q-learning-standard against sarsa-standard: 11.975%</title>
+  </rect>
+  <text x="385.5" y="262" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">12</text>
+  <rect x="412" y="242" width="52" height="29" fill="#a7bfd1">
+    <title>q-learning-standard against outcome-conditioned: 31.895%</title>
+  </rect>
+  <text x="438.5" y="262" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">31.9</text>
+  <rect x="465" y="242" width="52" height="29" fill="#eef0f1">
+    <title>q-learning-standard against q-learning-standard: No match</title>
+  </rect>
+  <text x="491.5" y="262" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="518" y="242" width="52" height="29" fill="#4b789a">
+    <title>q-learning-standard against recency-weighted: 72.16%</title>
+  </rect>
+  <text x="544.5" y="262" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">72.2</text>
+  <rect x="571" y="242" width="52" height="29" fill="#477597">
+    <title>q-learning-standard against win-stay-lose-counter: 73.94%</title>
+  </rect>
+  <text x="597.5" y="262" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">73.9</text>
+  <rect x="624" y="242" width="52" height="29" fill="#7195b0">
+    <title>q-learning-standard against windowed-frequency: 55.55%</title>
+  </rect>
+  <text x="650.5" y="262" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">55.5</text>
+  <rect x="677" y="242" width="52" height="29" fill="#6088a6">
+    <title>q-learning-standard against cumulative-frequency: 63.13%</title>
+  </rect>
+  <text x="703.5" y="262" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">63.1</text>
+  <rect x="730" y="242" width="52" height="29" fill="#a3bcce">
+    <title>q-learning-standard against random: 33.61%</title>
+  </rect>
+  <text x="756.5" y="262" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.6</text>
+  <rect x="783" y="242" width="52" height="29" fill="#457496">
+    <title>q-learning-standard against imitate-winner: 74.705%</title>
+  </rect>
+  <text x="809.5" y="262" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">74.7</text>
+  <rect x="836" y="242" width="52" height="29" fill="#487698">
+    <title>q-learning-standard against mirror-last: 73.625%</title>
+  </rect>
+  <text x="862.5" y="262" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">73.6</text>
+  <rect x="889" y="242" width="52" height="29" fill="#31648a">
+    <title>q-learning-standard against fixed-rock: 83.915%</title>
+  </rect>
+  <text x="915.5" y="262" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">83.9</text>
+  <rect x="942" y="242" width="52" height="29" fill="#285e85">
+    <title>q-learning-standard against fixed-paper: 87.58%</title>
+  </rect>
+  <text x="968.5" y="262" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">87.6</text>
+  <rect x="995" y="242" width="52" height="29" fill="#1c547d">
+    <title>q-learning-standard against fixed-scissors: 93.17%</title>
+  </rect>
+  <text x="1021.5" y="262" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">93.2</text>
+  <text x="18" y="292" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">07   recency-weighted</text>
+  <rect x="200" y="272" width="52" height="29" fill="#eef6fc">
+    <title>recency-weighted against context-matching: 0.24%</title>
+  </rect>
+  <text x="226.5" y="292" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0.2</text>
+  <rect x="253" y="272" width="52" height="29" fill="#a3bccf">
+    <title>recency-weighted against transition-response: 33.32%</title>
+  </rect>
+  <text x="279.5" y="292" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.3</text>
+  <rect x="306" y="272" width="52" height="29" fill="#a3bccf">
+    <title>recency-weighted against counter-last: 33.33%</title>
+  </rect>
+  <text x="332.5" y="292" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.3</text>
+  <rect x="359" y="272" width="52" height="29" fill="#dce7f0">
+    <title>recency-weighted against sarsa-standard: 8.48%</title>
+  </rect>
+  <text x="385.5" y="292" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">8.5</text>
+  <rect x="412" y="272" width="52" height="29" fill="#6c91ad">
+    <title>recency-weighted against outcome-conditioned: 57.86%</title>
+  </rect>
+  <text x="438.5" y="292" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">57.9</text>
+  <rect x="465" y="272" width="52" height="29" fill="#d9e5ef">
+    <title>recency-weighted against q-learning-standard: 9.84%</title>
+  </rect>
+  <text x="491.5" y="292" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">9.8</text>
+  <rect x="518" y="272" width="52" height="29" fill="#eef0f1">
+    <title>recency-weighted against recency-weighted: No match</title>
+  </rect>
+  <text x="544.5" y="292" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="571" y="272" width="52" height="29" fill="#a3bccf">
+    <title>recency-weighted against win-stay-lose-counter: 33.34%</title>
+  </rect>
+  <text x="597.5" y="292" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.3</text>
+  <rect x="624" y="272" width="52" height="29" fill="#5f87a6">
+    <title>recency-weighted against windowed-frequency: 63.52%</title>
+  </rect>
+  <text x="650.5" y="292" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">63.5</text>
+  <rect x="677" y="272" width="52" height="29" fill="#7195b1">
+    <title>recency-weighted against cumulative-frequency: 55.51%</title>
+  </rect>
+  <text x="703.5" y="292" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">55.5</text>
+  <rect x="730" y="272" width="52" height="29" fill="#a4bdcf">
+    <title>recency-weighted against random: 32.92%</title>
+  </rect>
+  <text x="756.5" y="292" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">32.9</text>
+  <rect x="783" y="272" width="52" height="29" fill="#d8e5ee">
+    <title>recency-weighted against imitate-winner: 10.01%</title>
+  </rect>
+  <text x="809.5" y="292" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">10</text>
+  <rect x="836" y="272" width="52" height="29" fill="#d8e5ee">
+    <title>recency-weighted against mirror-last: 10.01%</title>
+  </rect>
+  <text x="862.5" y="292" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">10</text>
+  <rect x="889" y="272" width="52" height="29" fill="#0c4874">
+    <title>recency-weighted against fixed-rock: 99.99%</title>
+  </rect>
+  <text x="915.5" y="292" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="942" y="272" width="52" height="29" fill="#0c4874">
+    <title>recency-weighted against fixed-paper: 99.99%</title>
+  </rect>
+  <text x="968.5" y="292" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="995" y="272" width="52" height="29" fill="#0c4874">
+    <title>recency-weighted against fixed-scissors: 100%</title>
+  </rect>
+  <text x="1021.5" y="292" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <text x="18" y="322" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">08   win-stay-lose-counter</text>
+  <rect x="200" y="302" width="52" height="29" fill="#eff6fc">
+    <title>win-stay-lose-counter against context-matching: 0.1%</title>
+  </rect>
+  <text x="226.5" y="322" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0.1</text>
+  <rect x="253" y="302" width="52" height="29" fill="#a3bccf">
+    <title>win-stay-lose-counter against transition-response: 33.34%</title>
+  </rect>
+  <text x="279.5" y="322" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.3</text>
+  <rect x="306" y="302" width="52" height="29" fill="#7e9fb8">
+    <title>win-stay-lose-counter against counter-last: 49.99%</title>
+  </rect>
+  <text x="332.5" y="322" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">50</text>
+  <rect x="359" y="302" width="52" height="29" fill="#e7f0f7">
+    <title>win-stay-lose-counter against sarsa-standard: 3.485%</title>
+  </rect>
+  <text x="385.5" y="322" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">3.5</text>
+  <rect x="412" y="302" width="52" height="29" fill="#a3bccf">
+    <title>win-stay-lose-counter against outcome-conditioned: 33.35%</title>
+  </rect>
+  <text x="438.5" y="322" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.4</text>
+  <rect x="465" y="302" width="52" height="29" fill="#e7f0f7">
+    <title>win-stay-lose-counter against q-learning-standard: 3.535%</title>
+  </rect>
+  <text x="491.5" y="322" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">3.5</text>
+  <rect x="518" y="302" width="52" height="29" fill="#5882a1">
+    <title>win-stay-lose-counter against recency-weighted: 66.65%</title>
+  </rect>
+  <text x="544.5" y="322" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">66.7</text>
+  <rect x="571" y="302" width="52" height="29" fill="#eef0f1">
+    <title>win-stay-lose-counter against win-stay-lose-counter: No match</title>
+  </rect>
+  <text x="597.5" y="322" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="624" y="302" width="52" height="29" fill="#6189a7">
+    <title>win-stay-lose-counter against windowed-frequency: 62.49%</title>
+  </rect>
+  <text x="650.5" y="322" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">62.5</text>
+  <rect x="677" y="302" width="52" height="29" fill="#5882a1">
+    <title>win-stay-lose-counter against cumulative-frequency: 66.65%</title>
+  </rect>
+  <text x="703.5" y="322" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">66.7</text>
+  <rect x="730" y="302" width="52" height="29" fill="#a2bbce">
+    <title>win-stay-lose-counter against random: 34.12%</title>
+  </rect>
+  <text x="756.5" y="322" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">34.1</text>
+  <rect x="783" y="302" width="52" height="29" fill="#eff6fc">
+    <title>win-stay-lose-counter against imitate-winner: 0%</title>
+  </rect>
+  <text x="809.5" y="322" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="836" y="302" width="52" height="29" fill="#eff6fc">
+    <title>win-stay-lose-counter against mirror-last: 0%</title>
+  </rect>
+  <text x="862.5" y="322" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="889" y="302" width="52" height="29" fill="#eff6fc">
+    <title>win-stay-lose-counter against fixed-rock: 0%</title>
+  </rect>
+  <text x="915.5" y="322" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="942" y="302" width="52" height="29" fill="#0c4874">
+    <title>win-stay-lose-counter against fixed-paper: 99.99%</title>
+  </rect>
+  <text x="968.5" y="322" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="995" y="302" width="52" height="29" fill="#0c4874">
+    <title>win-stay-lose-counter against fixed-scissors: 100%</title>
+  </rect>
+  <text x="1021.5" y="322" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <text x="18" y="352" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">09   windowed-frequency</text>
+  <rect x="200" y="332" width="52" height="29" fill="#cedde8">
+    <title>windowed-frequency against context-matching: 14.34%</title>
+  </rect>
+  <text x="226.5" y="352" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">14.3</text>
+  <rect x="253" y="332" width="52" height="29" fill="#b6cbda">
+    <title>windowed-frequency against transition-response: 24.98%</title>
+  </rect>
+  <text x="279.5" y="352" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">25</text>
+  <rect x="306" y="332" width="52" height="29" fill="#9ab5c9">
+    <title>windowed-frequency against counter-last: 37.49%</title>
+  </rect>
+  <text x="332.5" y="352" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">37.5</text>
+  <rect x="359" y="332" width="52" height="29" fill="#d3e1eb">
+    <title>windowed-frequency against sarsa-standard: 12.155%</title>
+  </rect>
+  <text x="385.5" y="352" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">12.2</text>
+  <rect x="412" y="332" width="52" height="29" fill="#6f94b0">
+    <title>windowed-frequency against outcome-conditioned: 56.21%</title>
+  </rect>
+  <text x="438.5" y="352" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">56.2</text>
+  <rect x="465" y="332" width="52" height="29" fill="#d1dfea">
+    <title>windowed-frequency against q-learning-standard: 13.05%</title>
+  </rect>
+  <text x="491.5" y="352" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">13.1</text>
+  <rect x="518" y="332" width="52" height="29" fill="#9cb7cb">
+    <title>windowed-frequency against recency-weighted: 36.36%</title>
+  </rect>
+  <text x="544.5" y="352" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">36.4</text>
+  <rect x="571" y="332" width="52" height="29" fill="#9ab5c9">
+    <title>windowed-frequency against win-stay-lose-counter: 37.5%</title>
+  </rect>
+  <text x="597.5" y="352" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">37.5</text>
+  <rect x="624" y="332" width="52" height="29" fill="#eef0f1">
+    <title>windowed-frequency against windowed-frequency: No match</title>
+  </rect>
+  <text x="650.5" y="352" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="677" y="332" width="52" height="29" fill="#769ab4">
+    <title>windowed-frequency against cumulative-frequency: 53.13%</title>
+  </rect>
+  <text x="703.5" y="352" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">53.1</text>
+  <rect x="730" y="332" width="52" height="29" fill="#a4bdcf">
+    <title>windowed-frequency against random: 32.97%</title>
+  </rect>
+  <text x="756.5" y="352" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33</text>
+  <rect x="783" y="332" width="52" height="29" fill="#e0eaf3">
+    <title>windowed-frequency against imitate-winner: 6.68%</title>
+  </rect>
+  <text x="809.5" y="352" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">6.7</text>
+  <rect x="836" y="332" width="52" height="29" fill="#e0eaf3">
+    <title>windowed-frequency against mirror-last: 6.68%</title>
+  </rect>
+  <text x="862.5" y="352" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">6.7</text>
+  <rect x="889" y="332" width="52" height="29" fill="#0c4874">
+    <title>windowed-frequency against fixed-rock: 99.99%</title>
+  </rect>
+  <text x="915.5" y="352" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="942" y="332" width="52" height="29" fill="#0c4874">
+    <title>windowed-frequency against fixed-paper: 99.99%</title>
+  </rect>
+  <text x="968.5" y="352" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="995" y="332" width="52" height="29" fill="#0c4874">
+    <title>windowed-frequency against fixed-scissors: 100%</title>
+  </rect>
+  <text x="1021.5" y="352" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <text x="18" y="382" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">10   cumulative-frequency</text>
+  <rect x="200" y="362" width="52" height="29" fill="#eff6fc">
+    <title>cumulative-frequency against context-matching: 0.1%</title>
+  </rect>
+  <text x="226.5" y="382" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0.1</text>
+  <rect x="253" y="362" width="52" height="29" fill="#a3bccf">
+    <title>cumulative-frequency against transition-response: 33.31%</title>
+  </rect>
+  <text x="279.5" y="382" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.3</text>
+  <rect x="306" y="362" width="52" height="29" fill="#a3bccf">
+    <title>cumulative-frequency against counter-last: 33.33%</title>
+  </rect>
+  <text x="332.5" y="382" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.3</text>
+  <rect x="359" y="362" width="52" height="29" fill="#cfdee9">
+    <title>cumulative-frequency against sarsa-standard: 14.01%</title>
+  </rect>
+  <text x="385.5" y="382" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">14</text>
+  <rect x="412" y="362" width="52" height="29" fill="#7e9fb8">
+    <title>cumulative-frequency against outcome-conditioned: 49.9%</title>
+  </rect>
+  <text x="438.5" y="382" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">49.9</text>
+  <rect x="465" y="362" width="52" height="29" fill="#ccdbe7">
+    <title>cumulative-frequency against q-learning-standard: 15.47%</title>
+  </rect>
+  <text x="491.5" y="382" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">15.5</text>
+  <rect x="518" y="362" width="52" height="29" fill="#8aa9c0">
+    <title>cumulative-frequency against recency-weighted: 44.44%</title>
+  </rect>
+  <text x="544.5" y="382" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">44.4</text>
+  <rect x="571" y="362" width="52" height="29" fill="#a3bccf">
+    <title>cumulative-frequency against win-stay-lose-counter: 33.34%</title>
+  </rect>
+  <text x="597.5" y="382" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.3</text>
+  <rect x="624" y="362" width="52" height="29" fill="#85a5bd">
+    <title>cumulative-frequency against windowed-frequency: 46.53%</title>
+  </rect>
+  <text x="650.5" y="382" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">46.5</text>
+  <rect x="677" y="362" width="52" height="29" fill="#eef0f1">
+    <title>cumulative-frequency against cumulative-frequency: No match</title>
+  </rect>
+  <text x="703.5" y="382" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="730" y="362" width="52" height="29" fill="#a4bdcf">
+    <title>cumulative-frequency against random: 32.96%</title>
+  </rect>
+  <text x="756.5" y="382" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33</text>
+  <rect x="783" y="362" width="52" height="29" fill="#eef5fb">
+    <title>cumulative-frequency against imitate-winner: 0.63%</title>
+  </rect>
+  <text x="809.5" y="382" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0.6</text>
+  <rect x="836" y="362" width="52" height="29" fill="#eef5fb">
+    <title>cumulative-frequency against mirror-last: 0.63%</title>
+  </rect>
+  <text x="862.5" y="382" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0.6</text>
+  <rect x="889" y="362" width="52" height="29" fill="#0c4874">
+    <title>cumulative-frequency against fixed-rock: 99.99%</title>
+  </rect>
+  <text x="915.5" y="382" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="942" y="362" width="52" height="29" fill="#0c4874">
+    <title>cumulative-frequency against fixed-paper: 99.99%</title>
+  </rect>
+  <text x="968.5" y="382" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="995" y="362" width="52" height="29" fill="#0c4874">
+    <title>cumulative-frequency against fixed-scissors: 100%</title>
+  </rect>
+  <text x="1021.5" y="382" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <text x="18" y="412" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">11   random</text>
+  <rect x="200" y="392" width="52" height="29" fill="#a2bbce">
+    <title>random against context-matching: 33.955%</title>
+  </rect>
+  <text x="226.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">34</text>
+  <rect x="253" y="392" width="52" height="29" fill="#a4bccf">
+    <title>random against transition-response: 33.105%</title>
+  </rect>
+  <text x="279.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.1</text>
+  <rect x="306" y="392" width="52" height="29" fill="#a4bdcf">
+    <title>random against counter-last: 32.86%</title>
+  </rect>
+  <text x="332.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">32.9</text>
+  <rect x="359" y="392" width="52" height="29" fill="#a3bccf">
+    <title>random against sarsa-standard: 33.365%</title>
+  </rect>
+  <text x="385.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.4</text>
+  <rect x="412" y="392" width="52" height="29" fill="#a3bbce">
+    <title>random against outcome-conditioned: 33.625%</title>
+  </rect>
+  <text x="438.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.6</text>
+  <rect x="465" y="392" width="52" height="29" fill="#a3bbce">
+    <title>random against q-learning-standard: 33.68%</title>
+  </rect>
+  <text x="491.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.7</text>
+  <rect x="518" y="392" width="52" height="29" fill="#a3bbce">
+    <title>random against recency-weighted: 33.695%</title>
+  </rect>
+  <text x="544.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.7</text>
+  <rect x="571" y="392" width="52" height="29" fill="#a3bcce">
+    <title>random against win-stay-lose-counter: 33.55%</title>
+  </rect>
+  <text x="597.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.5</text>
+  <rect x="624" y="392" width="52" height="29" fill="#a3bccf">
+    <title>random against windowed-frequency: 33.425%</title>
+  </rect>
+  <text x="650.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.4</text>
+  <rect x="677" y="392" width="52" height="29" fill="#a3bccf">
+    <title>random against cumulative-frequency: 33.315%</title>
+  </rect>
+  <text x="703.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.3</text>
+  <rect x="730" y="392" width="52" height="29" fill="#eef0f1">
+    <title>random against random: No match</title>
+  </rect>
+  <text x="756.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="783" y="392" width="52" height="29" fill="#a3bcce">
+    <title>random against imitate-winner: 33.51%</title>
+  </rect>
+  <text x="809.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.5</text>
+  <rect x="836" y="392" width="52" height="29" fill="#a2bbce">
+    <title>random against mirror-last: 33.995%</title>
+  </rect>
+  <text x="862.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">34</text>
+  <rect x="889" y="392" width="52" height="29" fill="#a3bcce">
+    <title>random against fixed-rock: 33.56%</title>
+  </rect>
+  <text x="915.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.6</text>
+  <rect x="942" y="392" width="52" height="29" fill="#a3bccf">
+    <title>random against fixed-paper: 33.34%</title>
+  </rect>
+  <text x="968.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.3</text>
+  <rect x="995" y="392" width="52" height="29" fill="#a4bccf">
+    <title>random against fixed-scissors: 33.1%</title>
+  </rect>
+  <text x="1021.5" y="412" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.1</text>
+  <text x="18" y="442" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">12   imitate-winner</text>
+  <rect x="200" y="422" width="52" height="29" fill="#eff6fc">
+    <title>imitate-winner against context-matching: 0.04%</title>
+  </rect>
+  <text x="226.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="253" y="422" width="52" height="29" fill="#eff6fc">
+    <title>imitate-winner against transition-response: 0.01%</title>
+  </rect>
+  <text x="279.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="306" y="422" width="52" height="29" fill="#eff6fc">
+    <title>imitate-winner against counter-last: 0%</title>
+  </rect>
+  <text x="332.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="359" y="422" width="52" height="29" fill="#e7f0f7">
+    <title>imitate-winner against sarsa-standard: 3.465%</title>
+  </rect>
+  <text x="385.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">3.5</text>
+  <rect x="412" y="422" width="52" height="29" fill="#b7cbda">
+    <title>imitate-winner against outcome-conditioned: 24.84%</title>
+  </rect>
+  <text x="438.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">24.8</text>
+  <rect x="465" y="422" width="52" height="29" fill="#e7f0f7">
+    <title>imitate-winner against q-learning-standard: 3.345%</title>
+  </rect>
+  <text x="491.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">3.3</text>
+  <rect x="518" y="422" width="52" height="29" fill="#eff6fc">
+    <title>imitate-winner against recency-weighted: 0%</title>
+  </rect>
+  <text x="544.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="571" y="422" width="52" height="29" fill="#eff6fc">
+    <title>imitate-winner against win-stay-lose-counter: 0%</title>
+  </rect>
+  <text x="597.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="624" y="422" width="52" height="29" fill="#eff6fc">
+    <title>imitate-winner against windowed-frequency: 0%</title>
+  </rect>
+  <text x="650.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="677" y="422" width="52" height="29" fill="#eff6fc">
+    <title>imitate-winner against cumulative-frequency: 0%</title>
+  </rect>
+  <text x="703.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="730" y="422" width="52" height="29" fill="#a2bbce">
+    <title>imitate-winner against random: 33.74%</title>
+  </rect>
+  <text x="756.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.7</text>
+  <rect x="783" y="422" width="52" height="29" fill="#eef0f1">
+    <title>imitate-winner against imitate-winner: No match</title>
+  </rect>
+  <text x="809.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="836" y="422" width="52" height="29" fill="#eff6fc">
+    <title>imitate-winner against mirror-last: 0%</title>
+  </rect>
+  <text x="862.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="889" y="422" width="52" height="29" fill="#eff6fc">
+    <title>imitate-winner against fixed-rock: 0%</title>
+  </rect>
+  <text x="915.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="942" y="422" width="52" height="29" fill="#eff6fc">
+    <title>imitate-winner against fixed-paper: 0%</title>
+  </rect>
+  <text x="968.5" y="442" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="995" y="422" width="52" height="29" fill="#0c4874">
+    <title>imitate-winner against fixed-scissors: 100%</title>
+  </rect>
+  <text x="1021.5" y="442" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <text x="18" y="472" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">13   mirror-last</text>
+  <rect x="200" y="452" width="52" height="29" fill="#eff6fc">
+    <title>mirror-last against context-matching: 0.03%</title>
+  </rect>
+  <text x="226.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="253" y="452" width="52" height="29" fill="#eff6fc">
+    <title>mirror-last against transition-response: 0.04%</title>
+  </rect>
+  <text x="279.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="306" y="452" width="52" height="29" fill="#eff6fc">
+    <title>mirror-last against counter-last: 0%</title>
+  </rect>
+  <text x="332.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="359" y="452" width="52" height="29" fill="#e7f0f7">
+    <title>mirror-last against sarsa-standard: 3.515%</title>
+  </rect>
+  <text x="385.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">3.5</text>
+  <rect x="412" y="452" width="52" height="29" fill="#a4bccf">
+    <title>mirror-last against outcome-conditioned: 33.19%</title>
+  </rect>
+  <text x="438.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.2</text>
+  <rect x="465" y="452" width="52" height="29" fill="#e7f0f7">
+    <title>mirror-last against q-learning-standard: 3.425%</title>
+  </rect>
+  <text x="491.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">3.4</text>
+  <rect x="518" y="452" width="52" height="29" fill="#eff6fc">
+    <title>mirror-last against recency-weighted: 0%</title>
+  </rect>
+  <text x="544.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="571" y="452" width="52" height="29" fill="#eff6fc">
+    <title>mirror-last against win-stay-lose-counter: 0%</title>
+  </rect>
+  <text x="597.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="624" y="452" width="52" height="29" fill="#eff6fc">
+    <title>mirror-last against windowed-frequency: 0%</title>
+  </rect>
+  <text x="650.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="677" y="452" width="52" height="29" fill="#eff6fc">
+    <title>mirror-last against cumulative-frequency: 0%</title>
+  </rect>
+  <text x="703.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="730" y="452" width="52" height="29" fill="#a4bdcf">
+    <title>mirror-last against random: 32.855%</title>
+  </rect>
+  <text x="756.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">32.9</text>
+  <rect x="783" y="452" width="52" height="29" fill="#eff6fc">
+    <title>mirror-last against imitate-winner: 0%</title>
+  </rect>
+  <text x="809.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="836" y="452" width="52" height="29" fill="#eef0f1">
+    <title>mirror-last against mirror-last: No match</title>
+  </rect>
+  <text x="862.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="889" y="452" width="52" height="29" fill="#eff6fc">
+    <title>mirror-last against fixed-rock: 0%</title>
+  </rect>
+  <text x="915.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="942" y="452" width="52" height="29" fill="#eff6fc">
+    <title>mirror-last against fixed-paper: 0%</title>
+  </rect>
+  <text x="968.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="995" y="452" width="52" height="29" fill="#eff6fc">
+    <title>mirror-last against fixed-scissors: 0.01%</title>
+  </rect>
+  <text x="1021.5" y="472" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <text x="18" y="502" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">14   fixed-rock</text>
+  <rect x="200" y="482" width="52" height="29" fill="#eff6fc">
+    <title>fixed-rock against context-matching: 0%</title>
+  </rect>
+  <text x="226.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="253" y="482" width="52" height="29" fill="#eff6fc">
+    <title>fixed-rock against transition-response: 0%</title>
+  </rect>
+  <text x="279.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="306" y="482" width="52" height="29" fill="#eff6fc">
+    <title>fixed-rock against counter-last: 0%</title>
+  </rect>
+  <text x="332.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="359" y="482" width="52" height="29" fill="#e8f0f8">
+    <title>fixed-rock against sarsa-standard: 3.2%</title>
+  </rect>
+  <text x="385.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">3.2</text>
+  <rect x="412" y="482" width="52" height="29" fill="#eff6fc">
+    <title>fixed-rock against outcome-conditioned: 0%</title>
+  </rect>
+  <text x="438.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="465" y="482" width="52" height="29" fill="#e8f0f8">
+    <title>fixed-rock against q-learning-standard: 3.2%</title>
+  </rect>
+  <text x="491.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">3.2</text>
+  <rect x="518" y="482" width="52" height="29" fill="#eff6fc">
+    <title>fixed-rock against recency-weighted: 0%</title>
+  </rect>
+  <text x="544.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="571" y="482" width="52" height="29" fill="#eff6fc">
+    <title>fixed-rock against win-stay-lose-counter: 0%</title>
+  </rect>
+  <text x="597.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="624" y="482" width="52" height="29" fill="#eff6fc">
+    <title>fixed-rock against windowed-frequency: 0%</title>
+  </rect>
+  <text x="650.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="677" y="482" width="52" height="29" fill="#eff6fc">
+    <title>fixed-rock against cumulative-frequency: 0%</title>
+  </rect>
+  <text x="703.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="730" y="482" width="52" height="29" fill="#a3bccf">
+    <title>fixed-rock against random: 33.34%</title>
+  </rect>
+  <text x="756.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.3</text>
+  <rect x="783" y="482" width="52" height="29" fill="#eff6fc">
+    <title>fixed-rock against imitate-winner: 0%</title>
+  </rect>
+  <text x="809.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="836" y="482" width="52" height="29" fill="#eff6fc">
+    <title>fixed-rock against mirror-last: 0%</title>
+  </rect>
+  <text x="862.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="889" y="482" width="52" height="29" fill="#eef0f1">
+    <title>fixed-rock against fixed-rock: No match</title>
+  </rect>
+  <text x="915.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="942" y="482" width="52" height="29" fill="#eff6fc">
+    <title>fixed-rock against fixed-paper: 0%</title>
+  </rect>
+  <text x="968.5" y="502" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="995" y="482" width="52" height="29" fill="#0c4874">
+    <title>fixed-rock against fixed-scissors: 100%</title>
+  </rect>
+  <text x="1021.5" y="502" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <text x="18" y="532" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">15   fixed-paper</text>
+  <rect x="200" y="512" width="52" height="29" fill="#eff6fc">
+    <title>fixed-paper against context-matching: 0.01%</title>
+  </rect>
+  <text x="226.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="253" y="512" width="52" height="29" fill="#eff6fc">
+    <title>fixed-paper against transition-response: 0.01%</title>
+  </rect>
+  <text x="279.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="306" y="512" width="52" height="29" fill="#eff6fc">
+    <title>fixed-paper against counter-last: 0.01%</title>
+  </rect>
+  <text x="332.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="359" y="512" width="52" height="29" fill="#e8f1f8">
+    <title>fixed-paper against sarsa-standard: 3.045%</title>
+  </rect>
+  <text x="385.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">3</text>
+  <rect x="412" y="512" width="52" height="29" fill="#eff6fc">
+    <title>fixed-paper against outcome-conditioned: 0.01%</title>
+  </rect>
+  <text x="438.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="465" y="512" width="52" height="29" fill="#e8f1f8">
+    <title>fixed-paper against q-learning-standard: 3.03%</title>
+  </rect>
+  <text x="491.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">3</text>
+  <rect x="518" y="512" width="52" height="29" fill="#eff6fc">
+    <title>fixed-paper against recency-weighted: 0.01%</title>
+  </rect>
+  <text x="544.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="571" y="512" width="52" height="29" fill="#eff6fc">
+    <title>fixed-paper against win-stay-lose-counter: 0.01%</title>
+  </rect>
+  <text x="597.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="624" y="512" width="52" height="29" fill="#eff6fc">
+    <title>fixed-paper against windowed-frequency: 0.01%</title>
+  </rect>
+  <text x="650.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="677" y="512" width="52" height="29" fill="#eff6fc">
+    <title>fixed-paper against cumulative-frequency: 0.01%</title>
+  </rect>
+  <text x="703.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="730" y="512" width="52" height="29" fill="#a4bccf">
+    <title>fixed-paper against random: 33.1%</title>
+  </rect>
+  <text x="756.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.1</text>
+  <rect x="783" y="512" width="52" height="29" fill="#eff6fc">
+    <title>fixed-paper against imitate-winner: 0.01%</title>
+  </rect>
+  <text x="809.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="836" y="512" width="52" height="29" fill="#eff6fc">
+    <title>fixed-paper against mirror-last: 0.01%</title>
+  </rect>
+  <text x="862.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="889" y="512" width="52" height="29" fill="#0c4874">
+    <title>fixed-paper against fixed-rock: 100%</title>
+  </rect>
+  <text x="915.5" y="532" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="942" y="512" width="52" height="29" fill="#eef0f1">
+    <title>fixed-paper against fixed-paper: No match</title>
+  </rect>
+  <text x="968.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <rect x="995" y="512" width="52" height="29" fill="#eff6fc">
+    <title>fixed-paper against fixed-scissors: 0%</title>
+  </rect>
+  <text x="1021.5" y="532" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <text x="18" y="562" fill="#172f44" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" font-weight="400">16   fixed-scissors</text>
+  <rect x="200" y="542" width="52" height="29" fill="#eff6fc">
+    <title>fixed-scissors against context-matching: 0%</title>
+  </rect>
+  <text x="226.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="253" y="542" width="52" height="29" fill="#eff6fc">
+    <title>fixed-scissors against transition-response: 0%</title>
+  </rect>
+  <text x="279.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="306" y="542" width="52" height="29" fill="#eff6fc">
+    <title>fixed-scissors against counter-last: 0%</title>
+  </rect>
+  <text x="332.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="359" y="542" width="52" height="29" fill="#e7f0f7">
+    <title>fixed-scissors against sarsa-standard: 3.63%</title>
+  </rect>
+  <text x="385.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">3.6</text>
+  <rect x="412" y="542" width="52" height="29" fill="#eff6fc">
+    <title>fixed-scissors against outcome-conditioned: 0%</title>
+  </rect>
+  <text x="438.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="465" y="542" width="52" height="29" fill="#e7f0f7">
+    <title>fixed-scissors against q-learning-standard: 3.63%</title>
+  </rect>
+  <text x="491.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">3.6</text>
+  <rect x="518" y="542" width="52" height="29" fill="#eff6fc">
+    <title>fixed-scissors against recency-weighted: 0%</title>
+  </rect>
+  <text x="544.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="571" y="542" width="52" height="29" fill="#eff6fc">
+    <title>fixed-scissors against win-stay-lose-counter: 0%</title>
+  </rect>
+  <text x="597.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="624" y="542" width="52" height="29" fill="#eff6fc">
+    <title>fixed-scissors against windowed-frequency: 0%</title>
+  </rect>
+  <text x="650.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="677" y="542" width="52" height="29" fill="#eff6fc">
+    <title>fixed-scissors against cumulative-frequency: 0%</title>
+  </rect>
+  <text x="703.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="730" y="542" width="52" height="29" fill="#a3bcce">
+    <title>fixed-scissors against random: 33.56%</title>
+  </rect>
+  <text x="756.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">33.6</text>
+  <rect x="783" y="542" width="52" height="29" fill="#eff6fc">
+    <title>fixed-scissors against imitate-winner: 0%</title>
+  </rect>
+  <text x="809.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="836" y="542" width="52" height="29" fill="#eff6fc">
+    <title>fixed-scissors against mirror-last: 0%</title>
+  </rect>
+  <text x="862.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="889" y="542" width="52" height="29" fill="#eff6fc">
+    <title>fixed-scissors against fixed-rock: 0%</title>
+  </rect>
+  <text x="915.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">0</text>
+  <rect x="942" y="542" width="52" height="29" fill="#0c4874">
+    <title>fixed-scissors against fixed-paper: 100%</title>
+  </rect>
+  <text x="968.5" y="562" fill="white" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">100</text>
+  <rect x="995" y="542" width="52" height="29" fill="#eef0f1">
+    <title>fixed-scissors against fixed-scissors: No match</title>
+  </rect>
+  <text x="1021.5" y="562" fill="#122738" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" font-weight="400">—</text>
+  <text x="18" y="600" fill="#172f44" font-family="system-ui, sans-serif" font-size="13" text-anchor="start" font-weight="400">Each pairing: 20,000 rounds across two seats. Values are percentages of all rounds, including draws. A dash marks a self-match.</text>
+</svg>

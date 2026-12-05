@@ -1,10 +1,11 @@
 """Player-specific lifecycle feedback without driver-private records."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum, auto
 
+from game_engine.domain.boundaries import RoundBoundary
 from game_engine.domain.identities import DecisionId, PlayerId, SessionId
-from game_engine.domain.transitions import PlayerTransition
+from game_engine.domain.transitions import Continuing, PlayerTransition
 from game_engine.domain.validation import require_count
 
 
@@ -33,6 +34,7 @@ class RoundCompleted[ObservationT, ActionT]:
     decision: DecisionId
     player: PlayerId
     transition: PlayerTransition[ObservationT, ActionT]
+    boundary: RoundBoundary = field(default_factory=Continuing)
 
 
 @dataclass(frozen=True, slots=True)

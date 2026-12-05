@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rps-q-learning-policy"
+version = "0.1.0"
+description = "Concrete rps-q-learning-policy capabilities with explicit ownership."
+requires-python = ">=3.13"
+dependencies = ["rps-policy-support>=0.1,<0.2", "rps-game-definition>=0.1,<0.2", "q-learning-policy[settings]>=0.1,<0.2"]
+
+[project.optional-dependencies]
+training = ["rps-policy-support[training]>=0.1,<0.2", "policy-training>=0.1,<0.2", "pydantic-settings>=2.12,<3"]
+learning = ["q-learning-policy[learning]>=0.1,<0.2"]
+
+[project.scripts]
+rps-q-learning-train = "rps_q_learning_policy.entrypoints:training"
+rps-q-learning-training-benchmark = "rps_q_learning_policy.entrypoints:benchmark"
+matrix-train = "rps_q_learning_policy.entrypoints:legacy_training"
+rock-paper-scissors-train = "rps_q_learning_policy.entrypoints:legacy_training"
+matrix-training-benchmark = "rps_q_learning_policy.entrypoints:legacy_benchmark"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rps_q_learning_policy"]

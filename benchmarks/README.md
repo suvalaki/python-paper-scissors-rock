@@ -1,12 +1,23 @@
 # Performance evidence
 
-The optional `game-benchmarks` workspace application supplies Pydantic Settings
+The reusable `game-benchmarks` workspace package supplies Pydantic Settings
 commands for native pyperf benchmarks and separate callback, memory, and profile
 diagnostics. Only this application depends on `pyperf>=2.11,<3`; the engine,
 playable console application, and policy packages keep their existing dependency
 boundaries. The [pyperf migration](https://github.com/suvalaki/python-tic-tac-toe/issues/23)
 follows the [shared callback work](https://github.com/suvalaki/python-tic-tac-toe/pull/21)
 in the review stack.
+
+## Application and reusable suites
+
+The concrete app owns console/startup profiles under
+`apps/rock-paper-scissors/src/rock_paper_scissors/benchmarks/`.
+`rock-paper-scissors-benchmark` and its compatible `matrix-benchmark` alias run all
+four workloads below using shared registrations and native execution machinery.
+`matrix-headless-benchmark` runs only the two reusable headless workloads;
+`matrix-headless-diagnose` reports generic matrix telemetry/memory without app
+operations. Shared machinery imports no concrete app. The app also owns
+`matrix-diagnose` and `matrix-profile-play` compatibility commands.
 
 ## Collect and compare timing evidence
 
@@ -49,7 +60,7 @@ of pyperf worker runs; it does not reproduce the old count of in-process session
 samples. Values and calibrated loops contribute further measurements within each
 worker run.
 
-The public settings adapter launches the internal `game_benchmarks.worker`
+The public settings adapter launches the app-owned `rock_paper_scissors.benchmarks.worker`
 module with a compact, validated job JSON argument. That module registers the
 workloads with pyperf's official `Runner`; pyperf's worker command interface is an
 internal framework boundary, rather than a second public application CLI.
@@ -65,12 +76,16 @@ benchmark failures exit 1.
 
 The suite registers these names:
 
+<div align="center">
+
 | Benchmark | One timed operation |
 |---|---|
 | `headless_plain` | Fresh headless assembly, a complete configured session, and one bounded history-tail query |
 | `headless_callbacks` | The same workload assembled with timing callbacks, including the same tail query and telemetry validation |
 | `console_callbacks` | Fresh console configuration and assembly, all requested rounds with scripted `StringIO` input, callback validation, and discarded output |
 | `startup` | A fresh interpreter running the application configuration and assembly probe through pyperf `bench_command` |
+
+</div>
 
 Both headless implementations use deterministic scripted participants, the actual
 match runtime, fresh full-session `InMemoryHistory`, feedback counters, and
@@ -85,11 +100,11 @@ The console workload uses the standard three-choice console game and the same
 catalogue size; it does not expand the playable console catalogue. Scripted
 terminal input avoids human waiting, and output is discarded. It executes all
 requested rounds. The startup benchmark launches
-`python -m game_benchmarks.startup_probe`, which calls `GameApplication.configure`
+`python -m rock_paper_scissors.benchmarks.startup_probe`, which calls `GameApplication.configure`
 and `GameApplication.build`. Its native command duration includes interpreter
 and process startup; filesystem and import caches remain machine-dependent.
 
-Running `uv run --locked python -m game_benchmarks.startup_probe` manually emits
+Running `uv run --locked python -m rock_paper_scissors.benchmarks.startup_probe` manually emits
 one import/configuration/assembly phase snapshot. It is an optional diagnostic
 probe, separate from pyperf's calibrated `startup` distribution.
 
@@ -141,7 +156,7 @@ operation statistics separately from terminal output; interactive session time
 includes human waiting, identified by the human-wait operation. It does not
 produce a pyperf benchmark or a cProfile binary.
 
-## Correctness checks and historical evidence
+## Correctness checks
 
 Tests and smoke runs use tiny workloads, one process, one value, one loop, and no
 warmups to verify registration, native JSON, validation, and command behavior
@@ -156,12 +171,4 @@ the tiny sample is unsuitable for performance conclusions. Real measurements
 should let pyperf calibrate and use enough worker runs and values for the
 question. CI does not assert speed.
 
-The [optimization decision](optimization.md) and retained
-`reports/phase1-*.json` / `reports/phase1-*.profile.txt` files document the original
-scalar baseline. Their `schema_version: 1` JSON is the historical custom report
-format, with the source fingerprint recorded at that time. Those files predate
-the policy-configuration ownership refactor, shared lifecycle callbacks, and
-pyperf migration. They are neither current-source measurements nor native pyperf
-results, and cannot be converted into equivalent pyperf worker evidence. Retain
-their numbers and interpretation as history. Collect a new native baseline and
-candidate for any current comparison.
+See the [current speed baseline](reports/README.md) for timings and raw measurements.

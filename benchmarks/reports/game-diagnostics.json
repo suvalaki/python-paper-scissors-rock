@@ -1,0 +1,318 @@
+{
+  "workload": {
+    "rounds": 10000,
+    "choices": 3,
+    "seed": 42,
+    "sample_limit": 1024,
+    "history_window": 32
+  },
+  "git_revision": "4dca3e66a5ac6d2ac91e390d9d1a78f7c3ce1677",
+  "source_sha256": "8e9e43f3bdc4a82720db1541c83b86b173e4a28e7368464980b79615e1bffa47",
+  "operations": [
+    {
+      "operation": "history_create",
+      "count": 1,
+      "retained_samples": 1,
+      "total_wall_ns": 11700,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 11700,
+      "p99_recent_ns": 11700,
+      "min_ns": 11700,
+      "max_ns": 11700
+    },
+    {
+      "operation": "history_read",
+      "count": 2,
+      "retained_samples": 2,
+      "total_wall_ns": 19300,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 8800,
+      "p99_recent_ns": 10500,
+      "min_ns": 8800,
+      "max_ns": 10500
+    },
+    {
+      "operation": "reset",
+      "count": 1,
+      "retained_samples": 1,
+      "total_wall_ns": 20000,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 20000,
+      "p99_recent_ns": 20000,
+      "min_ns": 20000,
+      "max_ns": 20000
+    },
+    {
+      "operation": "feedback",
+      "count": 20004,
+      "retained_samples": 1024,
+      "total_wall_ns": 101906200,
+      "total_cpu_ns": 78125000,
+      "median_recent_ns": 5100,
+      "p99_recent_ns": 6800,
+      "min_ns": 4600,
+      "max_ns": 47700
+    },
+    {
+      "operation": "policy_decision",
+      "count": 20000,
+      "retained_samples": 1024,
+      "total_wall_ns": 112405600,
+      "total_cpu_ns": 109375000,
+      "median_recent_ns": 5600,
+      "p99_recent_ns": 7700,
+      "min_ns": 5000,
+      "max_ns": 49900
+    },
+    {
+      "operation": "transition",
+      "count": 10000,
+      "retained_samples": 1024,
+      "total_wall_ns": 171831500,
+      "total_cpu_ns": 234375000,
+      "median_recent_ns": 17100,
+      "p99_recent_ns": 22400,
+      "min_ns": 15700,
+      "max_ns": 147100
+    },
+    {
+      "operation": "history_append",
+      "count": 10000,
+      "retained_samples": 1024,
+      "total_wall_ns": 50693200,
+      "total_cpu_ns": 46875000,
+      "median_recent_ns": 5100,
+      "p99_recent_ns": 7000,
+      "min_ns": 4400,
+      "max_ns": 36500
+    },
+    {
+      "operation": "render",
+      "count": 10001,
+      "retained_samples": 1024,
+      "total_wall_ns": 46235100,
+      "total_cpu_ns": 62500000,
+      "median_recent_ns": 4600,
+      "p99_recent_ns": 5400,
+      "min_ns": 4100,
+      "max_ns": 46500
+    },
+    {
+      "operation": "round",
+      "count": 10000,
+      "retained_samples": 1024,
+      "total_wall_ns": 1149647200,
+      "total_cpu_ns": 1156250000,
+      "median_recent_ns": 110200,
+      "p99_recent_ns": 179100,
+      "min_ns": 101000,
+      "max_ns": 42073500
+    },
+    {
+      "operation": "session",
+      "count": 1,
+      "retained_samples": 1,
+      "total_wall_ns": 1252077200,
+      "total_cpu_ns": 1250000000,
+      "median_recent_ns": 1252077200,
+      "p99_recent_ns": 1252077200,
+      "min_ns": 1252077200,
+      "max_ns": 1252077200
+    }
+  ],
+  "application_operations": [
+    {
+      "operation": "configuration",
+      "count": 1,
+      "retained_samples": 1,
+      "total_wall_ns": 16987000,
+      "total_cpu_ns": 15625000,
+      "median_recent_ns": 16987000,
+      "p99_recent_ns": 16987000,
+      "min_ns": 16987000,
+      "max_ns": 16987000
+    },
+    {
+      "operation": "assembly",
+      "count": 1,
+      "retained_samples": 1,
+      "total_wall_ns": 969600,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 969600,
+      "p99_recent_ns": 969600,
+      "min_ns": 969600,
+      "max_ns": 969600
+    },
+    {
+      "operation": "history_create",
+      "count": 1,
+      "retained_samples": 1,
+      "total_wall_ns": 7400,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 7400,
+      "p99_recent_ns": 7400,
+      "min_ns": 7400,
+      "max_ns": 7400
+    },
+    {
+      "operation": "history_read",
+      "count": 1,
+      "retained_samples": 1,
+      "total_wall_ns": 6700,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 6700,
+      "p99_recent_ns": 6700,
+      "min_ns": 6700,
+      "max_ns": 6700
+    },
+    {
+      "operation": "reset",
+      "count": 1,
+      "retained_samples": 1,
+      "total_wall_ns": 17300,
+      "total_cpu_ns": 0,
+      "median_recent_ns": 17300,
+      "p99_recent_ns": 17300,
+      "min_ns": 17300,
+      "max_ns": 17300
+    },
+    {
+      "operation": "output",
+      "count": 40002,
+      "retained_samples": 1024,
+      "total_wall_ns": 193950000,
+      "total_cpu_ns": 171875000,
+      "median_recent_ns": 4700,
+      "p99_recent_ns": 7100,
+      "min_ns": 3900,
+      "max_ns": 78300
+    },
+    {
+      "operation": "prompt",
+      "count": 10000,
+      "retained_samples": 1024,
+      "total_wall_ns": 316232600,
+      "total_cpu_ns": 250000000,
+      "median_recent_ns": 30500,
+      "p99_recent_ns": 43300,
+      "min_ns": 27300,
+      "max_ns": 104100
+    },
+    {
+      "operation": "human_wait",
+      "count": 10000,
+      "retained_samples": 1024,
+      "total_wall_ns": 46608500,
+      "total_cpu_ns": 78125000,
+      "median_recent_ns": 4500,
+      "p99_recent_ns": 6500,
+      "min_ns": 4000,
+      "max_ns": 58100
+    },
+    {
+      "operation": "input_validation",
+      "count": 10000,
+      "retained_samples": 1024,
+      "total_wall_ns": 72443700,
+      "total_cpu_ns": 125000000,
+      "median_recent_ns": 6900,
+      "p99_recent_ns": 10200,
+      "min_ns": 6300,
+      "max_ns": 52700
+    },
+    {
+      "operation": "human_decision",
+      "count": 10000,
+      "retained_samples": 1024,
+      "total_wall_ns": 728592300,
+      "total_cpu_ns": 812500000,
+      "median_recent_ns": 70400,
+      "p99_recent_ns": 97900,
+      "min_ns": 63300,
+      "max_ns": 182600
+    },
+    {
+      "operation": "policy_decision",
+      "count": 10000,
+      "retained_samples": 1024,
+      "total_wall_ns": 68608700,
+      "total_cpu_ns": 46875000,
+      "median_recent_ns": 6600,
+      "p99_recent_ns": 9500,
+      "min_ns": 5800,
+      "max_ns": 75200
+    },
+    {
+      "operation": "transition",
+      "count": 10000,
+      "retained_samples": 1024,
+      "total_wall_ns": 182685200,
+      "total_cpu_ns": 265625000,
+      "median_recent_ns": 17700,
+      "p99_recent_ns": 25500,
+      "min_ns": 15900,
+      "max_ns": 74200
+    },
+    {
+      "operation": "history_append",
+      "count": 10000,
+      "retained_samples": 1024,
+      "total_wall_ns": 54069400,
+      "total_cpu_ns": 15625000,
+      "median_recent_ns": 5200,
+      "p99_recent_ns": 7800,
+      "min_ns": 4600,
+      "max_ns": 64900
+    },
+    {
+      "operation": "render",
+      "count": 10001,
+      "retained_samples": 1024,
+      "total_wall_ns": 316754700,
+      "total_cpu_ns": 328125000,
+      "median_recent_ns": 30600,
+      "p99_recent_ns": 45700,
+      "min_ns": 27500,
+      "max_ns": 276400
+    },
+    {
+      "operation": "round",
+      "count": 10000,
+      "retained_samples": 1024,
+      "total_wall_ns": 1926022500,
+      "total_cpu_ns": 2015625000,
+      "median_recent_ns": 185600,
+      "p99_recent_ns": 261500,
+      "min_ns": 167100,
+      "max_ns": 1691900
+    },
+    {
+      "operation": "session",
+      "count": 1,
+      "retained_samples": 1,
+      "total_wall_ns": 2059537300,
+      "total_cpu_ns": 2062500000,
+      "median_recent_ns": 2059537300,
+      "p99_recent_ns": 2059537300,
+      "min_ns": 2059537300,
+      "max_ns": 2059537300
+    }
+  ],
+  "history_memory": [
+    {
+      "rounds": 0,
+      "retained_python_bytes": 6004,
+      "peak_python_bytes": 6564
+    },
+    {
+      "rounds": 1000,
+      "retained_python_bytes": 1105030,
+      "peak_python_bytes": 1109134
+    },
+    {
+      "rounds": 10000,
+      "retained_python_bytes": 11044702,
+      "peak_python_bytes": 11048774
+    }
+  ]
+}

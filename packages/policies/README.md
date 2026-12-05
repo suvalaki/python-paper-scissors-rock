@@ -6,10 +6,14 @@ The engine imports none of these projects. The console app selects an opponent
 through one concrete settings value and registers its feedback receiver during
 assembly.
 
+<div align="center">
+
 | Project | Import | Purpose |
 | --- | --- | --- |
 | [fixed-policy](fixed-policy/) | `fixed_policy` | Deterministic fixed-action baseline |
 | [random-policy](random-policy/) | `random_policy` | Uniform random baseline with an independent seeded generator |
+
+</div>
 
 The ten history-aware projects follow below. Their shared lifecycle, memory, and
 response primitives live in [policy-support](../policy-support/) outside this
@@ -39,6 +43,8 @@ strategies start with the **first action in catalogue order**. Reward-score ties
 also select the first catalogue action. None samples an action or uses a random
 generator; session seeds do not affect them.
 
+<div align="center">
+
 | # | Policy / CLI opponent | Decision after a completed round | Additional history memory |
 | --- | --- | --- | --- |
 | 1 | **Mirror Last** / `mirror-last` | Copy the opponent's last move. | Latest round |
@@ -52,15 +58,49 @@ generator; session seeds do not affect them.
 | 9 | **Transition Response** / `transition-response` | Count opponent action-to-next-action transitions; forecast from their latest action. An unseen predecessor falls back to cumulative frequencies. | K×K counters + cumulative counters + predecessor action |
 | 10 | **Context-Matching Response** / `context-matching` | Find the longest supported suffix of recent joint moves and best respond to its observed opponent successors. Back off to shorter suffixes, then all-window frequencies. | H joint rounds; bounded scratch space |
 
+</div>
+
 Strategies 1–4 are reactive rules. Strategies 5–7 model an unconditional empirical
 opponent distribution with increasing control over forgetting. Strategies 8–9
 condition that distribution on one part of the prior round. Strategy 10 uses
 sequences of joint moves, accounting for both players' behavior.
 
 These counters adapt to observations without learning future-return value
-functions or training model parameters. The next progression is finite-state V/Q
-methods, followed by approximate methods for larger state spaces, including
-neural networks. Those methods are separate future work.
+functions or training model parameters. The next progression is finite-history tabular values using skrl:
+SARSA and Q-learning are implemented in independent projects. Larger-state approximate methods follow later.
+
+## Finite-history value policies
+
+`sarsa-policy` and `q-learning-policy` are implemented and selectable as `sarsa`
+and `q-learning`. The trainer exports portable inference tables and resumable checkpoints. See the
+[policy and training architecture](../../docs/policy-architecture.md).
+
+<div align="center">
+
+| Project | Value update / status | Issue |
+|---|---|---|
+| [sarsa-policy](sarsa-policy/README.md) / `sarsa` | Implemented: skrl tabular SARSA, using the next action actually prepared for play | [#35](https://github.com/suvalaki/python-tic-tac-toe/issues/35) |
+| [q-learning-policy](q-learning-policy/README.md) / `q-learning` | Implemented: skrl tabular Q-learning, using the maximum next-state value | [#36](https://github.com/suvalaki/python-tic-tac-toe/issues/36) |
+
+</div>
+
+Each project owns its `policy.py`, `builder.py`, `settings.py`, metadata, typing marker
+and tests. Framework-free encoding/contracts extend `policy-support`; optional
+skrl adaptation lives separately in `skrl-policy-support`. The training path uses
+PettingZoo Parallel and skrl's existing wrapper. Required value updates remain
+policy-owned.
+
+The selected objective is continuing discounted reward. A round limit truncates
+collection and bootstraps from the actual final observation. A new segment resets
+bounded history and prepared actions while retaining learned values; this differs
+from the current rule policies' fresh private state.
+
+The first backend-supported implementations are SARSA and Q-learning, with
+gamma=0 available as the immediate-reward baseline. Expected SARSA, tabular
+Double Q-learning, traces, Dyna-Q and Minimax-Q require a later support/design gate;
+neural DDQN is not a substitute for tabular Double Q-learning. Every implementation
+step requires dedicated tests, configured quality/coverage/build checks and a fresh
+independent validator review before proceeding.
 
 ## Behavior and boundaries
 
@@ -125,6 +165,8 @@ examples, the declared backoff applies.
 
 Each strategy has its own policy class, builder, and settings model:
 
+<div align="center">
+
 | Module suffix | Class prefix |
 | --- | --- |
 | [mirror_last_policy](mirror-last-policy/) | `MirrorLast` |
@@ -138,11 +180,13 @@ Each strategy has its own policy class, builder, and settings model:
 | [transition_response_policy](transition-response-policy/) | `TransitionResponse` |
 | [context_matching_policy](context-matching-policy/) | `ContextMatching` |
 
+</div>
+
 For example, `counter_last_policy.policy.CounterLastPolicy`,
 `counter_last_policy.builder.CounterLastPolicyBuilder`, and
 `counter_last_policy.settings.CounterLastPolicySettings`.
 
-Inference and builders depend only on `game-engine` and `policy-support`, which
+The ten deterministic projects' inference and builders depend only on `game-engine` and `policy-support`, which
 use the standard library. Each policy has its own optional `settings` extra
 (for example, `counter-last-policy[settings]`) using Pydantic Settings.
 A matrix-specific generic
@@ -182,6 +226,12 @@ support/backoff, lifecycle rejection/reset, dependency isolation, and CLI sessio
 Run the same checks used by CI:
 
 ```console
-uv run --locked pre-commit run --all-files
+uv run --locked --group learning pre-commit run --all-files
 uv build --all-packages
 ```
+
+Both value policies add explicit adaptive and frozen components. Adaptive construction selects
+the optional learning extra; settings and frozen table evaluation remain independent
+of Torch/skrl. Unlike the ten rule policies, they retain learned values across
+sessions and do not force an opening catalogue action. Both phases use the
+same fixed-history encoding and player-relative payoff convention.

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "game-cli"
+version = "0.1.0"
+description = "Typed matrix-game console components and composable views."
+requires-python = ">=3.13"
+dependencies = ["game-engine>=0.1,<0.2", "policy-support>=0.1,<0.2", "pydantic-settings>=2.12,<3"]
+
+[project.optional-dependencies]
+tui = ["textual>=8.2.8,<9"]
+
+[tool.uv.sources]
+game-engine = { workspace = true }
+policy-support = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/game_cli"]

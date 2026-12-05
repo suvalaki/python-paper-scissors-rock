@@ -1,0 +1,102 @@
+schema_version = 1
+
+[[policies]]
+id = "fixed-rock"
+label = "Always rock"
+[policies.configuration]
+kind = "fixed"
+choice = "rock"
+
+[[policies]]
+id = "fixed-paper"
+label = "Always paper"
+[policies.configuration]
+kind = "fixed"
+choice = "paper"
+
+[[policies]]
+id = "fixed-scissors"
+label = "Always scissors"
+[policies.configuration]
+kind = "fixed"
+choice = "scissors"
+
+[[policies]]
+id = "random"
+label = "Random actions"
+[policies.configuration]
+kind = "random"
+
+[[policies]]
+id = "mirror-last"
+label = "Mirror last move"
+[policies.configuration]
+kind = "mirror-last"
+
+[[policies]]
+id = "counter-last"
+label = "Counter last move"
+[policies.configuration]
+kind = "counter-last"
+
+[[policies]]
+id = "win-stay-lose-counter"
+label = "Win: stay; lose: counter"
+[policies.configuration]
+kind = "win-stay-lose-counter"
+
+[[policies]]
+id = "imitate-winner"
+label = "Imitate winner"
+[policies.configuration]
+kind = "imitate-winner"
+
+[[policies]]
+id = "cumulative-frequency"
+label = "Cumulative frequency response"
+[policies.configuration]
+kind = "cumulative-frequency"
+
+[[policies]]
+id = "windowed-frequency"
+label = "Windowed frequency response"
+[policies.configuration]
+kind = "windowed-frequency"
+
+[[policies]]
+id = "recency-weighted"
+label = "Recency-weighted response"
+[policies.configuration]
+kind = "recency-weighted"
+
+[[policies]]
+id = "outcome-conditioned"
+label = "Outcome-conditioned response"
+[policies.configuration]
+kind = "outcome-conditioned"
+
+[[policies]]
+id = "transition-response"
+label = "Transition response"
+[policies.configuration]
+kind = "transition-response"
+
+[[policies]]
+id = "context-matching"
+label = "Context-matching response"
+[policies.configuration]
+kind = "context-matching"
+
+[[policies]]
+id = "sarsa-standard"
+label = "Fresh adaptive SARSA"
+description = "Learns during this match. No automatic save."
+[policies.configuration]
+kind = "sarsa"
+
+[[policies]]
+id = "q-learning-standard"
+label = "Fresh adaptive Q-learning"
+description = "Learns during this match. No automatic save."
+[policies.configuration]
+kind = "q-learning"

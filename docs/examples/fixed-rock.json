@@ -1,0 +1,46 @@
+{
+  "kind": "dataset",
+  "rounds": 3,
+  "source": {
+    "format": "training-action-series-v1",
+    "source": {
+      "name": "fixed-rock",
+      "revision": "v1"
+    },
+    "catalogue": [
+      "rock",
+      "paper",
+      "scissors"
+    ],
+    "actions": [
+      "rock",
+      "rock",
+      "rock",
+      "rock",
+      "rock",
+      "rock",
+      "rock",
+      "rock",
+      "rock",
+      "rock",
+      "rock",
+      "rock"
+    ],
+    "codec": "text-v1",
+    "digest": "d2ecdcc0ac138ae81da39d243d041e501f736f955c933a97ee54265461e22ab1"
+  },
+  "partitions": {
+    "train": {
+      "start": 0,
+      "stop": 6
+    },
+    "validation": {
+      "start": 6,
+      "stop": 9
+    },
+    "test": {
+      "start": 9,
+      "stop": 12
+    }
+  }
+}

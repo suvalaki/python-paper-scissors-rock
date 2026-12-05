@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rock-paper-scissors"
+version = "0.1.0"
+description = "Rock-paper-scissors assembled from reusable matrix-game libraries."
+requires-python = ">=3.13"
+dependencies = [
+    "rps-game-definition>=0.1,<0.2",
+    "game-cli>=0.1,<0.2",
+    "game-engine>=0.1,<0.2",
+    "pydantic-settings>=2.12,<3",
+    "tomlkit>=0.13,<1",
+    "policy-support[settings]>=0.1,<0.2",
+    "rps-sarsa-policy>=0.1,<0.2",
+    "rps-q-learning-policy>=0.1,<0.2",
+    "random-policy[settings]>=0.1,<0.2",
+    "fixed-policy[settings]>=0.1,<0.2",
+    "mirror-last-policy[settings]>=0.1,<0.2",
+    "counter-last-policy[settings]>=0.1,<0.2",
+    "win-stay-lose-counter-policy[settings]>=0.1,<0.2",
+    "imitate-winner-policy[settings]>=0.1,<0.2",
+    "cumulative-frequency-policy[settings]>=0.1,<0.2",
+    "windowed-frequency-policy[settings]>=0.1,<0.2",
+    "recency-weighted-policy[settings]>=0.1,<0.2",
+    "outcome-conditioned-policy[settings]>=0.1,<0.2",
+    "transition-response-policy[settings]>=0.1,<0.2",
+    "context-matching-policy[settings]>=0.1,<0.2",
+]
+
+[project.optional-dependencies]
+tui = ["game-cli[tui]>=0.1,<0.2"]
+benchmarks = ["game-benchmarks>=0.1,<0.2", "pyperf>=2.11,<3"]
+training = ["rps-sarsa-policy[training]>=0.1,<0.2", "rps-q-learning-policy[training]>=0.1,<0.2"]
+learning = ["rps-sarsa-policy[learning]>=0.1,<0.2", "rps-q-learning-policy[learning]>=0.1,<0.2"]
+
+[project.scripts]
+rock-paper-scissors = "rock_paper_scissors.cli:main"
+matrix-game = "rock_paper_scissors.cli:main"
+rock-paper-scissors-tui = "rock_paper_scissors.entrypoints:tui"
+rock-paper-scissors-benchmark = "rock_paper_scissors.entrypoints:benchmark"
+matrix-benchmark = "rock_paper_scissors.entrypoints:benchmark"
+matrix-diagnose = "rock_paper_scissors.entrypoints:diagnose"
+matrix-profile-play = "rock_paper_scissors.entrypoints:profile"
+
+[tool.uv.sources]
+policy-support = { workspace = true }
+random-policy = { workspace = true }
+fixed-policy = { workspace = true }
+mirror-last-policy = { workspace = true }
+counter-last-policy = { workspace = true }
+win-stay-lose-counter-policy = { workspace = true }
+imitate-winner-policy = { workspace = true }
+cumulative-frequency-policy = { workspace = true }
+windowed-frequency-policy = { workspace = true }
+recency-weighted-policy = { workspace = true }
+outcome-conditioned-policy = { workspace = true }
+transition-response-policy = { workspace = true }
+context-matching-policy = { workspace = true }
+
+game-cli = { workspace = true }
+game-engine = { workspace = true }
+game-benchmarks = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rock_paper_scissors"]

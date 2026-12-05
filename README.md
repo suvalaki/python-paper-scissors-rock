@@ -1,244 +1,91 @@
-# Game engine workspace
+# Rock Paper Scissors
 
-A uv-managed workspace for a typed decision engine and independently packaged
-policies, applications, and integrations.
+Play rock, paper, scissors in your terminal, or take a seat in the audience and watch two policies play each other. Opponents range from “always rock” to SARSA and Q-learning agents that learn as they play.
 
-The current library contains generic public contracts, immutable domain records,
-scalar matrix rules/environment, match orchestration, and in-memory history.
-Independent random, fixed, and ten history-aware policy libraries supply strategies through
-the engine's AI participant adapter. A separate console application assembles
-these components. Implementation stages are tracked in the
-[implementation roadmap](https://github.com/suvalaki/python-tic-tac-toe/issues/11).
-[Step 0](https://github.com/suvalaki/python-tic-tac-toe/issues/1) contains the public
-API foundation. The [architecture](architecture.md) describes the component
-boundaries, staged implementation, and design trade-offs.
+Rock, Paper, Scissors as a game is analogous to any choice game and so implementation of engine and AI take the approach of a generic reward game. This enables to the project to use RPS as an indicative front end while still scaling past that to the complerte class of learning problems associated with discrete state-action choices. Specifically one interesting analogue is to take any numeric time series event and supply reward functions for features over that dataset. This simplifies and generalises the definition of AI and data collection to the whole problem class. 
 
-## Layout
+<p align="center">
+  <a href="docs/images/watch.svg"><img src="docs/images/watch.svg" width="300" height="400" alt="Watch after 12 rounds, showing the score, move history and playback controls."></a>
+  <a href="docs/images/policies.svg"><img src="docs/images/policies.svg" width="300" height="400" alt="Policy list with Counter last move selected and its strategy explained below the table."></a>
+</p>
 
-```text
-packages/game-engine/
-  pyproject.toml
-  src/game_engine/
-    contracts/       # Generic component interfaces
-    domain/          # Immutable identities, decisions, transitions, and outcomes
-    rules/base.py    # Reward strategy interface
-    py.typed
-  tests/             # Domain, dependency-isolation, and typing checks
-  examples/
-    type_contracts/  # Positive and intentionally invalid static fixtures
-packages/policies/
-  random-policy/         # Independent random strategy
-  fixed-policy/          # Independent fixed strategy
-  mirror-last-policy/    # Each additional policy has the same project layout
-  counter-last-policy/
-  win-stay-lose-counter-policy/
-  imitate-winner-policy/
-  cumulative-frequency-policy/
-  windowed-frequency-policy/
-  recency-weighted-policy/
-  outcome-conditioned-policy/
-  transition-response-policy/
-  context-matching-policy/
-  README.md              # Policy catalogue, progression, and usage
-packages/policy-support/  # Shared lifecycle, memory, and matrix-response primitives
-apps/game-cli/           # Playable terminal application
-apps/game-benchmarks/    # Optional pyperf benchmarks and callback diagnostics
-benchmarks/              # Workload documentation and versioned evidence
-```
+## Quick start
 
-Each policy project under `packages/policies/` has its own package metadata,
-source, and tests. The [policy catalogue](packages/policies/README.md) explains
-the progression, configuration, and usage of every strategy.
+There are two ways to play: type moves in the **CLI** or use the **TUI** to play and watch matches in a terminal window. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then set up the game:
 
-The repository root supplies workspace development tools and shared configuration.
-The engine has no runtime dependencies outside the standard library. Random and
-fixed inference and builders depend only on the engine. History-aware policy
-projects additionally share the standard-library-only `policy-support` library.
-Their optional
-`settings` extras provide Pydantic Settings configuration; the CLI requests those
-extras explicitly. Python 3.13 is selected by
-`.python-version`; the library requires Python 3.13 or newer.
-
-## Setup
-
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git, then
-run these commands from the repository root:
-
-```console
+```sh
+git clone https://github.com/suvalaki/python-tic-tac-toe.git
+cd python-tic-tac-toe
 uv sync --locked
-uv run --locked pre-commit install
 ```
 
-Keep uv available on PATH for commit hooks. Dependencies and workspace members
-share `uv.lock`; use uv to manage dependencies and the project environment.
+**CLI.** Run `uv run --locked rock-paper-scissors quick-play` to start against a randomly chosen opponent. Enter `rock`, `paper`, or `scissors`. Enter `q` to quit.
 
-## Public API
+For more control, use `play` to choose your opponent and the number of rounds:
 
-Import interfaces from focused modules under `game_engine.contracts`. Domain
-records live under `game_engine.domain`, and the reward strategy interface is
-`game_engine.rules.base.Rules`.
-
-The contracts preserve observation, action, feedback, and record types across
-component boundaries. Feedback is a separate capability from selecting an action.
-Session completion, cancellation, and failure have distinct result types. Full
-transition records remain separate from player-specific feedback.
-
-`MatrixSpecification` validates square finite zero-sum rewards once; its explicit
-absolute tolerance defaults to exact comparisons. `ZeroSumMatrixRules` indexes
-catalogue actions once, and `MatrixEnvironment` owns canonical scores and replaces
-state only after a complete valid joint action. `MatchRuntime` accepts participants,
-a fresh-history factory, a renderer, and explicitly registered feedback receivers.
-It retains committed progress when recording or delivery fails. Finalization
-diagnostics are returned separately in `RunReport` and never replay a round.
-
-The [console application](https://github.com/suvalaki/python-tic-tac-toe/issues/4)
-has its own `matrix-game` entry point and a `python -m game_cli` equivalent.
-
-`RandomPolicy[ActionT]` accepts an injected `random.Random` instance; give each
-participant its own generator. `FixedPolicy[ActionT]` accepts a selected action
-and its ordered catalogue and rejects incompatible observations. Both consume
-`SupportsActions[ActionT]` and work with any compatible observation representation.
-`AiParticipant[ObservationT, ActionT]` wraps either policy while preserving the
-observation/action relationship; lifecycle feedback is registered separately.
-
-Policy packages also own `RandomPolicyBuilder`, `FixedPolicyBuilder`, and their
-generic `RandomPolicySettings[ActionT]` / `FixedPolicySettings[ActionT]` models.
-The models delegate to those builders and conform to the engine's
-`PolicyBuilder[ActionT]` contract. They contain no imports from the console app.
-`PlayCommand.opponent` carries exactly one supported policy-settings instance.
-The terminal parsing adapter selects that instance and preserves its action type.
-
-## Play
-
-```console
-uv run --locked matrix-game play --rounds 5 --seed 42 random
-uv run --locked matrix-game play --rounds 3 fixed --choice rock
-uv run --locked matrix-game play --help
+```sh
+uv run --locked rock-paper-scissors play counter-last --rounds 5
 ```
 
-Enter a listed name or number; invalid input is retried. `q` quits and EOF ends
-gracefully, preserving completed rounds. Ctrl+C exits with status 130. Completed
-and gracefully cancelled sessions exit 0; configuration errors exit 2; runtime or
-terminal failures exit 1. The displayed score is the cumulative matrix reward.
+**TUI.** Open the menu, then choose **Play** to pick an opponent or **Watch** to see two policies compete:
 
-Pydantic Settings powers the policy-owned configuration models and the CLI's
-composition and parsing layer. Its validation, subcommands, and environment
-precedence provide the command interface without a separate parser. For example,
-`MATRIX_GAME_PLAY__ROUNDS=5` supplies the round budget; an explicit `--rounds`
-overrides it. `RANDOM_POLICY_SEED` configures the policy default; an explicit
-`random --seed 7` takes precedence. A policy seed, including zero, overrides the
-session seed supplied before the opponent subcommand. Configuration dependencies
-are loaded only when their optional settings modules are imported.
-
-## Measure
-
-```console
-uv run --locked matrix-benchmark --rounds 10000 --choices 3 --output benchmarks/reports/baseline.pyperf.json
-uv run --locked python -m pyperf show benchmarks/reports/baseline.pyperf.json
-uv run --locked python -m pyperf compare_to benchmarks/reports/baseline.pyperf.json benchmarks/reports/candidate.pyperf.json --table
-uv run --locked matrix-diagnose --rounds 10000 --output benchmarks/reports/diagnostics.json --profile benchmarks/reports/headless.prof
-uv run --locked matrix-profile-play --rounds 3 --output benchmarks/reports/interactive.json
+```sh
+uv run --locked rock-paper-scissors-tui
 ```
 
-The [benchmark guide](benchmarks/README.md) describes reproducible workloads,
-native pyperf results and comparisons, and separate profiling and memory
-diagnostics. pyperf owns worker processes, calibration, warmups, timing statistics,
-and benchmark JSON. `--output` requires a new path; a failed run may leave partial
-native results, so only a successful command establishes a complete suite.
-`--repeats` has been removed; `--processes` controls pyperf worker runs and has
-different semantics. Leave calibration controls unset for performance evidence.
+[Choose an opponent](docs/opponents.md) · [CLI options](docs/cli.md) · [Watch controls](docs/policy-library.md#playing-and-watching)
 
-The optional benchmark application uses the same session assembly and typed
-lifecycle callbacks. Its pyperf dependency stays within `game-benchmarks` and adds
-no dependency to the game application, policies, or engine. `matrix-diagnose`
-records callback operation statistics and retained Python allocations, with an
-optional standard cProfile binary. `matrix-profile-play` retains interactive
-callback diagnostics, including human waiting. Diagnostic JSON is separate from
-native benchmark JSON and cannot be compared with pyperf. Samples stay bounded
-per operation; correctness tests do not assert speed.
+## What you can do
 
-The engine separates callback delivery (`callbacks`) from operation execution
-(`middleware`), with shared execution models under `contracts.middleware`.
-`CallbackMiddleware` connects operation execution to lifecycle logging and
-instrumentation. The console application extends the event stages
-for configuration, assembly, and terminal operations. Optional observer errors
-are bounded diagnostics; required game-operation failures retain committed
-progress. Cleanup still runs under process-control exceptions. Benchmarks reject
-faulted or incomplete telemetry. See the [callback design](architecture.md#34-runtime-callbacks-and-middleware).
+<div align="center">
 
-Phase 1 implementation is complete in the stacked review branches. The
-[optimization decision](benchmarks/optimization.md) retains the scalar baseline
-using historical measurements for their recorded source fingerprint. The
-[pyperf migration](https://github.com/suvalaki/python-tic-tac-toe/issues/23)
-follows the [callback work](https://github.com/suvalaki/python-tic-tac-toe/issues/21)
-in the review stack; retain the old reports as historical evidence and collect a
-new native baseline for current comparisons. Phase 2 covers learning integration
-and the next-move predictor after review and integration of the running application.
+| Feature | Try it |
+|---|---|
+| Choose from 16 built-in opponents and inspect their settings. | [Opponent catalogue and defaults](docs/opponents.md) |
+| Play a fixed number of rounds or keep going until you exit. Follow the score, move history, win rates and streaks as the match unfolds. | [Match statistics](docs/policy-library.md#statistics-and-recent-history) |
+| Create a named opponent, import a shared TOML recipe, or register a trained table for frozen play. | [Add an opponent](docs/add-an-opponent.md) |
+| Train a tabular learner, evaluate it on held-out matches, and play against the exported policy. | [Train SARSA](docs/train-a-policy.md#sarsa) · [Train Q-learning](docs/train-a-policy.md#q-learning) |
+| Train against a repeatable sequence of moves, test on later moves, then play against the trained opponent. | [Try a dataset](docs/try-a-dataset.md) |
+| Measure headless and console performance, compare runs, and inspect saved reports. | [Benchmark commands](benchmarks/README.md) |
 
-## Tests and quality checks
+</div>
 
-Run the complete configured quality gate:
+## Run a three-policy round robin
 
-```console
-uv run --locked pre-commit run --all-files
-uv lock --check
-uv build --all-packages
+Each pair plays twice, swapping seats. The table ranks policies by total score across all rounds.
+
+```sh
+uv run --locked rock-paper-scissors round-robin --policies fixed-rock,mirror-last,counter-last --rounds 20
 ```
 
-The Python hooks scan the configured package source and tests, including source
-files not yet tracked by Git. The equivalent individual checks are:
+[Use your own TOML policies](docs/cli.md#run-a-round-robin) or [see the standings for all 16 built-in opponents](benchmarks/reports/default-round-robin.md).
 
-```console
-uv run --locked ruff format --check .
-uv run --locked ruff check .
-uv run --locked ty check
-uv run --locked pytest
-uv run --locked bandit -c pyproject.toml -r packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
-uv run --locked radon cc packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src -s -a
-uv run --locked xenon --max-absolute B --max-modules B --max-average A packages/game-engine/src packages/policies/random-policy/src packages/policies/fixed-policy/src apps/game-cli/src apps/game-benchmarks/src
+## Benchmark the application
+
+Time the headless game, console and startup workloads and inspect the result. Choose a fresh output filename for each run.
+
+```sh
+uv run --locked matrix-benchmark --rounds 10000 --choices 3 --seed 42 --output my-rps-benchmark.pyperf.json
+uv run --locked python -m pyperf show my-rps-benchmark.pyperf.json
 ```
 
-Ruff enforces annotations alongside formatting and lint rules. The type checker
-enables all rules at error severity. Radon reports complexity; Xenon enforces at
-most grade B per block/module and grade A on average. Bandit scans production
-source. Tests include domain invariants, player-view boundaries, isolated
-standard-library-only imports, and positive/negative static typing fixtures.
+For before-and-after comparisons and profiling commands, see the [benchmark guide](benchmarks/README.md).
 
-[pytest-cov](https://pytest-cov.readthedocs.io/en/latest/) is a development
-dependency that collects branch coverage during the same pytest invocation used
-by local checks, commit hooks, and CI. Coverage includes all workspace application
-and library source;
-the configuration sets no percentage threshold. Every test run prints missing
-lines and branches and writes ignored `coverage.xml` and `coverage.json` reports.
-The verbose pytest hook keeps the report visible in the quality-check output.
-CI retains separate Windows and Linux reports as workflow artifacts for 30 days.
-The JSON report includes covered and missing branch counts per file.
+## Development
 
-The dependency-isolation subprocess deliberately runs with `-I -S`, without
-coverage instrumentation. Static typing fixtures also run in subprocesses.
-Declarations imported only in those checks can appear uncovered in the main
-process report; retain that distinction when interpreting the total.
+The [workspace architecture](architecture.md) explains how the RPS app uses the game engine, policies and datasets. For the mechanics of a learner update or checkpoint, see the [policy and training architecture](docs/policy-architecture.md).
 
-The invalid fixtures are excluded from the normal type-check scope. Pytest invokes
-the locked type checker on each fixture and verifies the intended diagnostic
-categories, so missing imports or unrelated failures cannot count as success.
-To inspect the examples directly:
+The [dataset architecture](docs/datasets-architecture.md) explains how training consumes recorded moves. Design proposals cover [remote policies](architecture.md#62-proposed-external-policy-default) and a [supervised next-move predictor](docs/policy-architecture.md#later-neural-predictor).
 
-```console
-uv run --locked ty check packages/game-engine/examples/type_contracts/valid.py
-uv run --locked ty check packages/game-engine/examples/type_contracts/wrong_policy.py
-```
+### Tests and quality checks
 
-The second command intentionally exits unsuccessfully. The Hadolint hook is
-limited to Dockerfiles and skips when none are present. If Dockerfiles are added,
-install Hadolint on PATH locally and in CI.
+Run `uv run --locked pre-commit install` to enable the project hooks. The [development checks](docs/development.md) cover tests, linting, type checking, packaging and release smoke tests.
 
-## Build
+## Proposed features
 
-```console
-uv build --all-packages
-```
-
-Builds write a wheel and source distribution to ignored `dist/`. The engine wheel
-includes its `py.typed` marker. GitHub Actions runs checks and workspace builds on
-Windows and Linux.
+- **Storage Instances** for saving game state between sessions into actual instances: Postgres, Arrow, ect. Involves an integration layer between storage and datasets. 
+- **Remote policies** would let a separate executable receive observations and return moves through a typed protocol. Allows for runtime decoupling - we can have the policies be heavier than the runner. 
+- **A supervised next-move predictor** would learn an opponent's move distribution from recorded matches and choose a response using the payoff matrix.
+- **Baseline transformer inference policies** agentic or decision models served via structured outputs (as internal agents or otherwise) can act as policies directly; benefiting from their pre-existing weights and learning layers. Inference over these using llama-cpp or otherwise can be used as an internal serving architecture for adaptor driven policies. 
+- **Custom model architecture** transaction-transformers with dedicated heads for external data sources. For example multi-tower encoders for both text and history ingestion. In a stock market situation you can imagine text stream embeddings being delivered via a MLP into the policy prediction head. 
+- **More datasets** to extend the problem to new domains implicitly. For example stock market + news + correlated stocks feeding the up-down-stay decision which is an rps analogue.

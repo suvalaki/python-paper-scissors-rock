@@ -14,7 +14,8 @@ dev = [
     "outcome-conditioned-policy",
     "transition-response-policy",
     "context-matching-policy",
-    "game-cli",
+    "game-cli[tui]",
+    "rock-paper-scissors[benchmarks]",
     "game-benchmarks",
     "bandit[toml]>=1.8,<2",
     "pre-commit>=4.4,<5",
@@ -26,16 +27,70 @@ dev = [
     "xenon>=0.9,<1",
 ]
 
+market-data = ["yahoo-finance-prices", "rps-stock-close-actions[yahoo]"]
+
+datasets = ["stock-close-actions[settings]", "rps-stock-close-actions", "policy-trajectories[settings]", "rps-policy-trajectories", "dataset-support[settings]", "fixed-actions[settings]", "seeded-random-actions[settings]", "rps-fixed-actions", "rps-seeded-random-actions"]
+
+learning = ["rps-sarsa-policy[training]", "rps-q-learning-policy[training]", "policy-training", "game-skrl", "skrl-policy-support", "sarsa-policy[learning]", "q-learning-policy[learning]"]
+
 [tool.uv.workspace]
 members = [
+    "apps/rock-paper-scissors/game-definition",
+    "apps/rock-paper-scissors/policy-support",
+    "apps/rock-paper-scissors/policies/sarsa-policy",
+    "apps/rock-paper-scissors/policies/q-learning-policy",
+
+    "packages/datasets/stock-close-actions",
+    "packages/datasets/yahoo-finance-prices",
+    "apps/rock-paper-scissors/datasets/stock-close-actions",
+
+    "packages/datasets/policy-trajectories",
+    "apps/rock-paper-scissors/datasets/policy-trajectories",
+
+    "packages/dataset-support",
+    "packages/datasets/fixed-actions",
+    "packages/datasets/seeded-random-actions",
+    "apps/rock-paper-scissors/datasets/fixed-actions",
+    "apps/rock-paper-scissors/datasets/seeded-random-actions",
+
     "packages/game-engine",
+    "packages/game-cli",
+    "packages/game-benchmarks",
     "packages/policy-support",
+    "packages/skrl-policy-support",
     "packages/policies/*",
     "apps/*",
+    "packages/integrations/*",
+    "packages/policy-training",
 ]
-exclude = ["packages/policies/*.md"]
+exclude = ["packages/policies/*.md", "packages/integrations/*.md"]
 
 [tool.uv.sources]
+rps-game-definition = { workspace = true }
+rps-policy-support = { workspace = true }
+rps-sarsa-policy = { workspace = true }
+rps-q-learning-policy = { workspace = true }
+
+stock-close-actions = { workspace = true }
+yahoo-finance-prices = { workspace = true }
+rps-stock-close-actions = { workspace = true }
+
+policy-trajectories = { workspace = true }
+rps-policy-trajectories = { workspace = true }
+
+dataset-support = { workspace = true }
+fixed-actions = { workspace = true }
+seeded-random-actions = { workspace = true }
+rps-fixed-actions = { workspace = true }
+rps-seeded-random-actions = { workspace = true }
+
+policy-training = { workspace = true }
+game-pettingzoo = { workspace = true }
+game-skrl = { workspace = true }
+skrl-policy-support = { workspace = true }
+sarsa-policy = { workspace = true }
+q-learning-policy = { workspace = true }
+torch = { index = "pytorch-cpu" }
 game-engine = { workspace = true }
 random-policy = { workspace = true }
 fixed-policy = { workspace = true }
@@ -51,12 +106,31 @@ outcome-conditioned-policy = { workspace = true }
 transition-response-policy = { workspace = true }
 context-matching-policy = { workspace = true }
 game-cli = { workspace = true }
+rock-paper-scissors = { workspace = true }
 game-benchmarks = { workspace = true }
 
 [tool.ruff]
 target-version = "py313"
 line-length = 88
 src = [
+    "apps/rock-paper-scissors/game-definition/src",
+    "apps/rock-paper-scissors/policy-support/src",
+    "apps/rock-paper-scissors/policies/sarsa-policy/src",
+    "apps/rock-paper-scissors/policies/q-learning-policy/src",
+
+    "packages/datasets/stock-close-actions/src",
+    "packages/datasets/yahoo-finance-prices/src",
+    "apps/rock-paper-scissors/datasets/stock-close-actions/src",
+
+    "packages/datasets/policy-trajectories/src",
+    "apps/rock-paper-scissors/datasets/policy-trajectories/src",
+
+    "packages/dataset-support/src",
+    "packages/datasets/fixed-actions/src",
+    "packages/datasets/seeded-random-actions/src",
+    "apps/rock-paper-scissors/datasets/fixed-actions/src",
+    "apps/rock-paper-scissors/datasets/seeded-random-actions/src",
+
     "packages/game-engine/src",
     "packages/policies/random-policy/src",
     "packages/policies/fixed-policy/src",
@@ -71,8 +145,15 @@ src = [
     "packages/policies/outcome-conditioned-policy/src",
     "packages/policies/transition-response-policy/src",
     "packages/policies/context-matching-policy/src",
-    "apps/game-cli/src",
-    "apps/game-benchmarks/src",
+    "packages/game-cli/src",
+    "apps/rock-paper-scissors/src",
+    "packages/game-benchmarks/src",
+    "packages/integrations/game-pettingzoo/src",
+    "packages/integrations/game-skrl/src",
+    "packages/skrl-policy-support/src",
+    "packages/policies/sarsa-policy/src",
+    "packages/policies/q-learning-policy/src",
+    "packages/policy-training/src",
 ]
 
 [tool.ruff.lint]
@@ -81,6 +162,38 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "ANN", "RUF", "TC"]
 [tool.ty.src]
 # Intentional failures under package examples are checked explicitly by pytest.
 include = [
+    "apps/rock-paper-scissors/game-definition/src",
+    "apps/rock-paper-scissors/policy-support/src",
+    "apps/rock-paper-scissors/policies/sarsa-policy/src",
+    "apps/rock-paper-scissors/policies/q-learning-policy/src",
+    "apps/rock-paper-scissors/game-definition/tests",
+    "apps/rock-paper-scissors/policy-support/tests",
+    "apps/rock-paper-scissors/policies/sarsa-policy/tests",
+    "apps/rock-paper-scissors/policies/q-learning-policy/tests",
+
+    "packages/datasets/stock-close-actions/src",
+    "packages/datasets/yahoo-finance-prices/src",
+    "apps/rock-paper-scissors/datasets/stock-close-actions/src",
+    "packages/datasets/stock-close-actions/tests",
+    "packages/datasets/yahoo-finance-prices/tests",
+    "apps/rock-paper-scissors/datasets/stock-close-actions/tests",
+
+    "packages/datasets/policy-trajectories/src",
+    "apps/rock-paper-scissors/datasets/policy-trajectories/src",
+    "packages/datasets/policy-trajectories/tests",
+    "apps/rock-paper-scissors/datasets/policy-trajectories/tests",
+
+    "packages/dataset-support/src",
+    "packages/datasets/fixed-actions/src",
+    "packages/datasets/seeded-random-actions/src",
+    "apps/rock-paper-scissors/datasets/fixed-actions/src",
+    "apps/rock-paper-scissors/datasets/seeded-random-actions/src",
+    "packages/dataset-support/tests",
+    "packages/datasets/fixed-actions/tests",
+    "packages/datasets/seeded-random-actions/tests",
+    "apps/rock-paper-scissors/datasets/fixed-actions/tests",
+    "apps/rock-paper-scissors/datasets/seeded-random-actions/tests",
+
     "packages/game-engine/src",
     "packages/game-engine/tests",
     "packages/policies/random-policy/src",
@@ -110,14 +223,46 @@ include = [
     "packages/policies/outcome-conditioned-policy/tests",
     "packages/policies/transition-response-policy/tests",
     "packages/policies/context-matching-policy/tests",
-    "apps/game-cli/src",
-    "apps/game-cli/tests",
-    "apps/game-benchmarks/src",
-    "apps/game-benchmarks/tests",
+    "packages/game-cli/src",
+    "apps/rock-paper-scissors/src",
+    "packages/game-cli/tests",
+    "apps/rock-paper-scissors/tests",
+    "packages/game-benchmarks/src",
+    "packages/integrations/game-pettingzoo/src",
+    "packages/integrations/game-skrl/src",
+    "packages/skrl-policy-support/src",
+    "packages/policies/sarsa-policy/src",
+    "packages/policies/q-learning-policy/src",
+    "packages/policy-training/src",
+    "packages/game-benchmarks/tests",
+    "packages/integrations/game-pettingzoo/tests",
+    "packages/integrations/game-skrl/tests",
+    "packages/skrl-policy-support/tests",
+    "packages/policies/sarsa-policy/tests",
+    "packages/policies/q-learning-policy/tests",
+    "packages/policy-training/tests",
 ]
 
 [tool.ty.environment]
 extra-paths = [
+    "apps/rock-paper-scissors/game-definition/src",
+    "apps/rock-paper-scissors/policy-support/src",
+    "apps/rock-paper-scissors/policies/sarsa-policy/src",
+    "apps/rock-paper-scissors/policies/q-learning-policy/src",
+
+    "packages/datasets/stock-close-actions/src",
+    "packages/datasets/yahoo-finance-prices/src",
+    "apps/rock-paper-scissors/datasets/stock-close-actions/src",
+
+    "packages/datasets/policy-trajectories/src",
+    "apps/rock-paper-scissors/datasets/policy-trajectories/src",
+
+    "packages/dataset-support/src",
+    "packages/datasets/fixed-actions/src",
+    "packages/datasets/seeded-random-actions/src",
+    "apps/rock-paper-scissors/datasets/fixed-actions/src",
+    "apps/rock-paper-scissors/datasets/seeded-random-actions/src",
+
     "typings",
     "tests",
     "packages/game-engine/src",
@@ -134,8 +279,15 @@ extra-paths = [
     "packages/policies/outcome-conditioned-policy/src",
     "packages/policies/transition-response-policy/src",
     "packages/policies/context-matching-policy/src",
-    "apps/game-cli/src",
-    "apps/game-benchmarks/src",
+    "packages/game-cli/src",
+    "apps/rock-paper-scissors/src",
+    "packages/game-benchmarks/src",
+    "packages/integrations/game-pettingzoo/src",
+    "packages/integrations/game-skrl/src",
+    "packages/skrl-policy-support/src",
+    "packages/policies/sarsa-policy/src",
+    "packages/policies/q-learning-policy/src",
+    "packages/policy-training/src",
 ]
 
 [tool.ty.rules]
@@ -144,6 +296,24 @@ all = "error"
 [tool.pytest.ini_options]
 pythonpath = ["tests"]
 testpaths = [
+    "apps/rock-paper-scissors/game-definition/tests",
+    "apps/rock-paper-scissors/policy-support/tests",
+    "apps/rock-paper-scissors/policies/sarsa-policy/tests",
+    "apps/rock-paper-scissors/policies/q-learning-policy/tests",
+
+    "packages/datasets/stock-close-actions/tests",
+    "packages/datasets/yahoo-finance-prices/tests",
+    "apps/rock-paper-scissors/datasets/stock-close-actions/tests",
+
+    "packages/datasets/policy-trajectories/tests",
+    "apps/rock-paper-scissors/datasets/policy-trajectories/tests",
+
+    "packages/dataset-support/tests",
+    "packages/datasets/fixed-actions/tests",
+    "packages/datasets/seeded-random-actions/tests",
+    "apps/rock-paper-scissors/datasets/fixed-actions/tests",
+    "apps/rock-paper-scissors/datasets/seeded-random-actions/tests",
+
     "packages/game-engine/tests",
     "packages/policies/random-policy/tests",
     "packages/policies/fixed-policy/tests",
@@ -159,8 +329,15 @@ testpaths = [
     "packages/policies/outcome-conditioned-policy/tests",
     "packages/policies/transition-response-policy/tests",
     "packages/policies/context-matching-policy/tests",
-    "apps/game-cli/tests",
-    "apps/game-benchmarks/tests",
+    "packages/game-cli/tests",
+    "apps/rock-paper-scissors/tests",
+    "packages/game-benchmarks/tests",
+    "packages/integrations/game-pettingzoo/tests",
+    "packages/integrations/game-skrl/tests",
+    "packages/skrl-policy-support/tests",
+    "packages/policies/sarsa-policy/tests",
+    "packages/policies/q-learning-policy/tests",
+    "packages/policy-training/tests",
 ]
 addopts = [
     "-ra",
@@ -176,6 +353,24 @@ addopts = [
 [tool.coverage.run]
 branch = true
 source = [
+    "rps_game_definition",
+    "rps_policy_support",
+    "rps_sarsa_policy",
+    "rps_q_learning_policy",
+
+    "stock_close_actions",
+    "yahoo_finance_prices",
+    "rps_stock_close_actions",
+
+    "policy_trajectories",
+    "rps_policy_trajectories",
+
+    "dataset_support",
+    "fixed_actions",
+    "seeded_random_actions",
+    "rps_fixed_actions",
+    "rps_seeded_random_actions",
+
     "game_engine",
     "random_policy",
     "fixed_policy",
@@ -191,7 +386,14 @@ source = [
     "transition_response_policy",
     "context_matching_policy",
     "game_cli",
+    "rock_paper_scissors",
     "game_benchmarks",
+    "game_pettingzoo",
+    "game_skrl",
+    "skrl_policy_support",
+    "sarsa_policy",
+    "q_learning_policy",
+    "policy_training",
 ]
 relative_files = true
 
@@ -201,6 +403,24 @@ precision = 2
 
 [tool.bandit]
 targets = [
+    "apps/rock-paper-scissors/game-definition/src",
+    "apps/rock-paper-scissors/policy-support/src",
+    "apps/rock-paper-scissors/policies/sarsa-policy/src",
+    "apps/rock-paper-scissors/policies/q-learning-policy/src",
+
+    "packages/datasets/stock-close-actions/src",
+    "packages/datasets/yahoo-finance-prices/src",
+    "apps/rock-paper-scissors/datasets/stock-close-actions/src",
+
+    "packages/datasets/policy-trajectories/src",
+    "apps/rock-paper-scissors/datasets/policy-trajectories/src",
+
+    "packages/dataset-support/src",
+    "packages/datasets/fixed-actions/src",
+    "packages/datasets/seeded-random-actions/src",
+    "apps/rock-paper-scissors/datasets/fixed-actions/src",
+    "apps/rock-paper-scissors/datasets/seeded-random-actions/src",
+
     "packages/game-engine/src",
     "packages/policies/random-policy/src",
     "packages/policies/fixed-policy/src",
@@ -215,7 +435,19 @@ targets = [
     "packages/policies/outcome-conditioned-policy/src",
     "packages/policies/transition-response-policy/src",
     "packages/policies/context-matching-policy/src",
-    "apps/game-cli/src",
-    "apps/game-benchmarks/src",
+    "packages/game-cli/src",
+    "apps/rock-paper-scissors/src",
+    "packages/game-benchmarks/src",
+    "packages/integrations/game-pettingzoo/src",
+    "packages/integrations/game-skrl/src",
+    "packages/skrl-policy-support/src",
+    "packages/policies/sarsa-policy/src",
+    "packages/policies/q-learning-policy/src",
+    "packages/policy-training/src",
 ]
 # Tests use pytest assertions; production source is scanned without exclusions.
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

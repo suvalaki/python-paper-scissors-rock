@@ -1,5 +1,15 @@
 name: Checks
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['v[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_assets:
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -13,9 +23,9 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           version: '0.13.12'
-      - run: uv sync --locked
+      - run: uv sync --locked --group learning --group datasets --group market-data
       - name: Quality checks and branch coverage
-        run: uv run --locked pre-commit run --all-files
+        run: uv run --locked --group learning --group datasets --group market-data pre-commit run --all-files
       - name: Retain branch coverage reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -27,3 +37,12 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - run: uv build --all-packages
+      - name: Retain release distributions
+        if: inputs.release_assets && runner.os == 'Linux'
+        uses: actions/upload-artifact@v7
+        with:
+          name: distributions
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error

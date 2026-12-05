@@ -1,0 +1,173 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" role="img">
+  <title>Normalized policy scores for short and long matches</title>
+  <desc>Each policy has two bars showing wins minus losses divided by rounds played. Positive values indicate more wins than losses.</desc>
+  <rect width="1000" height="800" fill="white" />
+  <text x="18" y="30" font-family="system-ui, sans-serif" font-size="23" text-anchor="start" fill="#183248">Net score per round</text>
+  <rect x="18" y="50" width="20" height="11" fill="#a64b13" />
+  <text x="46" y="60" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">100 rounds per match</text>
+  <rect x="248" y="50" width="20" height="11" fill="#176a93" />
+  <text x="276" y="60" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">10,000 rounds per match</text>
+  <line x1="260" x2="260" y1="95" y2="783" stroke="#dbe3e9" />
+  <text x="260" y="88" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" fill="#183248">-1</text>
+  <line x1="345" x2="345" y1="95" y2="783" stroke="#dbe3e9" />
+  <text x="345" y="88" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" fill="#183248">-0.75</text>
+  <line x1="430" x2="430" y1="95" y2="783" stroke="#dbe3e9" />
+  <text x="430" y="88" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" fill="#183248">-0.5</text>
+  <line x1="515" x2="515" y1="95" y2="783" stroke="#dbe3e9" />
+  <text x="515" y="88" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" fill="#183248">-0.25</text>
+  <line x1="600" x2="600" y1="95" y2="783" stroke="#65788a" />
+  <text x="600" y="88" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" fill="#183248">0</text>
+  <line x1="685" x2="685" y1="95" y2="783" stroke="#dbe3e9" />
+  <text x="685" y="88" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" fill="#183248">0.25</text>
+  <line x1="770" x2="770" y1="95" y2="783" stroke="#dbe3e9" />
+  <text x="770" y="88" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" fill="#183248">0.5</text>
+  <line x1="855" x2="855" y1="95" y2="783" stroke="#dbe3e9" />
+  <text x="855" y="88" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" fill="#183248">0.75</text>
+  <line x1="940" x2="940" y1="95" y2="783" stroke="#dbe3e9" />
+  <text x="940" y="88" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle" fill="#183248">1</text>
+  <text x="18" y="119" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">context-matching</text>
+  <rect x="600" y="102" width="176.46" height="11" fill="#a64b13">
+    <title>context-matching, 100 rounds per match: +0.519000</title>
+  </rect>
+  <text x="780.46" y="112" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.519</text>
+  <rect x="600" y="117" width="230.89059999999998" height="11" fill="#176a93">
+    <title>context-matching, 10,000 rounds per match: +0.679090</title>
+  </rect>
+  <text x="834.8906" y="127" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.679</text>
+  <text x="18" y="162" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">sarsa-standard</text>
+  <rect x="600" y="145" width="75.25333333333333" height="11" fill="#a64b13">
+    <title>sarsa-standard, 100 rounds per match: +0.221333</title>
+  </rect>
+  <text x="679.2533333333333" y="155" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.221</text>
+  <rect x="600" y="160" width="160.0108" height="11" fill="#176a93">
+    <title>sarsa-standard, 10,000 rounds per match: +0.470620</title>
+  </rect>
+  <text x="764.0108" y="170" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.471</text>
+  <text x="18" y="205" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">q-learning-standard</text>
+  <rect x="600" y="188" width="56.666666666666664" height="11" fill="#a64b13">
+    <title>q-learning-standard, 100 rounds per match: +0.166667</title>
+  </rect>
+  <text x="660.6666666666666" y="198" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.167</text>
+  <rect x="600" y="203" width="152.38006666666666" height="11" fill="#176a93">
+    <title>q-learning-standard, 10,000 rounds per match: +0.448177</title>
+  </rect>
+  <text x="756.3800666666666" y="213" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.448</text>
+  <text x="18" y="248" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">transition-response</text>
+  <rect x="600" y="231" width="113.22000000000001" height="11" fill="#a64b13">
+    <title>transition-response, 100 rounds per match: +0.333000</title>
+  </rect>
+  <text x="717.22" y="241" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.333</text>
+  <rect x="600" y="246" width="116.39786666666667" height="11" fill="#176a93">
+    <title>transition-response, 10,000 rounds per match: +0.342347</title>
+  </rect>
+  <text x="720.3978666666667" y="256" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.342</text>
+  <text x="18" y="291" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">counter-last</text>
+  <rect x="600" y="274" width="76.72666666666666" height="11" fill="#a64b13">
+    <title>counter-last, 100 rounds per match: +0.225667</title>
+  </rect>
+  <text x="680.7266666666667" y="284" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.226</text>
+  <rect x="600" y="289" width="58.77806666666667" height="11" fill="#176a93">
+    <title>counter-last, 10,000 rounds per match: +0.172877</title>
+  </rect>
+  <text x="662.7780666666666" y="299" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.173</text>
+  <text x="18" y="334" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">outcome-conditioned</text>
+  <rect x="600" y="317" width="66.41333333333333" height="11" fill="#a64b13">
+    <title>outcome-conditioned, 100 rounds per match: +0.195333</title>
+  </rect>
+  <text x="670.4133333333333" y="327" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.195</text>
+  <rect x="600" y="332" width="58.110533333333336" height="11" fill="#176a93">
+    <title>outcome-conditioned, 10,000 rounds per match: +0.170913</title>
+  </rect>
+  <text x="662.1105333333334" y="342" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.171</text>
+  <text x="18" y="377" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">windowed-frequency</text>
+  <rect x="600" y="360" width="27.086666666666666" height="11" fill="#a64b13">
+    <title>windowed-frequency, 100 rounds per match: +0.079667</title>
+  </rect>
+  <text x="631.0866666666667" y="370" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.080</text>
+  <rect x="600" y="375" width="13.325733333333332" height="11" fill="#176a93">
+    <title>windowed-frequency, 10,000 rounds per match: +0.039193</title>
+  </rect>
+  <text x="617.3257333333333" y="385" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.039</text>
+  <text x="18" y="420" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">recency-weighted</text>
+  <rect x="600" y="403" width="37.96666666666667" height="11" fill="#a64b13">
+    <title>recency-weighted, 100 rounds per match: +0.111667</title>
+  </rect>
+  <text x="641.9666666666667" y="413" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.112</text>
+  <rect x="600" y="418" width="10.188666666666666" height="11" fill="#176a93">
+    <title>recency-weighted, 10,000 rounds per match: +0.029967</title>
+  </rect>
+  <text x="614.1886666666667" y="428" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.030</text>
+  <text x="18" y="463" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">win-stay-lose-counter</text>
+  <rect x="600" y="446" width="35.81333333333333" height="11" fill="#a64b13">
+    <title>win-stay-lose-counter, 100 rounds per match: +0.105333</title>
+  </rect>
+  <text x="639.8133333333333" y="456" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.105</text>
+  <rect x="600" y="461" width="6.5586" height="11" fill="#176a93">
+    <title>win-stay-lose-counter, 10,000 rounds per match: +0.019290</title>
+  </rect>
+  <text x="610.5586" y="471" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.019</text>
+  <text x="18" y="506" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">random</text>
+  <rect x="600" y="489" width="10.426666666666666" height="11" fill="#a64b13">
+    <title>random, 100 rounds per match: +0.030667</title>
+  </rect>
+  <text x="614.4266666666666" y="499" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.031</text>
+  <rect x="600" y="504" width="0.7038" height="11" fill="#176a93">
+    <title>random, 10,000 rounds per match: +0.002070</title>
+  </rect>
+  <text x="604.7038" y="514" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.002</text>
+  <text x="18" y="549" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">cumulative-frequency</text>
+  <rect x="600" y="532" width="21.19333333333333" height="11" fill="#a64b13">
+    <title>cumulative-frequency, 100 rounds per match: +0.062333</title>
+  </rect>
+  <text x="625.1933333333334" y="542" font-family="system-ui, sans-serif" font-size="12" text-anchor="start" fill="#183248">+0.062</text>
+  <rect x="597.841" y="547" width="2.159" height="11" fill="#176a93">
+    <title>cumulative-frequency, 10,000 rounds per match: -0.006350</title>
+  </rect>
+  <text x="593.841" y="557" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" fill="#183248">-0.006</text>
+  <text x="18" y="592" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">imitate-winner</text>
+  <rect x="561.4666666666667" y="575" width="38.53333333333333" height="11" fill="#a64b13">
+    <title>imitate-winner, 100 rounds per match: -0.113333</title>
+  </rect>
+  <text x="557.4666666666667" y="585" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" fill="#183248">-0.113</text>
+  <rect x="538.5416" y="590" width="61.458400000000005" height="11" fill="#176a93">
+    <title>imitate-winner, 10,000 rounds per match: -0.180760</title>
+  </rect>
+  <text x="534.5416" y="600" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" fill="#183248">-0.181</text>
+  <text x="18" y="635" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">mirror-last</text>
+  <rect x="552.06" y="618" width="47.94" height="11" fill="#a64b13">
+    <title>mirror-last, 100 rounds per match: -0.141000</title>
+  </rect>
+  <text x="548.06" y="628" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" fill="#183248">-0.141</text>
+  <rect x="516.0789333333333" y="633" width="83.92106666666666" height="11" fill="#176a93">
+    <title>mirror-last, 10,000 rounds per match: -0.246827</title>
+  </rect>
+  <text x="512.0789333333333" y="643" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" fill="#183248">-0.247</text>
+  <text x="18" y="678" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">fixed-rock</text>
+  <rect x="426.14666666666665" y="661" width="173.85333333333332" height="11" fill="#a64b13">
+    <title>fixed-rock, 100 rounds per match: -0.511333</title>
+  </rect>
+  <text x="422.14666666666665" y="671" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" fill="#183248">-0.511</text>
+  <rect x="404.42859999999996" y="676" width="195.5714" height="11" fill="#176a93">
+    <title>fixed-rock, 10,000 rounds per match: -0.575210</title>
+  </rect>
+  <text x="400.42859999999996" y="686" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" fill="#183248">-0.575</text>
+  <text x="18" y="721" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">fixed-paper</text>
+  <rect x="407.56000000000006" y="704" width="192.43999999999997" height="11" fill="#a64b13">
+    <title>fixed-paper, 100 rounds per match: -0.566000</title>
+  </rect>
+  <text x="403.56000000000006" y="714" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" fill="#183248">-0.566</text>
+  <rect x="380.2546" y="719" width="219.74540000000002" height="11" fill="#176a93">
+    <title>fixed-paper, 10,000 rounds per match: -0.646310</title>
+  </rect>
+  <text x="376.2546" y="729" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" fill="#183248">-0.646</text>
+  <text x="18" y="764" font-family="system-ui, sans-serif" font-size="14" text-anchor="start" fill="#183248">fixed-scissors</text>
+  <rect x="355.54" y="747" width="244.45999999999998" height="11" fill="#a64b13">
+    <title>fixed-scissors, 100 rounds per match: -0.719000</title>
+  </rect>
+  <text x="351.54" y="757" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" fill="#183248">-0.719</text>
+  <rect x="355.51053333333334" y="762" width="244.48946666666666" height="11" fill="#176a93">
+    <title>fixed-scissors, 10,000 rounds per match: -0.719087</title>
+  </rect>
+  <text x="351.51053333333334" y="772" font-family="system-ui, sans-serif" font-size="12" text-anchor="end" fill="#183248">-0.719</text>
+</svg>
