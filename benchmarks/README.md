@@ -76,12 +76,16 @@ benchmark failures exit 1.
 
 The suite registers these names:
 
+<div align="center">
+
 | Benchmark | One timed operation |
 |---|---|
 | `headless_plain` | Fresh headless assembly, a complete configured session, and one bounded history-tail query |
 | `headless_callbacks` | The same workload assembled with timing callbacks, including the same tail query and telemetry validation |
 | `console_callbacks` | Fresh console configuration and assembly, all requested rounds with scripted `StringIO` input, callback validation, and discarded output |
 | `startup` | A fresh interpreter running the application configuration and assembly probe through pyperf `bench_command` |
+
+</div>
 
 Both headless implementations use deterministic scripted participants, the actual
 match runtime, fresh full-session `InMemoryHistory`, feedback counters, and
@@ -152,7 +156,7 @@ operation statistics separately from terminal output; interactive session time
 includes human waiting, identified by the human-wait operation. It does not
 produce a pyperf benchmark or a cProfile binary.
 
-## Correctness checks and historical evidence
+## Correctness checks
 
 Tests and smoke runs use tiny workloads, one process, one value, one loop, and no
 warmups to verify registration, native JSON, validation, and command behavior
@@ -167,4 +171,4 @@ the tiny sample is unsuitable for performance conclusions. Real measurements
 should let pyperf calibrate and use enough worker runs and values for the
 question. CI does not assert speed.
 
-See the [current results](reports/README.md) for the latest runs and the [historical scalar decision](optimization.md) for the original profiles.
+See the [current speed baseline](reports/README.md) for timings and raw measurements.

@@ -14,12 +14,16 @@ Use an ID from the list, or quote the full display name. See [what each opponent
 
 ## Change match settings
 
+<div align="center">
+
 | Option | Effect |
 |---|---|
 | `--rounds 10` | Play ten rounds. The default is three. |
 | `--forever` | Play until you quit. Use this in place of a round limit. |
 | `--seed 42` | Repeat random choices with the same settings. An opponent's own seed takes precedence. |
 | `--policy-manifest team-policies.toml` | Load extra named opponents for this run. |
+
+</div>
 
 ## Change a strategy for one match
 

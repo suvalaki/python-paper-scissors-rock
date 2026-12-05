@@ -4,10 +4,14 @@ Each folder is an independent project with inference settings, optional training
 configuration, entry points and tests together. Generic algorithms remain under
 [packages/policies](../../../packages/policies/README.md).
 
+<div align="center">
+
 | Instance | Distribution | Training command | Learning rule |
 |---|---|---|---|
 | [SARSA](sarsa-policy/README.md) | rps-sarsa-policy | rps-sarsa-train | On-policy table updates and prepared-action handoff |
 | [Q-learning](q-learning-policy/README.md) | rps-q-learning-policy | rps-q-learning-train | Off-policy target over a bounded table |
+
+</div>
 
 Both bind the shared RPS definition and reuse the selected skrl backends. Fixed
 history lengths define finite encoded states. Dataset, opponent and self-play

@@ -7,12 +7,16 @@ under [packages/datasets](../../../packages/datasets/README.md), while shared
 contracts live in `packages/dataset-support`. Each implemented specialization is
 explicitly registered with the workspace. Generated histories live elsewhere.
 
+<div align="center">
+
 | Specialization | Distribution / import | Declared binding |
 |---|---|---|
 | [fixed-actions](fixed-actions/README.md) | rps-fixed-actions / rps_fixed_actions | Gesture and the app catalogue |
 | [seeded-random-actions](seeded-random-actions/README.md) | rps-seeded-random-actions / rps_seeded_random_actions | Gesture and an explicit seed plan |
 | [policy-trajectories](policy-trajectories/README.md) | rps-policy-trajectories / rps_policy_trajectories | App game plus reconstructible policy factories |
 | [stock-close-actions](stock-close-actions/README.md) | rps-stock-close-actions / rps_stock_close_actions | Typed bands, thresholds and exhaustive Gesture mapping |
+
+</div>
 
 Each package owns its named concrete settings, builder and focused tests;
 it delegates generation, loading and validation to its corresponding

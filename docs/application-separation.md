@@ -51,6 +51,8 @@ The integration follows Textual's documented
 No reusable library imports the concrete app to emulate its former defaults.
 Concrete Python API imports move explicitly:
 
+<div align="center">
+
 | Former API | Concrete replacement |
 |---|---|
 | game_cli.game.Gesture / STANDARD_GAME | rock_paper_scissors.game |
@@ -62,6 +64,8 @@ Concrete Python API imports move explicitly:
 | game_cli.parsing.gesture.GestureInputParser | rock_paper_scissors.parsing |
 | PlainRenderer(output) with implicit gestures | rock_paper_scissors.rendering.PlainRenderer |
 | Concrete callback alias | rock_paper_scissors.callbacks.GameCallbackEvent |
+
+</div>
 
 The reusable GameApplication requires a definition and configuration adapter.
 Shared assembly helpers take that application explicitly. Shared command/settings

@@ -2,6 +2,8 @@
 
 Play rock, paper, scissors in your terminal, or take a seat in the audience and watch two policies play each other. Opponents range from “always rock” to SARSA and Q-learning agents that learn as they play.
 
+Rock, Paper, Scissors as a game is analogous to any choice game and so implementation of engine and AI take the approach of a generic reward game. This enables to the project to use RPS as an indicative front end while still scaling past that to the complerte class of learning problems associated with discrete state-action choices. Specifically one interesting analogue is to take any numeric time series event and supply reward functions for features over that dataset. This simplifies and generalises the definition of AI and data collection to the whole problem class. 
+
 <p align="center">
   <a href="docs/images/watch.svg"><img src="docs/images/watch.svg" width="300" height="400" alt="Watch after 12 rounds, showing the score, move history and playback controls."></a>
   <a href="docs/images/policies.svg"><img src="docs/images/policies.svg" width="300" height="400" alt="Policy list with Counter last move selected and its strategy explained below the table."></a>
@@ -35,6 +37,8 @@ uv run --locked rock-paper-scissors-tui
 
 ## What you can do
 
+<div align="center">
+
 | Feature | Try it |
 |---|---|
 | Choose from 16 built-in opponents and inspect their settings. | [Opponent catalogue and defaults](docs/opponents.md) |
@@ -43,6 +47,8 @@ uv run --locked rock-paper-scissors-tui
 | Train a tabular learner, evaluate it on held-out matches, and play against the exported policy. | [Train SARSA](docs/train-a-policy.md#sarsa) · [Train Q-learning](docs/train-a-policy.md#q-learning) |
 | Train against a repeatable sequence of moves, test on later moves, then play against the trained opponent. | [Try a dataset](docs/try-a-dataset.md) |
 | Measure headless and console performance, compare runs, and inspect saved reports. | [Benchmark commands](benchmarks/README.md) |
+
+</div>
 
 ## Run a three-policy round robin
 
@@ -82,3 +88,4 @@ Run `uv run --locked pre-commit install` to enable the project hooks. The [devel
 - **A supervised next-move predictor** would learn an opponent's move distribution from recorded matches and choose a response using the payoff matrix.
 - **Baseline transformer inference policies** agentic or decision models served via structured outputs (as internal agents or otherwise) can act as policies directly; benefiting from their pre-existing weights and learning layers. Inference over these using llama-cpp or otherwise can be used as an internal serving architecture for adaptor driven policies. 
 - **Custom model architecture** transaction-transformers with dedicated heads for external data sources. For example multi-tower encoders for both text and history ingestion. In a stock market situation you can imagine text stream embeddings being delivered via a MLP into the policy prediction head. 
+- **More datasets** to extend the problem to new domains implicitly. For example stock market + news + correlated stocks feeding the up-down-stay decision which is an rps analogue.

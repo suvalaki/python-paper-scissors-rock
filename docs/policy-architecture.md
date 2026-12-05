@@ -6,6 +6,8 @@ A policy should work in a human match, a training experiment or frozen evaluatio
 
 A round must produce one reward and one required delivery per actor. Keeping the owners explicit also lets the base game load a frozen policy without installing the training stack.
 
+<div align="center">
+
 | Boundary | Owner and reason |
 |---|---|
 | Game and observation | The engine commits the joint action and computes rewards. A policy sees permitted observations and completed feedback. |
@@ -14,6 +16,8 @@ A round must produce one reward and one required delivery per actor. Keeping the
 | Dataset input | A provider exposes a typed history. The trainer snapshots a one-sided opponent sequence and advances its cursor after commitment. [Dataset architecture](datasets-architecture.md) covers provenance, projection and chronological partitions. |
 | Experiment | The generic trainer owns collection, schedules, evaluation and checkpoints. Game-specific configuration belongs to the RPS policy binding. |
 | Play | The app resolves a policy recipe and injects its decision and feedback capabilities. Frozen inference consumes a portable table. |
+
+</div>
 
 ## Game-specific training entry points
 
@@ -66,6 +70,8 @@ We chose PettingZoo's Parallel API because one step accepts both players' action
 The selected learner is **skrl with its PyTorch backend**, using its tabular
 `SARSA` and `Q_LEARNING` agents. The environment path is:
 
+<div align="center">
+
 ```mermaid
 flowchart LR
     Collector["One collection driver"] --> Binding["game-skrl typed bindings"]
@@ -75,6 +81,8 @@ flowchart LR
     Collector --> Agents["One learner backend per player"]
     Agents --> Tables["Finite Q-tables"]
 ```
+
+</div>
 
 `packages/integrations/game-pettingzoo` translates our environment into standard
 PettingZoo Parallel reset/step results. `packages/integrations/game-skrl` constructs the
@@ -148,6 +156,8 @@ history, not the future reward horizon. Remaining rounds are not an encoder
 feature. A finite N-round return objective would be a separate design, including
 remaining time in the observation/state.
 
+<div align="center">
+
 | Boundary | Learning treatment |
 |---|---|
 | Continuing completed round | One update from its real next observation |
@@ -155,6 +165,8 @@ remaining time in the observation/state.
 | Round-budget cutoff | Bootstrap from the actual final observation, then reset segment context |
 | Cancellation before another commitment | No synthetic transition or extra reward/update |
 | Failure or missing feedback | Retain confirmed progress; invalidate uncertain learner state and require explicit reset/restore before reuse |
+
+</div>
 
 If a true environment ending coincides with a collection limit, termination
 dominates the bootstrap decision.
@@ -203,6 +215,8 @@ chosen, ended and faulted states. Settings/builders remain policy-owned; a gener
 feedback-settings base lets the CLI register the combined capability explicitly.
 Frozen evaluation uses immutable canonical table data without importing a learner.
 
+<div align="center">
+
 ```mermaid
 stateDiagram-v2
     [*] --> Idle
@@ -220,6 +234,8 @@ stateDiagram-v2
     Faulted --> Idle: Explicit reset or restore
 ```
 
+</div>
+
 The SARSA update samples a next action inside the library's policy call. Capture
 that prepared action and return **the same action** at the next decision. Calling
 the stock action method again can resample and break trajectory SARSA semantics.
@@ -227,6 +243,8 @@ A model/action handoff adapter must establish this property without replacing
 the library's update formula. Q-learning uses the maximum next-state value and
 prepares its next behavior action after the update. Repeated choose requests
 return the prepared action without consuming RNG or applying another update.
+
+<div align="center">
 
 ```mermaid
 sequenceDiagram
@@ -263,6 +281,8 @@ sequenceDiagram
     Driver->>Policy: Finish segment without replaying its last update
 ```
 
+</div>
+
 Adaptive and frozen evaluation behavior are distinct composed components rather
 than a training-mode boolean in our public API. Values, visitation/schedule
 counters and learner RNG persist across segments. Context, pending action and any
@@ -278,6 +298,8 @@ interleaving two learners cannot change their independent streams. Start with
 one environment and one sample per learner update; vectorized duplicate-index
 updates require a separate correctness/performance design.
 
+<div align="center">
+
 ```mermaid
 stateDiagram-v2
     [*] --> Unbound
@@ -292,6 +314,8 @@ stateDiagram-v2
     SegmentClosed --> Ready: New segment keeps values and resets context
     SegmentClosed --> [*]: Export or release
 ```
+
+</div>
 
 Required learner updates use policy feedback or the collector's typed delivery
 path. Optional logging/measurement callbacks observe them and must not become
@@ -391,6 +415,8 @@ experiments are measured separately with/without callbacks. CLI startup has a
 fresh-process benchmark. Separate memory diagnostics report Python retention/peak
 and declared Q/visit/RNG bytes, excluding native allocator/process overhead.
 
+<div align="center">
+
 ```mermaid
 sequenceDiagram
     participant App as Policy-training app
@@ -416,6 +442,8 @@ sequenceDiagram
     App->>Files: Atomic checkpoint then inference/report exports
     Note over App,Files: Restore validates a new experiment without mid-segment replay
 ```
+
+</div>
 
 Dataset-backed experiments use the same live collector as policy opponents. Training snapshots a finite action sequence with its codec, catalogue, source and digest. Chronological partitions delimit training, validation and test segments. A private cursor advances on matching committed delivery. The learner sees its permitted observation and receives the new live reward. See [dataset training](datasets-architecture.md#input-and-dependency-boundaries) for projection, cutoff and resume semantics.
 
@@ -443,6 +471,8 @@ different model.
 ## Later supervised collection, training, and deployment sequence
 
 A predictor can appear accurate if its training features accidentally include the move it is supposed to predict. The proposed pipeline pairs each pre-round history with the subsequently revealed move and uses the same encoder at deployment.
+
+<div align="center">
 
 ```mermaid
 sequenceDiagram
@@ -482,6 +512,8 @@ sequenceDiagram
     Artifact-->>Live: Parameters and encoder specification
     Note over Artifact,Live: Gameplay does not import the training application
 ```
+
+</div>
 
 Every example uses only information available before its decision. The revealed
 opponent choice is its label. Fit preprocessing only on training data. Split

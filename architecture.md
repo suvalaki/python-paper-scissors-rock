@@ -12,12 +12,16 @@ Learning is useful even when the scoring rule is known because the opponent comm
 
 Suppose you play paper. You earn +1 against rock, 0 against paper and -1 against scissors. If an opponent tends to repeat rock, that pattern changes the expected reward for choosing paper.
 
+<div align="center">
+
 | Game concept | Learning interpretation |
 |---|---|
 | Choose rock, paper or scissors | Each player has three discrete actions. Together the players select one of nine joint actions. |
 | Reveal both moves and score the round | The joint action selects a payoff in the matrix. The environment awards each player their reward and exposes the completed result for the next decision. |
 | Use past rounds to choose the next move | A policy chooses how to represent its observations. For example, a one-round history encoder has ten discrete states in RPS: the opening state and the nine possible previous joint moves, ordered as own move and opponent move. |
 | Play for a chosen number of rounds or until someone exits | A match gives us an episode of interaction. For tabular training, a round limit ends the collected segment of this continuing game. The learner can still use the final observation to estimate future reward. |
+
+</div>
 
 The three gestures determine the **action space**. The ten states in the example come from a particular policy's **memory**. A policy that ignores history and one that remembers two rounds can therefore play the same game, receive the same rewards and use different learning representations.
 
@@ -47,6 +51,8 @@ Gameplay must be able to use a trained policy without installing the experiment 
 
 A useful way to locate a change is to ask who owns the result. Changing the payoff for a pair of gestures belongs in the RPS definition. Changing how an opponent responds to that payoff belongs in its policy.
 
+<div align="center">
+
 | Package or family | Responsibility | Workspace dependencies that explain its position |
 |---|---|---|
 | [game-engine](packages/game-engine) | Defines observations, participants, feedback and history contracts. Its scalar matrix environment validates joint actions and computes transitions, rewards and scores. Its match runtime coordinates participants, history and rendering. | Standard library only. The engine calls injected implementations through its own contracts. |
@@ -64,6 +70,8 @@ A useful way to locate a change is to ask who owns the result. Changing the payo
 | [rps-policy-support](apps/rock-paper-scissors/policy-support) and [RPS policy bindings](apps/rock-paper-scissors/policies) | Shared RPS defaults and optional training schemas live in support. rps-sarsa-policy and rps-q-learning-policy own their inference settings and named training commands. | Each binding composes the corresponding reusable algorithm, RPS support and game definition. Training extras bring in policy-training. |
 | [rock-paper-scissors](apps/rock-paper-scissors) | Runnable CLI/TUI, named policy catalogue, manifest and frozen-table imports, play/watch assembly and game-specific benchmark profiles. | Uses game-cli, game-engine, the RPS definition, policy-support, rule policies and both RPS learned-policy bindings. Extras select the UI, measurement or learning stack. |
 
+</div>
+
 ### 1.2 Dependency direction
 
 A reusable package stays independent of the game that assembles it when both agree on a contract defined lower in the stack. For example, the engine can call an RPS participant even though the application is the package that imports the engine.
@@ -71,6 +79,8 @@ A reusable package stays independent of the game that assembles it when both agr
 In these diagrams **`A --> B` means package A depends on B**. Edges show selected direct workspace requirements. Dashed edges require an extra. The tables and package manifests give the remaining dependencies. Runtime callbacks and files passed between commands have a different direction and are described below.
 
 **Gameplay assembly**
+
+<div align="center">
 
 ```mermaid
 flowchart TD
@@ -89,7 +99,11 @@ flowchart TD
     Def --> Engine
 ```
 
+</div>
+
 **Training and dataset composition**
+
+<div align="center">
 
 ```mermaid
 flowchart TD
@@ -106,9 +120,13 @@ flowchart TD
     Def --> Engine
 ```
 
+</div>
+
 ### 1.3 Runtime and artifact flow
 
 Following one committed round shows who advances the environment and who consumes its result. Following a saved table shows how training can supply gameplay with a policy across separate runs.
+
+<div align="center">
 
 | Path | What happens at runtime |
 |---|---|
@@ -116,6 +134,8 @@ Following one committed round shows who advances the environment and who consume
 | Dataset-backed training | A provider exposes a typed history. Training validates and snapshots a one-sided action series, or explicitly projects one player from a validated trajectory. The series supplies the opponent's action to the live collector. The environment computes fresh rewards against the learner's actual choices. |
 | Train and evaluate | A policy-owned RPS command supplies game and learner settings to the generic trainer. Its collector advances the wrapped environment once per joint step and delivers each committed result once per actor. A separate evaluation run can use frozen values and held-out inputs. |
 | Train, then play or resume | The trainer exports a portable inference table for frozen gameplay. A resumable checkpoint also contains experiment progress and learner state. Only the trainer needs the checkpoint to continue an experiment. |
+
+</div>
 
 ### 1.4 Engine, policy support and training ownership
 
@@ -164,6 +184,8 @@ behaviours.
 
 The engine can see both committed choices, while a player choosing a move may see only the permitted pre-round information. Giving observations, transitions and feedback distinct shapes makes that information boundary explicit.
 
+<div align="center">
+
 | Data | Shape and ownership |
 |---|---|
 | Game specification | Immutable finite catalogue, typed choice identities, stable row/column ordering, and reward specification |
@@ -177,6 +199,8 @@ The engine can see both committed choices, while a player choosing a move may se
 | Session outcome | Completed, cancelled, or failed result, retaining the last confirmed transition and failure context |
 | History query result | Immutable sequence or bounded window of typed completed records |
 | Model artifact metadata | Choice ordering, observation/encoder schema version, context specification, and model version |
+
+</div>
 
 Initially, the public state and state portion of the observation reuse the same
 immutable representation. A player's identity and public game specification can
@@ -216,6 +240,8 @@ A new match needs fresh observations, but resetting learned values at the same b
 
 Session history starts empty and appends committed transitions in decision order. Full in-memory history exposes the complete log. Bounded retained history exposes a tail and its extent, including the total number of records seen. The runtime uses the history factory supplied in the session plan.
 
+<div align="center">
+
 | State | Lifetime |
 |---|---|
 | Environment state and session history | One match |
@@ -223,6 +249,8 @@ Session history starts empty and appends committed transitions in decision order
 | Policy context and prepared action | One session or training segment |
 | Tabular values, visits and learner RNG | Persist across segments and can be restored from a compatible training checkpoint |
 | Portable inference table | Loaded by a frozen policy independently of the producing experiment |
+
+</div>
 
 Policies receive permitted feedback. Their private history windows and the UI's display window can have different capacities from session storage.
 
@@ -241,6 +269,8 @@ by the collector.
 ### 3.1 Match runtime states
 
 A renderer or feedback receiver can fail after the environment has already scored the round. Distinguishing collection, commitment and delivery lets the runtime preserve that result through cleanup.
+
+<div align="center">
 
 ```mermaid
 stateDiagram-v2
@@ -269,6 +299,8 @@ stateDiagram-v2
     Closed --> [*]
 ```
 
+</div>
+
 These are orchestration states, not additional observation fields or a mutable
 string mode in the environment. Model meaningful results with explicit types.
 
@@ -286,6 +318,8 @@ cleanup errors separately.
 ### 3.2 Interactive round sequence
 
 Both players must choose from the same public information, even when a human takes several attempts to enter a valid move. The runtime holds the first choice privately until it can commit the pair.
+
+<div align="center">
 
 ```mermaid
 sequenceDiagram
@@ -327,6 +361,8 @@ sequenceDiagram
     View-->>User: Revealed choices and result
 ```
 
+</div>
+
 Sequential calls do not reveal the opponent's pending action. Concurrent execution
 is unnecessary for simultaneity of information. Human input retries remain inside
 the console participant, and domain validation is repeated at the environment
@@ -335,6 +371,8 @@ boundary.
 ### 3.3 Cancellation sequence
 
 A player can leave while a choice is pending. Cancellation closes the session and releases its resources without awarding a reward for a round that never happened.
+
+<div align="center">
 
 ```mermaid
 sequenceDiagram
@@ -352,6 +390,8 @@ sequenceDiagram
     Runtime->>View: Present cancelled session result
     Runtime->>Runtime: Release owned resources
 ```
+
+</div>
 
 ### 3.4 Runtime callbacks and middleware
 
@@ -419,6 +459,8 @@ Plain gameplay continues when optional logging or measurement fails. Native
 pyperf files retain pyperf's partial-result behavior when a benchmark suite fails;
 a successful command is required to establish suite completion.
 
+<div align="center">
+
 ```mermaid
 sequenceDiagram
     participant Runtime as Match runtime
@@ -439,6 +481,8 @@ sequenceDiagram
     Runtime->>Events: RoundCommitted(record)
     Runtime->>Runtime: Append history, deliver feedback, render
 ```
+
+</div>
 
 ## 4. Console application and component assembly
 
@@ -464,6 +508,8 @@ A policy running in a separate executable still needs the same observation, deci
 
 Passing a choice within one Python process needs only a typed call. Crossing a process boundary adds message framing and the possibility that a reply never arrives. The communication mechanism follows where the components run.
 
+<div align="center">
+
 | Boundary | Initial communication |
 |---|---|
 | CLI and engine | Direct typed Python calls |
@@ -471,6 +517,8 @@ Passing a choice within one Python process needs only a typed call. Crossing a p
 | Engine and in-process policies | Direct policy calls and registered feedback delivery |
 | Training collector and bridge | Standard environment API calls |
 | Engine and external policies | Future remote adapter implementing the same policy contract |
+
+</div>
 
 The remote-policy adapter uses a typed policy client. A message codec validates
 and converts declared wire schemas. A framed channel sends and receives complete
@@ -505,6 +553,8 @@ The choice of transport depends on what operating a local policy worker actually
 Costs below are engineering and operational judgments for local policy binaries,
 not measured latency, memory, or packaged-size results.
 
+<div align="center">
+
 | Option | Benefits | Costs and limitations | Reason to choose it |
 |---|---|---|---|
 | Custom JSON over pipes | Small application-specific API; readable messages | Own correlation, errors, framing, schema evolution, and conformance behaviour | A deliberately tiny closed protocol |
@@ -514,6 +564,8 @@ not measured latency, memory, or packaged-size results.
 | Cap'n Proto RPC | Schema-based binary representation and dependent-call pipelining | New tooling and bindings; limited current use for dependent-call pipelining | A measured workload benefits from its specific features |
 | Custom messages using MessagePack | Cross-language binary encoding | Still own schemas and RPC semantics; requires suitable binary framing and inspection tools | Encoding or payload size is a measured bottleneck |
 | ZeroMQ messaging | Worker routing and messaging patterns | Additional messaging runtime and queue lifecycle; still own application schemas and policy semantics | Many workers or asynchronous distribution become central |
+
+</div>
 
 Protocol capabilities are documented by their maintainers:
 [Protobuf](https://protobuf.dev/overview/),
@@ -530,6 +582,8 @@ better end-to-end performance or suitable large-tensor transfer.
 ### 6.4 External worker state machine
 
 If a worker disappears after receiving feedback, it may already have updated its policy. Explicit worker states let the adapter stop using that process before a retry can apply the same update twice.
+
+<div align="center">
 
 ```mermaid
 stateDiagram-v2
@@ -550,6 +604,8 @@ stateDiagram-v2
     Stopping --> Stopped: Streams closed and process reaped
 ```
 
+</div>
+
 Session start and finish operate within a healthy worker lifetime. The policy
 decides how those events affect context or learned parameters. Initially permit
 one outstanding request per worker. A failed state-changing request is not
@@ -558,6 +614,8 @@ automatically retried; its effects may already have occurred.
 ### 6.5 External-policy decision sequence
 
 A valid move for an earlier round can still be a stale reply. The proposed exchange associates each response with its request and delivers feedback only after the joint move commits.
+
+<div align="center">
 
 ```mermaid
 sequenceDiagram
@@ -582,6 +640,8 @@ sequenceDiagram
     Remote-->>Runtime: Action or explicit failure
     Note over Runtime,Policy: Post-round feedback uses the same ordered channel
 ```
+
+</div>
 
 Initialize models once. Negotiate wire version and model/catalogue compatibility
 before a session. Use explicit message-size limits and separate startup and
@@ -684,11 +744,8 @@ one-process, one-value, one-loop, zero-warmup smoke runs establish correctness
 only. Real performance runs should calibrate. Keep timing assertions out of
 ordinary tests, where scheduling noise would make them flaky.
 
-No numerical acceptance budgets are set, and no performance SLO is claimed. The
-retained Phase 1 custom-schema reports identify historical source fingerprints;
-they are not current results or convertible pyperf evidence. An optimization
-decision preserves that historical interpretation. Current comparisons require
-new native results. See the [benchmark guide](benchmarks/README.md) for commands,
+No numerical acceptance budgets are set, and no performance SLO is claimed. The [current speed baseline](benchmarks/reports/README.md) records native pyperf
+distributions for the scalar engine. Compare identical workloads on the same machine. See the [benchmark guide](benchmarks/README.md) for commands,
 artifact boundaries, and limitations.
 
 ### 7.3 Conditional optimization sequence
@@ -705,8 +762,7 @@ A faster isolated lookup only matters if it improves the workload that motivated
 
 If no material budget miss is established, record the decision to retain the
 baseline without a numerical dependency. Claim budget compliance only against
-explicitly defined targets. The [Phase 1 decision](benchmarks/optimization.md)
-records the initial no-target baseline review.
+explicitly defined targets.
 Baseline results should be retained so later policies and integrations can be
 compared against the same engine workload.
 
@@ -747,6 +803,8 @@ tuple lookup, or that binary RPC will improve a model-dominated workload.
 
 Package contracts and command examples change with their implementations. Keeping those details in the owning layer's guide gives maintainers one place to update them and keeps cross-package decisions visible here.
 
+<div align="center">
+
 | Layer | Where to continue |
 |---|---|
 | Game engine | [Public contracts](packages/game-engine/src/game_engine/contracts), [match runtime](packages/game-engine/src/game_engine/runtime) and sections 2–3 above |
@@ -756,11 +814,15 @@ Package contracts and command examples change with their implementations. Keepin
 | Application | [Application assembly](docs/application-separation.md), [named policy library](docs/policy-library.md) and [reusable CLI](packages/game-cli/README.md) |
 | Measurement | [Benchmark workloads and evidence](benchmarks/README.md) |
 
+</div>
+
 The [workspace manifest](pyproject.toml) defines project membership. Each member's `pyproject.toml` defines its base requirements, extras and entry points.
 
 ## 9. Architectural decision rationale
 
 A decision is easier to revisit when the original constraint and the cost of the chosen approach are both explicit. The last column identifies the evidence that would justify a different choice.
+
+<div align="center">
 
 | Decision | Benefit | Cost or alternative | Revisit when |
 |---|---|---|---|
@@ -779,6 +841,8 @@ A decision is easier to revisit when the original constraint and the cost of the
 | Continuing discounted objective | Reuse learned values across bounded collection segments | Distinguish cutoff from true terminal and retain final observations | A finite-match or different return objective is explicitly selected |
 | Model encoder in policy library | Training and inference share feature definitions | Manage model/schema compatibility | Additional policy families require reusable encoding packages |
 | Tabular learners before supervised neural prediction | Establish value updates, boundaries and artifact lifecycle on enumerable state spaces | Additional staged integration and validation | The user changes learning priorities |
+
+</div>
 
 These are design choices under the current workload, not claims that one RPC stack
 or numerical library is universally fastest. Keep alternatives and the evidence

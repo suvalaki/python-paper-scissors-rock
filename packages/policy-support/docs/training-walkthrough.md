@@ -8,6 +8,8 @@ other policy families do not automatically share this table representation.
 
 ## When learning happens
 
+<div align="center">
+
 | Workflow | Initial learned state | When values change | Persistence |
 |---|---|---|---|
 | Interactive `play ... sarsa` | A fresh, zero-initialized table on each CLI launch | During completed gameplay rounds | No automatic save |
@@ -15,12 +17,16 @@ other policy families do not automatically share this table representation.
 | `rps-sarsa-train resume` | A validated training checkpoint | During additional training rounds | Writes the requested continuation outputs |
 | Interactive `play ... frozen-sarsa --path ...` | A validated exported table | Values remain fixed; game history still advances | Reads the table without changing its file |
 
+</div>
+
 Starting the game does not start an offline training job. The current play CLI
 offers a fresh adaptive learner or a loaded frozen table. It does not expose
 loading a pretrained learner and continuing to adapt it interactively. Programmatic
 snapshot/restore and adaptive evaluation are separate capabilities.
 
 ## What each component owns
+
+<div align="center">
 
 | Component | Responsibility |
 |---|---|
@@ -31,10 +37,14 @@ snapshot/restore and adaptive evaluation are separate capabilities.
 | RPS game definition and policy support | Concrete choices, rewards and shared game settings/defaults. |
 | RPS console/TUI application | Game configuration and views, including choosing a frozen policy to play against. |
 
+</div>
+
 The SARSA-specific training entry point passes its settings type to the shared
 Pydantic Settings/CliApp runner. It does not implement a second training loop.
 See [policy training ownership](../../../docs/policy-architecture.md) for the
 package layout and dependency direction.
+
+<div align="center">
 
 ```mermaid
 flowchart TD
@@ -50,6 +60,8 @@ flowchart TD
     Load --> Game[Console or TUI gameplay]
 ```
 
+</div>
+
 ## 1. Configure and start a training run
 
 Run the examples from the repository root. The locked `learning` dependency group
@@ -62,6 +74,8 @@ uv run --locked --group learning rps-sarsa-train train --segments 10 --table art
 
 With no command-line or environment overrides, this concrete command supplies:
 
+<div align="center">
+
 | Setting | Default |
 |---|---|
 | Game | Standard RPS catalogue and reward matrix |
@@ -70,6 +84,8 @@ With no command-line or environment overrides, this concrete command supplies:
 | Opponent schedule | Alternate fixed-rock and mirror-last, one opponent per segment |
 | Learning configuration | History length 1, learning rate 0.1, discount 0.9, epsilon 0.1, float32 values |
 | Experiment seed | 17 |
+
+</div>
 
 The example requests 10 segments, giving 1,000 training rounds. A **segment** is a
 bounded simulated match. The learner retains its values and random-generator
@@ -112,11 +128,15 @@ save a partially completed segment or replay uncertain updates.
 Serialization converts declared typed data into UTF-8 JSON. It does not pickle a
 live Python policy, environment or Torch object.
 
+<div align="center">
+
 | Output | What is saved | Intended reader |
 |---|---|---|
 | `table.json` | The selected primary learner's values, visits and compatibility/learner metadata | Frozen gameplay or evaluation |
 | `checkpoint.json` | Experiment configuration, next segment and every persistent learner's table, update count and owned RNG state | Exact training continuation |
 | `training.json` | Configuration, versions, segment rewards and learner update/coverage statistics | Inspection and comparison |
+
+</div>
 
 The table is an inference artifact, not a full resumable experiment. A self-play
 checkpoint includes both learners, while its table export selects the configured
@@ -124,6 +144,8 @@ primary player. Dataset configuration and provenance follow the rules in the
 [dataset training guide](../../../docs/datasets-architecture.md#checkpoints-and-commands).
 
 The shared inference JSON format is `matrix-inference-v1`:
+
+<div align="center">
 
 | Top-level field | Meaning |
 |---|---|
@@ -134,6 +156,8 @@ The shared inference JSON format is `matrix-inference-v1`:
 | `versions` | Producer versions for skrl, Torch, backend support and policy support |
 | `values` | State-by-action value rows |
 | `visits` | State-by-action visit-count rows |
+
+</div>
 
 [InferenceArtifact](../src/policy_support/artifacts/models.py) is the typed in-memory
 model. [encode_table / decode_table](../src/policy_support/artifacts/tables.py) own
@@ -226,6 +250,8 @@ boundaries. Mid-segment continuation is not supported.
 
 ## Following the implementation
 
+<div align="center">
+
 | Step | Entry point or shared implementation |
 |---|---|
 | Policy-specific command | [RPS SARSA training CLI](../../../apps/rock-paper-scissors/policies/sarsa-policy/src/rps_sarsa_policy/training/cli.py) and [settings](../../../apps/rock-paper-scissors/policies/sarsa-policy/src/rps_sarsa_policy/training/settings.py) |
@@ -234,6 +260,8 @@ boundaries. Mid-segment continuation is not supported.
 | Output order | [Training application](../../policy-training/src/policy_training/application.py) |
 | Inference serialization/deserialization | [Tables](../src/policy_support/artifacts/tables.py), [metadata](../src/policy_support/artifacts/metadata.py) and [file I/O](../src/policy_support/artifacts/files.py) |
 | Checkpoint serialization/deserialization | [Checkpoints](../../policy-training/src/policy_training/checkpoints.py) |
+
+</div>
 
 For another compatible matrix game, supply its ordered catalogue, rewards,
 opponents and learner settings to the generic trainer, then use a compatible

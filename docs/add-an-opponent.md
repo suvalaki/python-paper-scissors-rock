@@ -4,7 +4,11 @@ Give an opponent a name to use it in Play or Watch. You can save your own settin
 
 In the TUI, press **N** for **New policy**. Choose **Windowed frequency**, set its window to **5**, and give it the ID `last-five`. Select **Preview** to check the settings, then **Save**.
 
+<div align="center">
+
 ![New policy form filled in with the ID last-five, label Last five moves and a five-move window.](images/new-policy.svg)
+
+</div>
 
 **Configure a built-in strategy.** Preview an opponent that remembers five moves, save it, then check its settings:
 

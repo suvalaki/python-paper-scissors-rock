@@ -6,10 +6,14 @@ The engine imports none of these projects. The console app selects an opponent
 through one concrete settings value and registers its feedback receiver during
 assembly.
 
+<div align="center">
+
 | Project | Import | Purpose |
 | --- | --- | --- |
 | [fixed-policy](fixed-policy/) | `fixed_policy` | Deterministic fixed-action baseline |
 | [random-policy](random-policy/) | `random_policy` | Uniform random baseline with an independent seeded generator |
+
+</div>
 
 The ten history-aware projects follow below. Their shared lifecycle, memory, and
 response primitives live in [policy-support](../policy-support/) outside this
@@ -39,6 +43,8 @@ strategies start with the **first action in catalogue order**. Reward-score ties
 also select the first catalogue action. None samples an action or uses a random
 generator; session seeds do not affect them.
 
+<div align="center">
+
 | # | Policy / CLI opponent | Decision after a completed round | Additional history memory |
 | --- | --- | --- | --- |
 | 1 | **Mirror Last** / `mirror-last` | Copy the opponent's last move. | Latest round |
@@ -51,6 +57,8 @@ generator; session seeds do not affect them.
 | 8 | **Outcome-Conditioned Response** / `outcome-conditioned` | Count opponent moves following their previous win, draw, or loss; forecast using their latest outcome. Unseen outcomes fall back to cumulative frequencies. | Three K-counter distributions + cumulative counters + predecessor outcome |
 | 9 | **Transition Response** / `transition-response` | Count opponent action-to-next-action transitions; forecast from their latest action. An unseen predecessor falls back to cumulative frequencies. | K×K counters + cumulative counters + predecessor action |
 | 10 | **Context-Matching Response** / `context-matching` | Find the longest supported suffix of recent joint moves and best respond to its observed opponent successors. Back off to shorter suffixes, then all-window frequencies. | H joint rounds; bounded scratch space |
+
+</div>
 
 Strategies 1–4 are reactive rules. Strategies 5–7 model an unconditional empirical
 opponent distribution with increasing control over forgetting. Strategies 8–9
@@ -67,10 +75,14 @@ SARSA and Q-learning are implemented in independent projects. Larger-state appro
 and `q-learning`. The trainer exports portable inference tables and resumable checkpoints. See the
 [policy and training architecture](../../docs/policy-architecture.md).
 
+<div align="center">
+
 | Project | Value update / status | Issue |
 |---|---|---|
 | [sarsa-policy](sarsa-policy/README.md) / `sarsa` | Implemented: skrl tabular SARSA, using the next action actually prepared for play | [#35](https://github.com/suvalaki/python-tic-tac-toe/issues/35) |
 | [q-learning-policy](q-learning-policy/README.md) / `q-learning` | Implemented: skrl tabular Q-learning, using the maximum next-state value | [#36](https://github.com/suvalaki/python-tic-tac-toe/issues/36) |
+
+</div>
 
 Each project owns its `policy.py`, `builder.py`, `settings.py`, metadata, typing marker
 and tests. Framework-free encoding/contracts extend `policy-support`; optional
@@ -153,6 +165,8 @@ examples, the declared backoff applies.
 
 Each strategy has its own policy class, builder, and settings model:
 
+<div align="center">
+
 | Module suffix | Class prefix |
 | --- | --- |
 | [mirror_last_policy](mirror-last-policy/) | `MirrorLast` |
@@ -165,6 +179,8 @@ Each strategy has its own policy class, builder, and settings model:
 | [outcome_conditioned_policy](outcome-conditioned-policy/) | `OutcomeConditioned` |
 | [transition_response_policy](transition-response-policy/) | `TransitionResponse` |
 | [context_matching_policy](context-matching-policy/) | `ContextMatching` |
+
+</div>
 
 For example, `counter_last_policy.policy.CounterLastPolicy`,
 `counter_last_policy.builder.CounterLastPolicyBuilder`, and

@@ -29,7 +29,11 @@ The game loads the built-ins first. Later files can replace an opponent with the
 
 In the TUI, **Play** lets you choose your moves. Press **W** from the home screen to set up **Watch**. Choose both policies, set the pace, then press **F5** to start.
 
+<div align="center">
+
 ![Watch setup with Mirror last move and Counter last move selected, duration controls and a pace slider.](images/watch-setup.svg)
+
+</div>
 
 To skip setup and start this match directly:
 

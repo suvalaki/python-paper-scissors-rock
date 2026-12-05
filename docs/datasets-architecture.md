@@ -8,12 +8,16 @@ A dataset is a provider of game data for use offline.
 
 The consumer needs to know whether a record contains one side's choices or an entire committed transition. The distinction determines what can be reused in a new experiment.
 
+<div align="center">
+
 | Provider | Output and design decision |
 |---|---|
 | Fixed and seeded-random actions | Generate finite one-sided sequences against an explicit catalogue. The builder records the configuration needed to reproduce the source. |
 | Policy trajectories | Fresh policy instances play both sides of a matrix game through an engine session plan. The provider validates complete joint histories by replaying the matrix before publication. A new experiment can explicitly project one player's choices from one segment. |
 | Stock-close actions | A classifier maps price changes to finite bands. A separate mapping assigns bands to choices. Explicit thresholds, price basis and mappings preserve the meaning of an action across catalogues. |
 | Yahoo Finance prices | A separately installed loader supplies normalized prices and calendar assumptions. The stock transform can therefore operate on supplied records independently of the network. A retrospective snapshot records its inputs and cannot establish what prices were available in real time. |
+
+</div>
 
 Shared record shapes and finite readers live in [dataset-support](../packages/dataset-support/README.md). Each [reusable provider](../packages/datasets/README.md) owns its settings and builder. [RPS bindings](../apps/rock-paper-scissors/datasets/README.md) supply Gesture, the game specification and source-specific configuration. Separate packages keep market dependencies out of normal gameplay.
 
@@ -46,6 +50,8 @@ collector computes new game outcomes against the learner's actual choices.
 The projector checks segment/ending boundaries; the producer remains responsible
 for full game-semantic validation of its joint history.
 
+<div align="center">
+
 ```mermaid
 flowchart LR
     Providers[Independent dataset providers] --> Reader[Engine HistoryReader]
@@ -63,6 +69,8 @@ flowchart LR
     Learner --> Backend[Existing skrl update owner]
 ```
 
+</div>
+
 ## Cursor and commitment
 
 The source is privileged driver data. Neither the full reader nor a future
@@ -78,6 +86,8 @@ actor consumes exactly its declared interval and retains the final observation
 and boundary; it cannot start again. On uncertain collector failure, both actors
 are quarantined. A pending source choice never silently advances or skips.
 
+<div align="center">
+
 ```mermaid
 stateDiagram-v2
     [*] --> Unstarted
@@ -92,6 +102,8 @@ stateDiagram-v2
     Finished --> [*]
     Faulted --> [*]
 ```
+
+</div>
 
 The existing collector remains the sole live environment driver and delivery
 owner. Continuing discounted reward is unchanged: an N-round limit is a cutoff
