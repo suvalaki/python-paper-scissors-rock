@@ -2,7 +2,10 @@
 
 Play rock, paper, scissors in your terminal, or take a seat in the audience and watch two policies play each other. Opponents range from “always rock” to SARSA and Q-learning agents that learn as they play.
 
-[![Watch after 12 of 30 rounds between Random actions and Counter last move, with move history, scores and playback controls.](docs/images/watch.svg)](docs/images/watch.svg) [![The policy list with Counter last move selected and its strategy explained below the table.](docs/images/policies.svg)](docs/images/policies.svg)
+<p align="center">
+  <a href="docs/images/watch.svg"><img src="docs/images/watch.svg" width="300" height="400" alt="Watch after 12 rounds, showing the score, move history and playback controls."></a>
+  <a href="docs/images/policies.svg"><img src="docs/images/policies.svg" width="300" height="400" alt="Policy list with Counter last move selected and its strategy explained below the table."></a>
+</p>
 
 ## Quick start
 
@@ -38,7 +41,7 @@ uv run --locked rock-paper-scissors-tui
 | Play a fixed number of rounds or keep going until you exit. Follow the score, move history, win rates and streaks as the match unfolds. | [Match statistics](docs/policy-library.md#statistics-and-recent-history) |
 | Create a named opponent, import a shared TOML recipe, or register a trained table for frozen play. | [Add an opponent](docs/add-an-opponent.md) |
 | Train a tabular learner, evaluate it on held-out matches, and play against the exported policy. | [Train SARSA](docs/train-a-policy.md#sarsa) · [Train Q-learning](docs/train-a-policy.md#q-learning) |
-| Run experiments against recorded action sequences with chronological training and evaluation partitions. | [Dataset experiments](docs/datasets-architecture.md#checkpoints-and-commands) |
+| Train against a repeatable sequence of moves, test on later moves, then play against the trained opponent. | [Try a dataset](docs/try-a-dataset.md) |
 | Measure headless and console performance, compare runs, and inspect saved reports. | [Benchmark commands](benchmarks/README.md) |
 
 ## Run a three-policy round robin
@@ -66,11 +69,13 @@ For before-and-after comparisons and profiling commands, see the [benchmark guid
 
 The [workspace architecture](architecture.md) explains how the RPS app uses the game engine, policies and datasets. For the mechanics of a learner update or checkpoint, see the [policy and training architecture](docs/policy-architecture.md).
 
+The [dataset architecture](docs/datasets-architecture.md) explains how training consumes recorded moves. Design proposals cover [remote policies](architecture.md#62-proposed-external-policy-default) and a [supervised next-move predictor](docs/policy-architecture.md#later-neural-predictor).
+
 ### Tests and quality checks
 
 Run `uv run --locked pre-commit install` to enable the project hooks. The [development checks](docs/development.md) cover tests, linting, type checking, packaging and release smoke tests.
 
 ## Proposed features
 
-- **Remote policies** would let a separate executable receive observations and return moves through a typed protocol. [Proposed communication design](architecture.md#62-proposed-external-policy-default)
-- **A supervised next-move predictor** would learn an opponent's move distribution from recorded matches and choose a response using the payoff matrix. [Predictor design](docs/policy-architecture.md#later-neural-predictor)
+- **Remote policies** would let a separate executable receive observations and return moves through a typed protocol.
+- **A supervised next-move predictor** would learn an opponent's move distribution from recorded matches and choose a response using the payoff matrix.

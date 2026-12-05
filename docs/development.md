@@ -2,7 +2,7 @@
 
 ## Create a GitHub Release
 
-Push a new tag in the form `vMAJOR.MINOR.PATCH` (for example, `v0.1.0`) on the commit you want to release. The release workflow runs the Windows and Linux checks, then publishes a GitHub Release with generated notes and the wheel and source distribution for every workspace package.
+In GitHub Releases, draft a release, choose its tag and add release notes. Select **Publish release** to start the workflow. Once the Windows and Linux checks pass, the workflow attaches each workspace package’s wheel and source distribution to that release.
 
 ## Tests and quality checks
 

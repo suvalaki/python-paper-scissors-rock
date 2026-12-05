@@ -3,8 +3,8 @@
 import asyncio
 from dataclasses import dataclass, field
 from pathlib import Path
-from threading import Lock, Timer
-from time import monotonic, sleep
+from threading import Lock
+from time import sleep
 from typing import override
 
 import pytest
@@ -38,6 +38,7 @@ def test_zero_pace_continuous_watch_is_backpressured(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     counts = DeliveryCounts()
+    stop_after = 8
     original_send = MatchScreen.send_game_message
 
     class SlowStatisticsView(TuiStatisticsView[Gesture]):
@@ -55,6 +56,8 @@ def test_zero_pace_continuous_watch_is_backpressured(
     ) -> bool:
         if isinstance(message, RoundPresented):
             counts.publish()
+            if message.record.decision.round_number == stop_after:
+                self.control.stop()
         return original_send(self, message)
 
     monkeypatch.setattr(screen_module, "TuiStatisticsView", SlowStatisticsView)
@@ -68,15 +71,10 @@ def test_zero_pace_continuous_watch_is_backpressured(
             )
             app.start_match(match, pace=0)
             screen = match_screen(app)
-            timer = Timer(0.25, screen.control.stop)
-            started = monotonic()
-            timer.start()
             try:
                 await finished(pilot, screen)
             finally:
-                timer.cancel()
                 screen.stop()
-            assert monotonic() - started < 3
             assert screen.report is not None
             statistics = screen.state.snapshot()
             assert isinstance(statistics, SessionStatistics)
@@ -85,7 +83,7 @@ def test_zero_pace_continuous_watch_is_backpressured(
                 == screen.report.outcome.progress.completed_rounds
             )
             assert statistics.completed_rounds == counts.sent
-            assert counts.sent > 0
+            assert counts.sent == stop_after
             assert counts.largest_gap <= 1
             assert screen.ready_to_close
 
