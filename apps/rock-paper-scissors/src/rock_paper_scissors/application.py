@@ -3,6 +3,7 @@
 from typing import override
 
 from game_cli.application import GameApplication as MatrixApplication
+from game_cli.commands.play import PlayCommand as MatrixPlayCommand
 from game_cli.configuration.settings import SettingsConfiguration
 from game_engine.contracts.callbacks.base import Callbacks
 from rock_paper_scissors.callbacks import GameCallbackEvent
@@ -24,3 +25,10 @@ class GameApplication(MatrixApplication[Gesture]):
                 "rock-paper-scissors configuration returned another command type"
             )
         return command
+
+    @override
+    def configure_request(self, command: MatrixPlayCommand[Gesture]) -> PlayCommand:
+        accepted = super().configure_request(command)
+        if not isinstance(accepted, PlayCommand):
+            raise TypeError("rock-paper-scissors received another command type")
+        return accepted

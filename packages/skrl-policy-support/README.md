@@ -52,7 +52,7 @@ policies and the training collector reuse the same backend with one update owner
 The optional `learning` group selects it for all quality/coverage/CI checks.
 The engine, existing policies and CLI distributions remain independent.
 
-See the [implementation plan](../../docs/tabular-implementation-plan.md),
+See the [policy architecture](../../docs/policy-architecture.md),
 [SARSA](https://skrl.readthedocs.io/en/latest/api/agents/sarsa.html),
 [Q-learning](https://skrl.readthedocs.io/en/latest/api/agents/q_learning.html) and
 [tabular model API](https://skrl.readthedocs.io/en/latest/api/models/tabular.html).

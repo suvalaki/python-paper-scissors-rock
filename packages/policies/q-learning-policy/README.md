@@ -8,8 +8,10 @@ behavior action is selected after the update, independently of the maximum targe
 No update formula is copied into this package or the engine.
 
 ```python
+from game_engine.domain.choices import ChoiceCatalogue
 from q_learning_policy.builder import QLearningPolicyBuilder
 
+catalogue = ChoiceCatalogue(("rock", "paper", "scissors"))
 policy = QLearningPolicyBuilder[str](seed=17).build(catalogue)
 ```
 

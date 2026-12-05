@@ -6,8 +6,10 @@ shared framework-free feedback lifecycle and the optional typed skrl SARSA backe
 The engine has no learner dependency or update call.
 
 ```python
+from game_engine.domain.choices import ChoiceCatalogue
 from sarsa_policy.builder import SarsaPolicyBuilder
 
+catalogue = ChoiceCatalogue(("rock", "paper", "scissors"))
 policy = SarsaPolicyBuilder[str](seed=17).build(catalogue)
 ```
 

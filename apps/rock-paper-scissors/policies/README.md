@@ -17,5 +17,5 @@ the sibling policy-support project, and generic training machinery remains in
 packages/policy-training. Deterministic strategies continue to reuse their generic
 packages directly; future neural instances can follow this same folder structure.
 
-See [training ownership](../../../docs/policy-training-ownership.md) and
-[dataset consumption](../../../docs/dataset-training.md).
+See [training ownership](../../../docs/policy-architecture.md) and
+[dataset consumption](../../../docs/datasets-architecture.md).

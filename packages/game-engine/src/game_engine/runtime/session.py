@@ -8,7 +8,7 @@ from game_engine.callbacks.events import RuntimeCallbackEvent
 from game_engine.contracts.callbacks.base import Callbacks
 from game_engine.contracts.environments.base import Environment
 from game_engine.contracts.feedback.base import FeedbackReceiver
-from game_engine.contracts.history.base import HistoryStore
+from game_engine.contracts.history.base import SessionHistory
 from game_engine.contracts.lifecycle.base import SessionResource
 from game_engine.contracts.participants.base import Participant
 from game_engine.contracts.rendering.base import Renderer
@@ -17,6 +17,7 @@ from game_engine.domain.feedback import PolicyFeedback
 from game_engine.domain.identities import SessionContext
 from game_engine.domain.players import PlayerPair
 from game_engine.domain.transitions import Transition
+from game_engine.duration.base import SessionDuration
 from game_engine.runtime.ownership import ResourceOwnership
 from game_engine.runtime.results import RunReport, RuntimeEvent
 from game_engine.runtime.runner import MatchRuntime
@@ -27,10 +28,10 @@ class SessionPlan[StateT, ObservationT, ActionT](
     RunnableSession[Transition[ObservationT, ActionT]]
 ):
     context: SessionContext
-    rounds: int
+    rounds: int | SessionDuration
     environment: Environment[StateT, ObservationT, ActionT]
     participants: PlayerPair[Participant[ObservationT, ActionT]]
-    history_factory: Callable[[], HistoryStore[Transition[ObservationT, ActionT]]]
+    history_factory: Callable[[], SessionHistory[Transition[ObservationT, ActionT]]]
     renderer: Renderer[RuntimeEvent[ObservationT, ActionT]]
     feedback: PlayerPair[
         tuple[FeedbackReceiver[PolicyFeedback[ObservationT, ActionT]], ...]

@@ -13,7 +13,7 @@ def run_cli(args: tuple[str, ...], text: str = "") -> subprocess.CompletedProces
         key: value
         for key, value in os.environ.items()
         if not key.upper().startswith(
-            ("MATRIX_GAME_", "RANDOM_POLICY_", "FIXED_POLICY_")
+            ("MATRIX_GAME_", "RPS_LIBRARY_", "RANDOM_POLICY_", "FIXED_POLICY_")
         )
     }
     return subprocess.run(
@@ -45,25 +45,72 @@ def test_help(args: tuple[str, ...]) -> None:
     assert not result.stderr
 
 
+@pytest.mark.parametrize(
+    "args,explanation",
+    [
+        (("play", "--help"), "policy options after"),
+        (
+            ("play", "--policy", "sarsa", "--", "--help"),
+            "Lookback in completed joint rounds",
+        ),
+        (("play", "--policy", "fixed", "--", "--help"), "Always plays the configured"),
+        (("policies", "--help"), "Preview/create builds a recipe"),
+        (("policies", "import", "--help"), "writable user TOML"),
+        (("watch", "--help"), "seconds between rounds"),
+    ],
+)
+def test_help_explains_behavior_and_arguments(
+    args: tuple[str, ...], explanation: str
+) -> None:
+    result = run_cli(args)
+    assert result.returncode == 0 and explanation in result.stdout
+    assert not result.stderr
+
+
+@pytest.mark.parametrize("opponent", ["fixed-rock", "Always rock"])
+def test_named_opponent_positional_runs_complete_game(opponent: str) -> None:
+    result = run_cli(("play", opponent, "--rounds", "1"), "paper\n")
+    assert result.returncode == 0 and "Completed 1 round" in result.stdout
+    assert "Always rock" in result.stdout and "-> win" in result.stdout
+
+
+def test_inline_configured_policy_runs_complete_game() -> None:
+    result = run_cli(
+        ("play", "--rounds", "1", "--policy", "fixed", "--", "--choice", "paper"),
+        "scissors\n",
+    )
+    assert result.returncode == 0 and "Completed 1 round" in result.stdout
+    assert "Fixed=paper -> win" in result.stdout
+
+
 def test_complete_match_has_canonical_results() -> None:
     result = run_cli(
         ("play", "--rounds", "3", "fixed", "--choice", "rock"),
         "paper\nscissors\nrock\n",
     )
     assert result.returncode == 0, result.stderr
-    assert result.stdout.count("Round ") == 3
+    live, _, recent = result.stdout.partition("Recent history")
+    assert live.count("Round ") == recent.count("Round ") == 3
     assert (
         "-> win" in result.stdout
         and "-> loss" in result.stdout
         and "-> tie" in result.stdout
     )
-    assert "Completed 3 rounds. Final score: you=0, computer=0" in result.stdout
+    assert "Completed 3 rounds." in result.stdout
+    assert "1 win, 1 loss, 1 draw; win rate 33.3%; score 0" in result.stdout
+
+
+def test_no_arguments_show_welcome_without_waiting_for_input() -> None:
+    result = run_cli(())
+    assert result.returncode == 0
+    assert "Rock / Paper / Scissors" in result.stdout
+    assert "policies list" in result.stdout and "how-to-play" in result.stdout
+    assert not result.stderr
 
 
 @pytest.mark.parametrize(
     "args",
     [
-        (),
         ("play",),
         ("play", "fixed"),
         ("play", "--rounds", "0", "random"),
@@ -92,8 +139,9 @@ def test_invalid_input_retries_without_advancing() -> None:
     )
     assert result.returncode == 0
     assert result.stdout.count("Invalid choice") == 3
-    assert result.stdout.count("Round ") == 1
-    assert "you=paper, computer=rock -> win" in result.stdout
+    live = result.stdout.partition("Recent history")[0]
+    assert live.count("Round ") == 1
+    assert "You=paper, Fixed=rock -> win" in result.stdout
 
 
 @pytest.mark.parametrize(
@@ -102,8 +150,9 @@ def test_invalid_input_retries_without_advancing() -> None:
 def test_eof_and_quit_preserve_completed_rounds(text: str, rounds: int) -> None:
     result = run_cli(("play", "--rounds", "3", "fixed", "--choice", "rock"), text)
     assert result.returncode == 0
-    assert f"Cancelled after {rounds} rounds" in result.stdout
-    assert result.stdout.count("Round ") == rounds
+    unit = "round" if rounds == 1 else "rounds"
+    assert f"Exited after {rounds} {unit}" in result.stdout
+    assert result.stdout.partition("Recent history")[0].count("Round ") == rounds
 
 
 def test_seeded_opponent_reproduces_moves() -> None:
@@ -127,4 +176,4 @@ def test_installed_console_entrypoint() -> None:
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert "you=scissors, computer=paper -> win" in result.stdout
+    assert "You=scissors, Fixed=paper -> win" in result.stdout

@@ -6,7 +6,7 @@ such as stock closes. Their concrete game specializations mirror the exposed
 providers under `apps/rock-paper-scissors/datasets/`. Each concrete provider or
 specialization retains its own package/settings/builder/tests. This directory is
 not an import package or a combined provider distribution. The design and
-integration decisions are in [the architecture proposal](../../docs/datasets-architecture.md).
+integration decisions are in [the dataset architecture](../../docs/datasets-architecture.md).
 
 D1 implements `fixed-actions` and `seeded-random-actions`, each with optional
 settings, a typed builder, provenance and tests. Their RPS bindings are separate

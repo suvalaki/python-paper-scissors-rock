@@ -1,9 +1,13 @@
 # Policy training
 
+Start with the [end-to-end training and serialization walkthrough](../policy-support/docs/training-walkthrough.md)
+for the command-to-backend flow, inference-table loading and checkpoint resume.
+The reference below describes shared commands and artifact guarantees.
+
 Dataset experiments now consume the engine HistoryReader through typed finite
 action snapshots, causal cursors and chronological cold-start partitions. The
 existing collector and learner update owners remain unchanged. See
-[dataset training](../../docs/dataset-training.md) for APIs, source digests,
+[dataset training](../../docs/datasets-architecture.md) for APIs, source digests,
 checkpoint/resume semantics, stock/projected inputs and dataset evaluation CLI.
 
 This independent application owns tabular experiments, joint collection, portable
@@ -113,8 +117,14 @@ matched-memory opponents precede the full catalogue; uniform random is a negativ
 control. Empirical returns are evidence, never a short-run guaranteed-win test.
 
 ```console
-uv run --locked --group learning matrix-training-benchmark --output out/pyperf.json
-uv run --locked --group learning python -m pyperf show out/pyperf.json --metadata
+uv run --locked --group learning matrix-training-benchmark --output out/before.json
+uv run --locked --group learning python -m pyperf show out/before.json --metadata
+```
+
+After making the change you want to measure, run the same workload again and compare:
+
+```console
+uv run --locked --group learning matrix-training-benchmark --output out/after.json
 uv run --locked --group learning python -m pyperf compare_to out/before.json out/after.json
 ```
 
@@ -137,7 +147,7 @@ cannot silently become on-policy SARSA experience. Persistent provider caching
 and offline optimizers remain separate future work.
 
 Run the full locked pre-commit suite, pytest/branch reports and all-package builds
-as described in the [implementation plan](../../docs/tabular-implementation-plan.md).
+as described in the [workspace quality checks](../../README.md#tests-and-quality-checks).
 
 ## Policy-owned game configuration
 
@@ -149,4 +159,4 @@ schemas and mixed-learner compatibility settings live in the sibling policy-supp
 project; game definitions live in game-definition. The game CLI owns no trainer.
 The Q policy supplies the existing matrix-train/rock-paper-scissors-train aliases
 without narrowing their earlier mixed-learner behavior. See
-[policy ownership](../../docs/policy-training-ownership.md).
+[policy ownership](../../docs/policy-architecture.md).

@@ -19,6 +19,11 @@ imported by inference or builders. The library imports no concrete policy or app
 Every policy remains its own project under `packages/policies/`. See the
 [catalogue](../policies/README.md) for algorithms, configuration, and progression.
 
+For a complete example, read the [training and saved-policy walkthrough](docs/training-walkthrough.md).
+It follows configuration, training rounds, serialization, validated loading,
+frozen gameplay, evaluation and checkpoint resume, with RPS SARSA as an example
+of the shared matrix-game contracts.
+
 ## Finite-history foundation
 
 `JointHistoryEncoder` is pure and shareable. `encode`/`decode` map immutable,

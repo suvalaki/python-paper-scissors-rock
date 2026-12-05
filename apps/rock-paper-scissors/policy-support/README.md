@@ -10,4 +10,4 @@ under `../policies/<policy>/`. Generic collection, evaluation, checkpointing and
 measurements stay in `packages/policy-training`. Generic lifecycle/encoding/table
 mechanics stay in `packages/policy-support`. This package duplicates none of those
 algorithms and imports no console application. See
-[ownership](../../../docs/policy-training-ownership.md).
+[ownership](../../../docs/policy-architecture.md).

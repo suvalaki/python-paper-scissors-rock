@@ -17,6 +17,7 @@ build/
 .env.*
 !.env.example
 .tools/
+/policies.local.toml
 .DS_Store
 Thumbs.db
 

@@ -64,8 +64,8 @@ SARSA and Q-learning are implemented in independent projects. Larger-state appro
 ## Finite-history value policies
 
 `sarsa-policy` and `q-learning-policy` are implemented and selectable as `sarsa`
-and `q-learning`. Training and portable file artifacts follow in T5. See the
-[architecture and implementation plan](../../docs/tabular-implementation-plan.md).
+and `q-learning`. The trainer exports portable inference tables and resumable checkpoints. See the
+[policy and training architecture](../../docs/policy-architecture.md).
 
 | Project | Value update / status | Issue |
 |---|---|---|

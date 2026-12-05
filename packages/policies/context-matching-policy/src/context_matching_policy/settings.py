@@ -9,6 +9,7 @@ from pydantic_settings import CliSuppress, SettingsConfigDict
 from context_matching_policy.builder import ContextMatchingPolicyBuilder
 from context_matching_policy.policy import ContextMatchingPolicy
 from game_engine.domain.choices import ChoiceCatalogue
+from policy_support.memory.limits import MAX_WINDOW
 from policy_support.settings.base import HistoryPolicySettings
 from policy_support.settings.counts import Count
 
@@ -16,9 +17,22 @@ from policy_support.settings.counts import Count
 class ContextMatchingPolicySettings[ActionT: Hashable](HistoryPolicySettings[ActionT]):
     model_config = SettingsConfigDict(env_prefix="CONTEXT_MATCHING_")
     kind: CliSuppress[Literal["context-matching"]] = "context-matching"
-    window: Count = Field(default=100, ge=2)
-    depth: Count = Field(default=3, ge=1)
-    minimum_support: Count = Field(default=2, ge=1)
+    window: Count = Field(
+        default=100,
+        ge=2,
+        le=MAX_WINDOW,
+        description="Completed joint rounds retained for finding repeated contexts and successors.",
+    )
+    depth: Count = Field(
+        default=3,
+        ge=1,
+        description="Longest context sequence to match; must be smaller than the retained window.",
+    )
+    minimum_support: Count = Field(
+        default=2,
+        ge=1,
+        description="Observed successors required before trusting a matching context.",
+    )
 
     @model_validator(mode="after")
     def validate_context(self) -> Self:

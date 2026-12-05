@@ -13,4 +13,4 @@ Tests cover actual commands, dataset/self-play schemas, exact resume and isolati
 This package also supplies `matrix-train`, `rock-paper-scissors-train` and
 `matrix-training-benchmark` through thin compatibility launchers. Those retain
 the earlier mixed-learner interface via shared RPS schemas; the game CLI owns
-no training entry point. See [ownership](../../../../docs/policy-training-ownership.md).
+no training entry point. See [ownership](../../../../docs/policy-architecture.md).

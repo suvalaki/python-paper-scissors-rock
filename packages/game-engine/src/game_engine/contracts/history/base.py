@@ -25,5 +25,17 @@ class HistoryWriter[RecordT](Protocol):
     def append(self, record: RecordT, /) -> None: ...
 
 
-class HistoryStore[RecordT](HistoryReader[RecordT], HistoryWriter[RecordT], Protocol):
+class SessionHistory[RecordT](Protocol):
+    """Runtime storage needs append/tail, without promising full retention."""
+
+    @abstractmethod
+    def append(self, record: RecordT, /) -> None: ...
+
+    @abstractmethod
+    def tail(self, limit: int, /) -> tuple[RecordT, ...]: ...
+
+
+class HistoryStore[RecordT](
+    HistoryReader[RecordT], HistoryWriter[RecordT], SessionHistory[RecordT], Protocol
+):
     """The full store reads and writes the same record type."""

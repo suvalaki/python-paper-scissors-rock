@@ -1,32 +1,10 @@
 # Concrete applications, reusable consoles and views
 
-`game-cli` remains the package name and now lives at `packages/game-cli`.
-It targets the engine's finite symmetric zero-sum matrix contracts. It does not
-claim a UI or policy interface for arbitrary game environments.
+The console and TUI must agree on which named policy a user selected and how to run the match. The RPS app resolves the policy library and constructs the match request. The reusable game-cli package supplies presentation, controls and session assembly. Both paths use the same game definition and engine runtime.
 
-The console/TUI app owns play assembly and presentation. The sibling
-`game-definition` project owns Gesture and STANDARD_GAME, while concrete learned
-policy packages own inference settings and optional training. Launch the game
-without supplying its standard matrix:
+The application owns the manifest schema and RPS recipe registry. Later manifest sources replace whole entries with the same ID. Resolving a recipe creates independent policy instances for the players. Import preview and apply validate the same typed settings or frozen table before the app writes a user entry. Benchmark report views read existing results. The separate benchmark commands produce them.
 
-```console
-uv run --locked rock-paper-scissors play --rounds 3 fixed --choice rock
-uv run --locked rock-paper-scissors-tui play --rounds 3 fixed --choice rock
-uv run --locked python -m rock_paper_scissors play --rounds 3 random
-```
-
-`matrix-game` remains an application-owned alias. Match transcript, seed
-precedence, policy feedback registration, quit/EOF and exit codes are preserved.
-The TUI has game, scrollable history and status panels. Enter a listed name or
-number, use Tab to move focus, and use Quit / Close to end a match or close its
-result. Ctrl+C requests interruption. `MATRIX_TUI_HISTORY_LIMIT` bounds displayed
-history (default 200), independently of canonical engine history.
-
-Install the application's `tui`, `benchmarks`, `training` or `learning` extra
-for those optional capabilities. The workspace development environment includes
-TUI/benchmark checks; `uv sync --locked --group learning` adds training checks.
-Base gameplay imports no Textual, pyperf, training package or learning framework.
-Optional command entry points explain the required extra when it is absent.
+For commands see the [CLI guide](cli.md). For catalogue precedence, import behavior, match statistics and the TUI see the [policy-library guide](policy-library.md).
 
 ## Reusing and specializing views
 
@@ -91,15 +69,7 @@ Python-module change keeps the library dependency direction intact.
 
 ## Training and benchmarks
 
-Shared policy-training requires explicit actions, rewards and opponent schedules.
-Its new generic commands are `policy-train` and `policy-training-benchmark`.
-Concrete policy packages own training configuration and named entry points.
-The Q policy supplies `rock-paper-scissors-train`, `matrix-train` and
-`matrix-training-benchmark` as mixed-learner compatibility adapters outside the
-game CLI. Explicit
-custom action/reward settings continue to work. Existing complete checkpoint and
-inference-table schemas are preserved. No collector, update kernel or policy-owned
-update lifecycle was replaced.
+Training and measurement reuse game components but have different entry points from play. Concrete training settings and compatibility commands are owned by the [RPS policy bindings](policy-architecture.md#game-specific-training-entry-points). [Dataset bindings](datasets-architecture.md) share the RPS definition independently of the UI.
 
 `packages/game-benchmarks` owns generic headless workloads, telemetry,
 registration, diagnostics and native pyperf execution. The app's
@@ -110,19 +80,3 @@ generic headless workloads with concrete console and startup profiles.
 moves to `python -m rock_paper_scissors.benchmarks.startup_probe`.
 Use a new output filename for each pyperf run; tiny smoke runs prove correctness,
 not performance targets. See [the benchmark guide](../benchmarks/README.md).
-
-## Dataset definitions
-
-Reusable providers/loaders remain independently packaged under
-`packages/datasets/`. Mirrored application specialization projects are under
-[apps/rock-paper-scissors/datasets](../apps/rock-paper-scissors/datasets/README.md).
-D1-D4 implement provider settings/builders/tests, stock classifiers/mappings,
-the independently selected Yahoo loader and causal training consumption.
-Thresholds and action assignments remain explicit configuration. Maintained definitions and chronological partition recipes
-are separate from generated data, raw snapshots and runtime caches.
-
-The later [policy ownership refinement](policy-training-ownership.md) extracts
-engine-only game-definition and policy-support projects. Inference settings and
-optional training live together per learned policy under the game policies folder.
-Dataset bindings import rps_game_definition directly. D1-D4 providers/consumers
-are implemented; persistent caching remains later storage work.

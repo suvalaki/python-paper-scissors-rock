@@ -17,7 +17,9 @@ class FixedPolicySettings[ActionT: Hashable](BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="FIXED_POLICY_", extra="forbid", frozen=True
     )
-    choice: ActionT = Field(description="The fixed policy's choice")
+    choice: ActionT = Field(
+        description="Catalogue move played on every round; this policy ignores history and does not learn."
+    )
     kind: CliSuppress[Literal["fixed"]] = "fixed"
 
     def build(

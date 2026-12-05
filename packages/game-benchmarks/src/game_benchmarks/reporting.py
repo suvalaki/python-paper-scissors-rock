@@ -64,7 +64,7 @@ def source_fingerprint(root: Path) -> str:
     paths = [root / "pyproject.toml", root / "uv.lock"]
     for directory in ("packages", "apps"):
         paths.extend((root / directory).rglob("*.py"))
-        paths.extend((root / directory).rglob("pyproject.toml"))
+        paths.extend((root / directory).rglob("*.toml"))
     for path in sorted(paths):
         digest.update(path.relative_to(root).as_posix().encode())
         digest.update(path.read_bytes().replace(b"\r\n", b"\n"))

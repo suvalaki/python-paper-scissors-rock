@@ -27,5 +27,18 @@ presentation messages to the UI thread. Closing the screen releases blocked inpu
 history is bounded for display and reconciles committed progress after failures.
 No UI observer performs policy updates.
 
+`PolicyApplication` separates human Play and policy-versus-policy Watch setup and
+control views. `HumanActions[ActionT]` supplies ordered typed choices, display labels,
+parser submissions and shortcut keys. `ConfiguredHumanActions` validates catalogue
+coverage and key conflicts; `TextOnlyHumanActions` preserves text-only callers.
+The consuming app supplies its mappings. Mouse, keyboard and typed submissions all
+claim the current prompt token once before going through the existing parser.
+
+The policy shell uses an aligned bounded history table and a compact scoreboard.
+Typed actions use buttons/shortcuts; text-only compositions retain their field.
+Outcome charts compare whole-session shares and a constant-space exponential
+average over committed rounds. Unsupported outcome classifications disable the
+three-way trend while preserving valid per-seat statistics and canonical scores.
+
 See the [application guide](../../docs/application-separation.md) for concrete
 entry points, specialization examples and compatibility decisions.

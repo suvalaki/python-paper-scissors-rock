@@ -13,7 +13,7 @@ from game_engine.callbacks.null import NoCallbacks
 from game_engine.contracts.callbacks.base import Callbacks
 from game_engine.contracts.environments.base import Environment
 from game_engine.contracts.feedback.base import FeedbackReceiver
-from game_engine.contracts.history.base import HistoryStore
+from game_engine.contracts.history.base import SessionHistory
 from game_engine.contracts.lifecycle.base import SessionResource
 from game_engine.contracts.middleware.base import (
     OperationMiddleware,
@@ -28,7 +28,7 @@ from game_engine.contracts.middleware.models import (
 )
 from game_engine.contracts.participants.base import Participant
 from game_engine.contracts.rendering.base import Renderer
-from game_engine.domain.boundaries import RoundBoundary, classify_round_boundary
+from game_engine.domain.boundaries import RoundBoundary
 from game_engine.domain.decisions import CancelledDecision, JointAction, SelectedAction
 from game_engine.domain.feedback import PolicyFeedback, RoundCompleted, SessionStarted
 from game_engine.domain.identities import DecisionId, PlayerId, SessionContext
@@ -45,7 +45,8 @@ from game_engine.domain.outcomes import (
 )
 from game_engine.domain.players import PlayerPair
 from game_engine.domain.transitions import Terminated, Transition
-from game_engine.domain.validation import require_count
+from game_engine.duration.base import SessionDuration
+from game_engine.duration.resolve import resolve_duration
 from game_engine.middleware.callbacks import CallbackMiddleware
 from game_engine.middleware.noop import NoopMiddleware
 from game_engine.runtime.finalization import SessionFinalizer
@@ -76,7 +77,9 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
         self,
         environment: Environment[StateT, ObservationT, ActionT],
         participants: PlayerPair[Participant[ObservationT, ActionT]],
-        history_factory: Callable[[], HistoryStore[Transition[ObservationT, ActionT]]],
+        history_factory: Callable[
+            [], SessionHistory[Transition[ObservationT, ActionT]]
+        ],
         renderer: Renderer[RuntimeEvent[ObservationT, ActionT]],
         feedback: PlayerPair[
             tuple[FeedbackReceiver[PolicyFeedback[ObservationT, ActionT]], ...]
@@ -105,7 +108,7 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
         )
 
     def run(
-        self, context: SessionContext, rounds: int
+        self, context: SessionContext, rounds: int | SessionDuration
     ) -> RunReport[Transition[ObservationT, ActionT]]:
         resources = self._ownership.claim()
         try:
@@ -116,7 +119,7 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
     def _run_owned(
         self,
         context: SessionContext,
-        rounds: int,
+        rounds: int | SessionDuration,
         resources: tuple[SessionResource, ...],
     ) -> RunReport[Transition[ObservationT, ActionT]]:
         state = ExecutionState[Transition[ObservationT, ActionT]]()
@@ -146,7 +149,7 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
     def _drive(
         self,
         context: SessionContext,
-        rounds: int,
+        rounds: int | SessionDuration,
         state: ExecutionState[Transition[ObservationT, ActionT]],
         resources: tuple[SessionResource, ...],
     ) -> RunReport[Transition[ObservationT, ActionT]]:
@@ -163,10 +166,10 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
     def _execute(
         self,
         context: SessionContext,
-        rounds: int,
+        rounds: int | SessionDuration,
         state: ExecutionState[Transition[ObservationT, ActionT]],
     ) -> SessionOutcome[Transition[ObservationT, ActionT]]:
-        require_count(rounds, minimum=1, name="round budget")
+        duration = resolve_duration(rounds)
         scope = SessionScope(context.session)
         try:
             history = call_component(
@@ -199,7 +202,7 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
             )
         except ComponentError as error:
             return FailedSession(context.session, state.progress, error.failure)
-        return self._play(context, rounds, observations, history, state)
+        return self._play(context, duration, observations, history, state)
 
     def _start(
         self, context: SessionContext, observations: PlayerPair[ObservationT]
@@ -241,19 +244,19 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
     def _play(
         self,
         context: SessionContext,
-        rounds: int,
+        duration: SessionDuration,
         observations: PlayerPair[ObservationT],
-        history: HistoryStore[Transition[ObservationT, ActionT]],
+        history: SessionHistory[Transition[ObservationT, ActionT]],
         state: ExecutionState[Transition[ObservationT, ActionT]],
     ) -> SessionOutcome[Transition[ObservationT, ActionT]]:
-        for number in range(1, rounds + 1):
+        for number in duration.numbers():
             decision = DecisionId(context.session, number)
             try:
                 record = self._middleware.call(
                     RuntimeStage.ROUND,
                     RoundScope(decision),
                     lambda decision=decision, observations=observations: self._round(
-                        decision, observations, history, state, rounds
+                        decision, observations, history, state, duration
                     ),
                     RoundCompletion[ObservationT, ActionT](),
                 )
@@ -288,9 +291,9 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
         self,
         decision: DecisionId,
         observations: PlayerPair[ObservationT],
-        history: HistoryStore[Transition[ObservationT, ActionT]],
+        history: SessionHistory[Transition[ObservationT, ActionT]],
         state: ExecutionState[Transition[ObservationT, ActionT]],
-        round_limit: int,
+        duration: SessionDuration,
     ) -> Transition[ObservationT, ActionT] | CancelledDecision:
         choices = call_component(
             FailureKind.PARTICIPANT, lambda: self._collect(decision, observations)
@@ -307,11 +310,7 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
                 state.commit,
             ),
         )
-        boundary = classify_round_boundary(
-            record.ending,
-            round_number=decision.round_number,
-            round_limit=round_limit,
-        )
+        boundary = duration.boundary(record.ending, round_number=decision.round_number)
         self._callbacks.publish(RoundCommitted(record))
         self._deliver(record, history, boundary)
         return record
@@ -319,7 +318,7 @@ class MatchRuntime[StateT, ObservationT, ActionT]:
     def _deliver(
         self,
         record: Transition[ObservationT, ActionT],
-        history: HistoryStore[Transition[ObservationT, ActionT]],
+        history: SessionHistory[Transition[ObservationT, ActionT]],
         boundary: RoundBoundary,
     ) -> None:
         scope = RoundScope(record.decision)

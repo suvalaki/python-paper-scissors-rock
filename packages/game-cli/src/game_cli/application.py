@@ -47,6 +47,14 @@ class GameApplication[ActionT: Hashable]:
             lambda: self.configuration.configure(args),
         )
 
+    def configure_request(self, command: PlayCommand[ActionT]) -> PlayCommand[ActionT]:
+        """Accept an already validated request without parsing CLI text again."""
+        return self._middleware.call(
+            ConsoleStage.CONFIGURATION,
+            ApplicationScope(),
+            lambda: command,
+        )
+
     def build(
         self, command: PlayCommand[ActionT], source: TextInput, output: TextOutput
     ) -> SessionPlan[MatrixState[ActionT], Observation[ActionT], ActionT]:

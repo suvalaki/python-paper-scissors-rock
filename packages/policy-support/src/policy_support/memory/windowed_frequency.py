@@ -5,14 +5,14 @@ from collections.abc import Hashable
 from typing import override
 
 from game_engine.domain.choices import ChoiceCatalogue
-from game_engine.domain.validation import require_count
 from policy_support.base import HistoryPolicy
+from policy_support.memory.limits import require_window
 from policy_support.sample import RoundSample
 
 
 class WindowedHistoryPolicy[ActionT: Hashable](HistoryPolicy[ActionT]):
     def __init__(self, catalogue: ChoiceCatalogue[ActionT], window: int = 20) -> None:
-        require_count(window, minimum=1, name="window")
+        require_window(window)
         self._window = window
         super().__init__(catalogue)
 

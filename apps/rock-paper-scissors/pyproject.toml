@@ -12,6 +12,7 @@ dependencies = [
     "game-cli>=0.1,<0.2",
     "game-engine>=0.1,<0.2",
     "pydantic-settings>=2.12,<3",
+    "tomlkit>=0.13,<1",
     "policy-support[settings]>=0.1,<0.2",
     "rps-sarsa-policy>=0.1,<0.2",
     "rps-q-learning-policy>=0.1,<0.2",

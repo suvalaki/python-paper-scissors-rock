@@ -10,4 +10,4 @@ Base inference imports do not load the trainer or Torch/skrl. Missing optional
 dependencies produce an actionable message. A Q-learning checkpoint is rejected
 before updates or output writes. Tests cover actual training, exact resume,
 dataset/self-play configuration, console policy assembly and dependency isolation.
-See [ownership](../../../../docs/policy-training-ownership.md).
+See [ownership](../../../../docs/policy-architecture.md).
