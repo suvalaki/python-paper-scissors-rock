@@ -2,7 +2,7 @@
 
 Play rock, paper, scissors in your terminal, or take a seat in the audience and watch two policies play each other. Opponents range from “always rock” to SARSA and Q-learning agents that learn as they play.
 
-Rock, Paper, Scissors as a game is analogous to any choice game and so implementation of engine and AI take the approach of a generic reward game. This enables to the project to use RPS as an indicative front end while still scaling past that to the complerte class of learning problems associated with discrete state-action choices. Specifically one interesting analogue is to take any numeric time series event and supply reward functions for features over that dataset. This simplifies and generalises the definition of AI and data collection to the whole problem class. 
+Rock, Paper, Scissors as a game is analogous to any choice game and so implementation of the engine and AI take the approach of a generic reward game. This enables the project to use RPS as an indicative front end while still scaling past that to the complete class of learning problems associated with discrete state-action choices. 
 
 <p align="center">
   <a href="docs/images/watch.svg"><img src="docs/images/watch.svg" width="300" height="400" alt="Watch after 12 rounds, showing the score, move history and playback controls."></a>
